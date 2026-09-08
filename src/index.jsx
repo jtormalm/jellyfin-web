@@ -40,7 +40,6 @@ import './components/playback/playerSelectionMenu';
 import './components/themeMediaPlayer';
 import './scripts/mouseManager';
 import './scripts/screensavermanager';
-import './ui/spotlight-loader';
 
 // Import site styles
 import './styles/site.scss';
