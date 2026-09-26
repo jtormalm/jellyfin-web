@@ -125,12 +125,6 @@ class OWPPlayback {
         this.unbindVideo();
         this.video = video;
 
-        if ('preservesPitch' in video) {
-            video.preservesPitch = false;
-        } else if ('webkitPreservesPitch' in video) {
-            video.webkitPreservesPitch = false;
-        }
-
         const onPlay = () => {
             if (this.client.isHost) {
                 this.broadcastHost('play');
@@ -255,7 +249,10 @@ class OWPPlayback {
         const video = this.video || this.getVideo();
         if (!video) return;
 
-        if (!this.client.isInRoom() || this.client.isHost || this.lastSyncPlayState !== 'playing' || !this.lastSyncServerTs || this.isBuffering || video.readyState < 3 || video.paused) {
+        // Leave the user's chosen playback rate alone outside of guest sync
+        if (!this.client.isInRoom() || this.client.isHost) return;
+
+        if (this.lastSyncPlayState !== 'playing' || !this.lastSyncServerTs || this.isBuffering || video.readyState < 3 || video.paused) {
             if (video.playbackRate !== 1) {
                 console.debug('[OWP-Sync] Resetting rate to 1.0 (idle/paused/buffering)');
                 video.playbackRate = 1;
