@@ -2,10 +2,11 @@ import { playbackManager } from '../components/playback/playbackmanager';
 import { appRouter } from '../components/router/appRouter';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 
-const AUTO_INTERVAL = 5000;
+const AUTO_INTERVAL = 8000;
 const REFRESH_INTERVAL = 60000;
 const LOGO_TIMEOUT = 400;
-const FADE_OUT_MS = 260;
+const FADE_OUT_MS = 400;
+const FIRST_SHOW_DELAY_MS = 300;
 const IMAGE_QUALITY = 80;
 const CACHE_PREFIX = 'spotlight-items-';
 const FIELDS = 'Overview,RunTimeTicks,UserData,OfficialRating,CommunityRating,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,PlaybackPositionTicks';
@@ -450,7 +451,11 @@ export class NativeSpotlight {
             let logo;
             let backdrop;
             if (progressive) {
-                logo = await Promise.race([logoPromise, this.wait(LOGO_TIMEOUT, signal).then(() => null)]);
+                // Hold the first paint for a short beat (runs alongside the logo load).
+                [logo] = await Promise.all([
+                    Promise.race([logoPromise, this.wait(LOGO_TIMEOUT, signal).then(() => null)]),
+                    this.wait(this.reducedMotion.matches ? 0 : FIRST_SHOW_DELAY_MS, signal)
+                ]);
             } else {
                 [logo, backdrop] = await Promise.all([logoPromise, backdropPromise]);
             }

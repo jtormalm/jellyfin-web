@@ -2718,7 +2718,8 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     inset: 0;
     z-index: 1;
     opacity: 0;
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Fade-out (when .loaded is removed) must finish within FADE_OUT_MS in spotlight.js */
+    transition: opacity 0.4s ease-out;
     -webkit-mask-image:
         linear-gradient(to bottom, black 40%, transparent 100%),
         linear-gradient(to right, transparent 0%, black 25%, black 70%, transparent 100%),
@@ -2742,6 +2743,7 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
 
 .spotlight-backdrop.loaded {
     opacity: 1;
+    transition: opacity 1.4s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .spotlight-backdrop::after {
@@ -2761,12 +2763,14 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     padding: 80px 4.3vw 36px;
     opacity: 0;
     transform: translateY(0);
-    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Fade-out (when .visible is removed) must finish within FADE_OUT_MS in spotlight.js */
+    transition: opacity 0.4s ease-out, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
 }
 
 .spotlight-content.visible {
     opacity: 1;
+    transition: opacity 1s cubic-bezier(0.25, 0.1, 0.25, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .spotlight-logo {
