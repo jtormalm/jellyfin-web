@@ -808,15 +808,9 @@ function setTabs (type, selectedIndex, builder) {
  * @param {import('jellyfin-apiclient').ApiClient} [_apiClient] The current api client.
  */
 const fetchServerName = (_apiClient) => {
-    _apiClient
-        ?.getPublicSystemInfo()
-        .then(({ ServerName }) => {
-            documentTitle = ServerName || documentTitle;
-            document.title = documentTitle;
-        })
-        .catch(err => {
-            console.error('[LibraryMenu] failed to fetch system info', err);
-        });
+    // Keep the browser tab title as 'Jellyfin' instead of using ServerName.
+    documentTitle = 'Jellyfin';
+    document.title = documentTitle;
 };
 
 function setDefaultTitle () {
