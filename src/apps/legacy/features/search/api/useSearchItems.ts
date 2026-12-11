@@ -75,7 +75,7 @@ export const useSearchItems = (
                     parentId,
                     searchTerm,
                     isMissing: itemTypes.includes(BaseItemKind.Episode) && !user?.Configuration?.DisplayMissingEpisodes ? false : undefined,
-                    limit: 800
+                    limit: 50
                 },
                 { signal }
             );
@@ -86,6 +86,9 @@ export const useSearchItems = (
                     for (const searchItem of searchData.Items) {
                         if (searchItem.Type === itemType) {
                             items.push(searchItem);
+                            if (items.length >= 20) {
+                                break;
+                            }
                         }
                     }
                     addSection(sections, getTitleFromType(itemType), items, getCardOptionsFromType(itemType));
