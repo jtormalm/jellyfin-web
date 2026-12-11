@@ -10,7 +10,8 @@ export enum HomeSectionType {
     LatestMedia = 'latestmedia',
     NextUp = 'nextup',
     LiveTv = 'livetv',
-    ResumeBook = 'resumebook'
+    ResumeBook = 'resumebook',
+    Trending = 'trending'
 }
 
 // Fixed home screen order; overrides the server defaults and any user setting.
@@ -19,10 +20,10 @@ export const DEFAULT_SECTIONS: HomeSectionType[] = [
     HomeSectionType.ResumeAudio,
     HomeSectionType.ResumeBook,
     HomeSectionType.NextUp,
+    HomeSectionType.Trending,
     HomeSectionType.SmallLibraryTiles,
     HomeSectionType.LatestMedia,
     HomeSectionType.LiveTv,
-    HomeSectionType.None,
     HomeSectionType.None,
     HomeSectionType.None
 ];

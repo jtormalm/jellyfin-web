@@ -1,0 +1,111 @@
+import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
+import type { ApiClient } from 'jellyfin-apiclient';
+
+import cardBuilder from 'components/cardbuilder/cardBuilder';
+import { getPortraitShape } from 'components/cardbuilder/utils/shape';
+
+import type { SectionContainerElement, SectionOptions } from './section';
+
+const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
+const TRENDING_LIMIT = 16;
+
+interface TrendingApiResponse {
+    success?: boolean;
+    itemIds?: string[];
+}
+
+function getTrendingFetchFn(apiClient: ApiClient) {
+    return async function () {
+        try {
+            const response = await fetch(TRENDING_API_URL);
+            if (!response.ok) {
+                return { Items: [], TotalRecordCount: 0 };
+            }
+
+            const data = (await response.json()) as TrendingApiResponse;
+            const itemIds = (data.itemIds ?? []).slice(0, TRENDING_LIMIT);
+            if (!itemIds.length) {
+                return { Items: [], TotalRecordCount: 0 };
+            }
+
+            const result = await apiClient.getItems(apiClient.getCurrentUserId(), {
+                Ids: itemIds.join(','),
+                Fields: 'PrimaryImageAspectRatio,BasicSyncInfo,ProductionYear',
+                ImageTypeLimit: 1,
+                EnableImageTypes: 'Primary,Backdrop,Thumb',
+                EnableTotalRecordCount: false
+            });
+
+            const itemsById = new Map<string, BaseItemDto>();
+            for (const item of result.Items || []) {
+                if (item.Id) {
+                    itemsById.set(item.Id, item);
+                }
+            }
+
+            const orderedItems = itemIds
+                .map(id => itemsById.get(id))
+                .filter((item): item is BaseItemDto => Boolean(item));
+
+            return {
+                Items: orderedItems,
+                TotalRecordCount: orderedItems.length
+            };
+        } catch (err) {
+            console.error('[Trending] failed to load trending items', err);
+            return { Items: [], TotalRecordCount: 0 };
+        }
+    };
+}
+
+function getTrendingItemsHtmlFn({ enableOverflow }: SectionOptions) {
+    return function (items: BaseItemDto[]) {
+        const cardLayout = false;
+        return cardBuilder.getCardsHtml({
+            items,
+            shape: getPortraitShape(enableOverflow),
+            overlayText: false,
+            showTitle: true,
+            showYear: true,
+            lazy: true,
+            overlayPlayButton: true,
+            context: 'home',
+            centerText: !cardLayout,
+            allowBottomPadding: !enableOverflow,
+            cardLayout
+        });
+    };
+}
+
+export function loadTrending(
+    elem: HTMLElement,
+    apiClient: ApiClient,
+    options: SectionOptions
+) {
+    let html = '';
+
+    html += '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left">';
+    html += '<h2 class="sectionTitle sectionTitle-cards">Trending</h2>';
+    html += '</div>';
+
+    if (options.enableOverflow) {
+        html += '<div is="emby-scroller" class="padded-top-focusscale padded-bottom-focusscale" data-centerfocus="true">';
+        html += '<div is="emby-itemscontainer" class="itemsContainer scrollSlider focuscontainer-x" data-monitor="markplayed">';
+    } else {
+        html += '<div is="emby-itemscontainer" class="itemsContainer padded-left padded-right vertical-wrap focuscontainer-x" data-monitor="markplayed">';
+    }
+
+    if (options.enableOverflow) {
+        html += '</div>';
+    }
+    html += '</div>';
+
+    elem.classList.add('hide');
+    elem.innerHTML = html;
+
+    const itemsContainer: SectionContainerElement | null = elem.querySelector('.itemsContainer');
+    if (!itemsContainer) return;
+    itemsContainer.fetchData = getTrendingFetchFn(apiClient);
+    itemsContainer.getItemsHtml = getTrendingItemsHtmlFn(options);
+    itemsContainer.parentContainer = elem;
+}
