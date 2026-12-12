@@ -9,3 +9,51 @@
     font-size: 2em;
     align-self: flex-end;
 }
+
+.searchRequestBanner {
+    margin: 24px auto 0;
+    padding: 16px 24px;
+    text-align: center;
+    max-width: 520px;
+}
+
+.searchRequestText {
+    color: rgba(255, 255, 255, 0.72);
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.4;
+}
+
+.searchRequestButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    padding: 0.55em 1.4em 0.55em 1em;
+    border-radius: var(--abyss-radius, 8px);
+    background: rgba(255, 255, 255, 0.95);
+    color: #111 !important;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: normal;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover,
+    &:focus {
+        background: #fff;
+        color: #111 !important;
+        transform: scale(1.03);
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+    }
+
+    .material-icons {
+        font-size: 24px;
+        font-weight: 700;
+        -webkit-text-stroke: 0.6px currentColor;
+    }
+}

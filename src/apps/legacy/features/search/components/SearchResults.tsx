@@ -22,23 +22,50 @@ const SearchResults: FC<SearchResultsProps> = ({
     collectionType,
     query
 }) => {
-    const { data, isPending } = useSearchItems(parentId, collectionType, query?.trim());
+    const trimmedQuery = query?.trim() || '';
+    const { data, isPending } = useSearchItems(parentId, collectionType, trimmedQuery);
 
     if (isPending) return <Loading />;
 
+    const requestUrl = `https://mer.jellyfin.nu/search?query=${encodeURIComponent(trimmedQuery)}`;
+
+    const renderRequestBanner = () => {
+        if (!trimmedQuery) return null;
+
+        return (
+            <div className='searchRequestBanner'>
+                <p className='searchRequestText'>
+                    Can&apos;t find what you&apos;re looking for?
+                </p>
+                <a
+                    className='searchRequestButton'
+                    href={requestUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                >
+                    <span className='material-icons add' aria-hidden='true' />
+                    <span>Request it</span>
+                </a>
+            </div>
+        );
+    };
+
     if (!data?.length) {
         return (
-            <div className='noItemsMessage centerMessage'>
-                {globalize.translate('SearchResultsEmpty', query)}
-                {collectionType && (
-                    <div>
-                        <Link
-                            className='emby-button'
-                            to={`/search?query=${encodeURIComponent(query || '')}`}
-                        >{globalize.translate('RetryWithGlobalSearch')}</Link>
-                    </div>
-                )}
-            </div>
+            <>
+                <div className='noItemsMessage centerMessage'>
+                    {globalize.translate('SearchResultsEmpty', query)}
+                    {collectionType && (
+                        <div>
+                            <Link
+                                className='emby-button'
+                                to={`/search?query=${encodeURIComponent(query || '')}`}
+                            >{globalize.translate('RetryWithGlobalSearch')}</Link>
+                        </div>
+                    )}
+                </div>
+                {renderRequestBanner()}
+            </>
         );
     }
 
@@ -64,6 +91,7 @@ const SearchResults: FC<SearchResultsProps> = ({
     return (
         <div className={'searchResults padded-top padded-bottom-page'}>
             {data.map((section, index) => renderSection(section, index))}
+            {renderRequestBanner()}
         </div>
     );
 };

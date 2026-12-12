@@ -85,7 +85,7 @@ export function loadTrending(
     let html = '';
 
     html += '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left">';
-    html += '<h2 class="sectionTitle sectionTitle-cards">Trending</h2>';
+    html += '<h2 class="sectionTitle sectionTitle-cards">Trending Now</h2>';
     html += '</div>';
 
     if (options.enableOverflow) {

@@ -67,7 +67,20 @@ When aligning with newer upstream releases:
 
 ---
 
-## 4. Build & Validation
+## 4. Development & Feature Approval Workflow
+
+When developing new features or UI changes:
+
+1. **Preview on Dev Server First:** Start the webpack dev server (`npm run serve`, served at `http://localhost:8081/`) so the user can test and review the change before deploying to the live server.
+2. **Pre-build in Background:** While the user is testing on the dev server, start `npm run build:production` in the background so `dist/` is ready for a fast deploy once approved.
+3. **Deploy & Commit on Approval:** Only after the user approves the feature:
+   - Stop the dev server (if no longer needed).
+   - Sync `dist/` to `/etc/plexconfig/jellyfin/web/`.
+   - Commit the changes to git on the active `custom-ui` branch.
+
+---
+
+## 5. Build & Validation
 
 Always verify the build succeeds and outputs to `dist/`:
 
@@ -78,14 +91,10 @@ npm run build:production
 
 ---
 
-## 5. Deployment & Updating the Live Server
+## 6. Deployment & Updating the Live Server
 
-After building `dist/`, sync the production build to the host's Jellyfin web directory and restart the container:
+After building `dist/`, sync the production build to the host's Jellyfin web directory. Do **not** restart the Jellyfin container; copying the files is enough (clients just need a hard refresh).
 
 ```bash
-# 1. Sync built files to host web directory
 rsync -av --delete /home/jakob/projects/jellyfin-web/dist/ /etc/plexconfig/jellyfin/web/
-
-# 2. Restart Jellyfin container
-docker compose -f /home/jakob/core.yml restart jellyfin
 ```
