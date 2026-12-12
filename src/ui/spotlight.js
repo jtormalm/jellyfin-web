@@ -8,7 +8,7 @@ const LOGO_TIMEOUT = 400;
 const FADE_OUT_MS = 400;
 const FIRST_SHOW_DELAY_MS = 300;
 const IMAGE_QUALITY = 80;
-const CACHE_PREFIX = 'spotlight-items-';
+const CACHE_PREFIX = 'spotlight-items-v2-';
 const FIELDS = 'Overview,RunTimeTicks,UserData,OfficialRating,CommunityRating,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,PlaybackPositionTicks';
 
 const SVG_PLAY = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z"/></svg>`;
@@ -192,17 +192,39 @@ export class NativeSpotlight {
 
         const MIN_ITEMS = 5;
         const MAX_ITEMS = 7;
+        const MAX_PERSONAL = 3;
+        const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
 
-        const [resumeResult, nextUpResult] = await Promise.allSettled([
+        const fetchTrending = async () => {
+            const res = await fetch(TRENDING_API_URL, { signal });
+            if (!res.ok) return [];
+            const data = await res.json();
+            const itemIds = (data?.itemIds || []).slice(0, MAX_ITEMS);
+            if (!itemIds.length) return [];
+
+            const jfRes = await apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items`, {
+                Ids: itemIds.join(','),
+                Fields: FIELDS,
+                EnableTotalRecordCount: false
+            }));
+            const byId = new Map((jfRes?.Items || []).map(item => [item.Id, item]));
+            return itemIds
+                .map(id => byId.get(id))
+                .filter(Boolean)
+                .map(item => ({ ...item, _source: 'trending' }));
+        };
+
+        const [trendingResult, resumeResult, nextUpResult] = await Promise.allSettled([
+            fetchTrending(),
             apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items/Resume`, {
-                Limit: 3,
+                Limit: 2,
                 Recursive: true,
                 IncludeItemTypes: 'Movie,Episode',
                 Fields: FIELDS,
                 EnableTotalRecordCount: false
             })),
             apiClient.getJSON(apiClient.getUrl('Shows/NextUp', {
-                Limit: 5,
+                Limit: 3,
                 UserId: userId,
                 Fields: FIELDS,
                 EnableTotalRecordCount: false
@@ -211,13 +233,59 @@ export class NativeSpotlight {
 
         if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 
+        const trendingItems = trendingResult.status === 'fulfilled' ? trendingResult.value || [] : [];
         const resumeItems = resumeResult.status === 'fulfilled' ? resumeResult.value?.Items || [] : [];
         const nextUpItems = nextUpResult.status === 'fulfilled' ? nextUpResult.value?.Items || [] : [];
-        const combined = [
+
+        const picked = new Map();
+        const personal = [
             ...resumeItems.map(item => ({ ...item, _source: 'resume' })),
             ...nextUpItems.map(item => ({ ...item, _source: 'nextup' }))
         ];
-        const picked = new Map(combined.map(item => [item.Id, item]));
+
+        // Interleave: trending, personal, trending, personal, ...
+        let tIdx = 0;
+        let pIdx = 0;
+        let personalCount = 0;
+        let preferTrending = true;
+
+        while (picked.size < MAX_ITEMS && (tIdx < trendingItems.length || (pIdx < personal.length && personalCount < MAX_PERSONAL))) {
+            let added = false;
+
+            if (preferTrending) {
+                while (tIdx < trendingItems.length) {
+                    const item = trendingItems[tIdx++];
+                    if (!picked.has(item.Id)) {
+                        picked.set(item.Id, item);
+                        added = true;
+                        break;
+                    }
+                }
+            } else if (personalCount < MAX_PERSONAL) {
+                while (pIdx < personal.length) {
+                    const item = personal[pIdx++];
+                    if (!picked.has(item.Id)) {
+                        picked.set(item.Id, item);
+                        personalCount++;
+                        added = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!added) {
+                // Drain whichever list still has items
+                if (preferTrending && pIdx < personal.length && personalCount < MAX_PERSONAL) {
+                    preferTrending = false;
+                } else if (!preferTrending && tIdx < trendingItems.length) {
+                    preferTrending = true;
+                } else {
+                    break;
+                }
+            } else {
+                preferTrending = !preferTrending;
+            }
+        }
 
         if (picked.size < MIN_ITEMS) {
             const recentQuery = (type) => apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items`, {
@@ -504,11 +572,11 @@ export class NativeSpotlight {
         }
     }
 
-    saveCachedItems() {
+    saveCachedItems(items = this.items) {
         const key = this.cacheKey();
         if (!key) return;
         try {
-            localStorage.setItem(key, JSON.stringify(this.items));
+            localStorage.setItem(key, JSON.stringify(items));
         } catch {
             // Storage unavailable or full; the cache is only a startup optimisation.
         }
@@ -535,7 +603,7 @@ export class NativeSpotlight {
             this.currentIndex = 0;
             this.lastRefresh = Date.now();
             if (this.emptyElem) this.emptyElem.style.display = this.items.length ? 'none' : 'flex';
-            this.saveCachedItems();
+            this.saveCachedItems(nextItems);
             this.buildDots();
             if (this.items.length && !shown) await this.renderItem(this.currentIndex);
         })();
