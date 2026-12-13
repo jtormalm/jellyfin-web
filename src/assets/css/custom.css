@@ -399,6 +399,20 @@ input[type="radio"]:checked {
     justify-content: center !important;
 }
 
+.skinHeader:not(.header-ready) {
+    opacity: 0;
+}
+
+.skinHeader.header-ready {
+    opacity: 1;
+    transition: opacity 0.2s ease-out;
+}
+
+.skinHeader .material-icons {
+    width: 1em;
+    overflow: hidden;
+}
+
 .skinHeader.semiTransparent {
     background-color: transparent;
 }
@@ -2553,6 +2567,22 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     width: 45%;
     height: 11px;
     margin-top: 6px;
+}
+
+@keyframes docspinnerDelayedFadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.docspinner.mdlSpinnerActive {
+    opacity: 0;
+    animation:
+        mdl-spinner__container-rotate 1568.23529412ms linear infinite,
+        docspinnerDelayedFadeIn 0.15s ease-out 300ms forwards;
 }
 
 /* 15. ANIMATIONS & KEYFRAMES */

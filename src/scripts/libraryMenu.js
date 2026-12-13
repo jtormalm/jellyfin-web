@@ -787,6 +787,16 @@ let currentTimeText;
 const enableLibraryNavDrawer = layoutManager.desktop;
 const enableLibraryNavDrawerHome = !layoutManager.tv;
 const skinHeader = document.querySelector('.skinHeader');
+
+function markHeaderReady() {
+    if (skinHeader && !skinHeader.classList.contains('header-ready')) {
+        requestAnimationFrame(() => {
+            skinHeader.classList.add('header-ready');
+        });
+    }
+}
+
+setTimeout(markHeaderReady, 350);
 let requiresUserRefresh = true;
 
 function setTabs (type, selectedIndex, builder) {
@@ -890,6 +900,7 @@ pageClassOn('pageshow', 'page', function (e) {
     }
 
     updateMenuForPageType(isDashboardPage, isLibraryPage);
+    markHeaderReady();
 
     // TODO: Seems to do nothing? Check if needed (also in other views).
     if (!e.detail.isRestored) {
