@@ -74,7 +74,7 @@ When developing new features or UI changes:
 1. **Preview on Dev Server First:** Start the webpack dev server (`npm run serve`, served at `http://localhost:8081/`) so the user can test and review the change before deploying to the live server.
 2. **Pre-build in Background:** While the user is testing on the dev server, start `npm run build:production` in the background so `dist/` is ready for a fast deploy once approved.
 3. **Deploy & Commit on Approval:** Only after the user approves the feature:
-   - Stop the dev server (if no longer needed).
+   - Keep the dev server running for fast iteration on follow-up changes (do not stop it unless asked).
    - Sync `dist/` to `/etc/plexconfig/jellyfin/web/`.
    - Commit the changes to git on the active `custom-ui` branch.
 
