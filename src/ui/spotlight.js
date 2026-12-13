@@ -540,7 +540,10 @@ export class NativeSpotlight {
         this.plot.textContent = item.Overview || '';
 
         this.clickzone.setAttribute('aria-label', `View details for ${title}`);
-        this.clickzone.onclick = () => appRouter.showItem(item.Id);
+        this.clickzone.onclick = () => {
+            if (Date.now() - (this.lastSwipeAt || 0) < 400) return;
+            appRouter.showItem(item.Id);
+        };
     }
 
     async renderItem(index) {
@@ -717,7 +720,7 @@ export class NativeSpotlight {
         const touch = event.changedTouches[0];
         this.touchStartX = touch.screenX;
         this.touchStartY = touch.screenY;
-        this.touchTargetIsInteractive = Boolean(event.target.closest('button, a, input, select, textarea'));
+        this.touchTargetIsInteractive = Boolean(event.target.closest('button:not(.spotlight-clickzone), a, input, select, textarea'));
     }
 
     onTouchEnd(event) {
@@ -726,6 +729,7 @@ export class NativeSpotlight {
         const deltaX = touch.screenX - this.touchStartX;
         const deltaY = touch.screenY - this.touchStartY;
         if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+        this.lastSwipeAt = Date.now();
         this.selectItem(this.currentIndex + (deltaX < 0 ? 1 : -1));
     }
 
