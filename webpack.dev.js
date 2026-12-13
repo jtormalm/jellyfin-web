@@ -8,6 +8,12 @@ module.exports = merge(common, {
     target: process.env.WEBPACK_SERVE ? 'web' : 'browserslist',
     mode: 'development',
     devtool: 'eval-cheap-module-source-map',
+    cache: {
+        type: 'filesystem',
+        buildDependencies: {
+            config: [__filename]
+        }
+    },
     module: {
         rules: [
             {
