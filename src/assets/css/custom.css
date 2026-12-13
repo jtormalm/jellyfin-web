@@ -3044,7 +3044,9 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     position: absolute;
     bottom: 7px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    transition: opacity 0.8s cubic-bezier(0.25, 0.1, 0.25, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 10;
     display: flex;
     align-items: center;
@@ -3056,6 +3058,11 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     border: 0.5px solid rgba(87, 87, 87, 0.1);
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
+}
+
+.spotlight-carousel-dots.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
 }
 
 .spotlight-dot {

@@ -584,6 +584,7 @@ export class NativeSpotlight {
             }
             this.updateContent(item, logo);
             this.content.classList.add('visible');
+            this.dotsContainer?.classList.add('visible');
             this.hasRendered = true;
 
             if (progressive) backdrop = await backdropPromise;
