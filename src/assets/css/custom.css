@@ -2618,6 +2618,7 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 
 /* Reserve vertical scrollbar space on desktop to prevent horizontal layout shift on load */
 html {
+    overflow-x: hidden;
     overflow-y: scroll;
     scrollbar-gutter: stable;
 }
