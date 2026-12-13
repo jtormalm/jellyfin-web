@@ -47,7 +47,7 @@ function allowSwipe(target) {
 }
 
 function configureSwipeTabs(view, currentElement) {
-    if (!browser.touch || layoutManager.modern) {
+    if (!browser.touch || layoutManager.modern || view.classList.contains('homePage')) {
         return;
     }
 

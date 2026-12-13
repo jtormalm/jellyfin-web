@@ -2585,6 +2585,37 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
         docspinnerDelayedFadeIn 0.15s ease-out 300ms forwards;
 }
 
+/* Hide Home / Favorites tab bar on the home screen (Favorites lives in the sidebar) */
+body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
+    display: none !important;
+}
+
+.favoritesEmptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 50vh;
+    padding: 48px 24px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.favoritesEmptyTitle {
+    margin: 0 0 8px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.favoritesEmptyText {
+    margin: 0;
+    max-width: 360px;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.55);
+}
+
 /* Reserve vertical scrollbar space on desktop to prevent horizontal layout shift on load */
 html {
     overflow-y: scroll;

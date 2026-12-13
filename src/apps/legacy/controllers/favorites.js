@@ -319,6 +319,11 @@ function createSections(instance, elem, apiClient) {
         html += '</div>';
     }
 
+    html += '<div class="favoritesEmptyState hide">';
+    html += '<h2 class="favoritesEmptyTitle">No favorites yet</h2>';
+    html += '<p class="favoritesEmptyText">Tap the heart icon on any movie, show, or episode to save it here.</p>';
+    html += '</div>';
+
     elem.innerHTML = html;
     window.CustomElements.upgradeSubtree(elem);
 
@@ -350,7 +355,12 @@ class FavoritesTab {
             promises.push(elem.resume(options));
         }
 
-        Promise.all(promises).then(function () {
+        Promise.all(promises).then(() => {
+            const emptyState = this.sectionsContainer?.querySelector('.favoritesEmptyState');
+            if (emptyState) {
+                const hasVisibleSection = Boolean(this.sectionsContainer.querySelector('.verticalSection:not(.hide)'));
+                emptyState.classList.toggle('hide', hasVisibleSection);
+            }
             if (options.autoFocus) {
                 focusManager.autoFocus(view);
             }
