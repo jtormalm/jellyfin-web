@@ -127,12 +127,25 @@ export function loadResume(
         html += `<div is="emby-itemscontainer" class="itemsContainer padded-left padded-right vertical-wrap focuscontainer-x" data-monitor="${dataMonitor}">`;
     }
 
+    if (mediaType === 'Video') {
+        for (let i = 0; i < 6; i++) {
+            html += '<div class="card overflowBackdropCard card-withuserdata cw-skeleton-card" aria-hidden="true">';
+            html += '<div class="cardBox cardBox-bottompadded">';
+            html += '<div class="cardScalable"><div class="cardPadder cardPadder-backdrop"></div><div class="cardContent cw-skeleton-shimmer"></div></div>';
+            html += '<div class="cardText cw-skeleton-line"></div>';
+            html += '<div class="cardText cardText-secondary cw-skeleton-line cw-skeleton-line-short"></div>';
+            html += '</div></div>';
+        }
+    }
+
     if (options.enableOverflow) {
         html += '</div>';
     }
     html += '</div>';
 
-    elem.classList.add('hide');
+    if (mediaType !== 'Video') {
+        elem.classList.add('hide');
+    }
     elem.innerHTML = html;
 
     const itemsContainer: SectionContainerElement | null = elem.querySelector('.itemsContainer');
