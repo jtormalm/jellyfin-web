@@ -24,9 +24,39 @@ function getItemsToResumeFn(
     mediaType: MediaType,
     { enableOverflow }: SectionOptions
 ) {
-    return function () {
+    return async function () {
         const api = ServerConnections.getApi(apiClient.serverId());
-        const limit = enableOverflow ? 12 : 5;
+        const limit = enableOverflow ? 16 : 5;
+
+        if (mediaType === 'Video') {
+            try {
+                const userId = apiClient.getCurrentUserId();
+                const result = await queryClient.fetchQuery({
+                    queryKey: ['User', userId, 'ContinueWatching', { limit }],
+                    staleTime: 30_000,
+                    queryFn: async () => {
+                        const url = apiClient.getUrl('ContinueWatching', {
+                            limit,
+                            fields: 'PrimaryImageAspectRatio,DateCreated,Path,MediaSourceCount',
+                            imageTypeLimit: 1,
+                            enableImageTypes: 'Primary,Backdrop,Thumb',
+                            enableTotalRecordCount: false
+                        });
+                        const data = await apiClient.getJSON(url);
+                        if (Array.isArray(data)) {
+                            return { Items: data, TotalRecordCount: data.length };
+                        }
+                        if (data && Array.isArray(data.Items)) {
+                            return data;
+                        }
+                        throw new Error('Unexpected ContinueWatching response');
+                    }
+                });
+                return result;
+            } catch (err) {
+                console.warn('[ContinueWatching] plugin endpoint failed, falling back to Resume', err);
+            }
+        }
 
         const options = {
             userId: apiClient.getCurrentUserId(),

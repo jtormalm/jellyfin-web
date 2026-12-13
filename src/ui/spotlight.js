@@ -235,34 +235,59 @@ export class NativeSpotlight {
                 .map(item => ({ ...item, _source: 'trending' }));
         };
 
-        const [trendingResult, resumeResult, nextUpResult] = await Promise.allSettled([
+        const fetchPersonal = async () => {
+            try {
+                const cw = await apiClient.getJSON(apiClient.getUrl('ContinueWatching', {
+                    Limit: 5,
+                    Fields: FIELDS,
+                    EnableTotalRecordCount: false
+                }));
+                const items = Array.isArray(cw) ? cw : cw?.Items;
+                if (Array.isArray(items)) {
+                    return items.map(item => ({
+                        ...item,
+                        _source: (item.UserData?.PlaybackPositionTicks || 0) > 0 ? 'resume' : 'nextup'
+                    }));
+                }
+            } catch (err) {
+                console.warn('[Spotlight] /ContinueWatching failed, falling back to Resume + NextUp', err);
+            }
+
+            const [resumeResult, nextUpResult] = await Promise.allSettled([
+                apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items/Resume`, {
+                    Limit: 2,
+                    Recursive: true,
+                    IncludeItemTypes: 'Movie,Episode',
+                    Fields: FIELDS,
+                    EnableTotalRecordCount: false
+                })),
+                apiClient.getJSON(apiClient.getUrl('Shows/NextUp', {
+                    Limit: 3,
+                    UserId: userId,
+                    Fields: FIELDS,
+                    EnableTotalRecordCount: false
+                }))
+            ]);
+
+            const resumeItems = resumeResult.status === 'fulfilled' ? resumeResult.value?.Items || [] : [];
+            const nextUpItems = nextUpResult.status === 'fulfilled' ? nextUpResult.value?.Items || [] : [];
+            return [
+                ...resumeItems.map(item => ({ ...item, _source: 'resume' })),
+                ...nextUpItems.map(item => ({ ...item, _source: 'nextup' }))
+            ];
+        };
+
+        const [trendingResult, personalResult] = await Promise.allSettled([
             fetchTrending(),
-            apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items/Resume`, {
-                Limit: 2,
-                Recursive: true,
-                IncludeItemTypes: 'Movie,Episode',
-                Fields: FIELDS,
-                EnableTotalRecordCount: false
-            })),
-            apiClient.getJSON(apiClient.getUrl('Shows/NextUp', {
-                Limit: 3,
-                UserId: userId,
-                Fields: FIELDS,
-                EnableTotalRecordCount: false
-            }))
+            fetchPersonal()
         ]);
 
         if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 
         const trendingItems = trendingResult.status === 'fulfilled' ? trendingResult.value || [] : [];
-        const resumeItems = resumeResult.status === 'fulfilled' ? resumeResult.value?.Items || [] : [];
-        const nextUpItems = nextUpResult.status === 'fulfilled' ? nextUpResult.value?.Items || [] : [];
+        const personal = personalResult.status === 'fulfilled' ? personalResult.value || [] : [];
 
         const picked = new Map();
-        const personal = [
-            ...resumeItems.map(item => ({ ...item, _source: 'resume' })),
-            ...nextUpItems.map(item => ({ ...item, _source: 'nextup' }))
-        ];
 
         // Interleave: trending, personal, trending, personal, ...
         let tIdx = 0;

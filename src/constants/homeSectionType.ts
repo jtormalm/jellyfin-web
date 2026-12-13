@@ -19,11 +19,11 @@ export const DEFAULT_SECTIONS: HomeSectionType[] = [
     HomeSectionType.Resume,
     HomeSectionType.ResumeAudio,
     HomeSectionType.ResumeBook,
-    HomeSectionType.NextUp,
     HomeSectionType.Trending,
     HomeSectionType.SmallLibraryTiles,
     HomeSectionType.LatestMedia,
     HomeSectionType.LiveTv,
+    HomeSectionType.None,
     HomeSectionType.None,
     HomeSectionType.None
 ];
