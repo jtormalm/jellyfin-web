@@ -88,6 +88,7 @@ export class NativeSpotlight {
         this.emptyElem = container.querySelector('.spotlight-empty');
 
         this.parentContainer.insertBefore(container, this.parentContainer.firstChild);
+        this.lockMobileHeight();
 
         document.addEventListener('visibilitychange', this.onVisibilityChange);
         container.addEventListener('touchstart', this.onTouchStart, { passive: true });
@@ -169,6 +170,26 @@ export class NativeSpotlight {
                 reject(new DOMException('Aborted', 'AbortError'));
             }, { once: true });
         });
+    }
+
+    lockMobileHeight() {
+        if (!this.container) return;
+        const isTouch = window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
+        if (!isTouch) return;
+
+        const applyHeight = () => {
+            if (!this.container) return;
+            const isPortrait = window.innerHeight >= window.innerWidth;
+            const ratio = isPortrait ? 0.9 : 1;
+            const minH = isPortrait ? 300 : 220;
+            const maxH = isPortrait ? 760 : 480;
+            const h = Math.max(minH, Math.min(maxH, Math.round(window.innerHeight * ratio)));
+            this.container.style.height = `${h}px`;
+        };
+
+        applyHeight();
+        this._onOrientationChange = () => setTimeout(applyHeight, 150);
+        window.addEventListener('orientationchange', this._onOrientationChange);
     }
 
     startZoom(image) {
@@ -698,6 +719,10 @@ export class NativeSpotlight {
         this.disposed = true;
         this.pause();
         document.removeEventListener('visibilitychange', this.onVisibilityChange);
+        if (this._onOrientationChange) {
+            window.removeEventListener('orientationchange', this._onOrientationChange);
+            this._onOrientationChange = null;
+        }
         if (this.container) {
             this.container.removeEventListener('touchstart', this.onTouchStart);
             this.container.removeEventListener('touchend', this.onTouchEnd);
