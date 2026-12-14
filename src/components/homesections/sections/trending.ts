@@ -14,6 +14,15 @@ interface TrendingApiResponse {
     itemIds?: string[];
 }
 
+function shuffle<T>(list: T[]): T[] {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
 function getTrendingFetchFn(apiClient: ApiClient) {
     return async function () {
         try {
@@ -23,7 +32,11 @@ function getTrendingFetchFn(apiClient: ApiClient) {
             }
 
             const data = (await response.json()) as TrendingApiResponse;
-            const itemIds = (data.itemIds ?? []).slice(0, TRENDING_LIMIT);
+            const allIds = data.itemIds ?? [];
+            const itemIds = [
+                ...shuffle(allIds.slice(0, 8)),
+                ...shuffle(allIds.slice(8))
+            ].slice(0, TRENDING_LIMIT);
             if (!itemIds.length) {
                 return { Items: [], TotalRecordCount: 0 };
             }

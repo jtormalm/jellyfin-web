@@ -219,7 +219,12 @@ export class NativeSpotlight {
             const res = await fetch(TRENDING_API_URL, { signal });
             if (!res.ok) return [];
             const data = await res.json();
-            const itemIds = (data?.itemIds || []).slice(0, MAX_ITEMS);
+            const topIds = (data?.itemIds || []).slice(0, 8);
+            for (let i = topIds.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [topIds[i], topIds[j]] = [topIds[j], topIds[i]];
+            }
+            const itemIds = topIds.slice(0, MAX_ITEMS);
             if (!itemIds.length) return [];
 
             const jfRes = await apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items`, {
