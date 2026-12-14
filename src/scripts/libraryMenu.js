@@ -902,6 +902,9 @@ pageClassOn('pageshow', 'page', function (e) {
 
     updateMenuForPageType(isDashboardPage, isLibraryPage);
     markHeaderReady();
+    if (!isHomePage) {
+        window.__appSplash?.dismiss();
+    }
 
     // TODO: Seems to do nothing? Check if needed (also in other views).
     if (!e.detail.isRestored) {

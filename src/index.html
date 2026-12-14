@@ -87,17 +87,57 @@
         [dir="rtl"] .mainDrawerHandle {
             left: 0;
         }
+
+        #appSplash {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: #101010;
+            transition: opacity 0.35s ease-out;
+        }
+
+        #appSplash.appSplash-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body dir="ltr">
+    <div id="appSplash" aria-hidden="true">
+        <div class="splashLogo"></div>
+    </div>
     <script>
+        window.__appSplash = (function () {
+            var parts = {};
+            var dismissed = false;
+            function hide() {
+                if (dismissed) return;
+                dismissed = true;
+                var el = document.getElementById('appSplash');
+                if (!el) return;
+                el.classList.add('appSplash-hidden');
+                setTimeout(function () {
+                    if (el.parentNode) el.parentNode.removeChild(el);
+                }, 400);
+            }
+            setTimeout(hide, 3000);
+            return {
+                markReady: function (part) {
+                    if (dismissed) return;
+                    parts[part] = true;
+                    if (parts.spotlight && parts.continueWatching) {
+                        requestAnimationFrame(hide);
+                    }
+                },
+                dismiss: hide
+            };
+        })();
+
         // OpenWatchParty/ClientScript: Disable external plugin injection; native UI is bundled
         window.OpenWatchParty = window.OpenWatchParty || {};
         window.OpenWatchParty.loader = { state: 'loaded' };
         window.OpenWatchParty.__loaded = true;
     </script>
-    <div id="reactRoot">
-        <div class="splashLogo"></div>
-    </div>
+    <div id="reactRoot"></div>
 </body>
 </html>

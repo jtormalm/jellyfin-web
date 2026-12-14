@@ -2530,45 +2530,6 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     }
 }
 
-@keyframes cwSkeletonShimmer {
-    0% {
-        background-position: 200% 0;
-    }
-    100% {
-        background-position: -200% 0;
-    }
-}
-
-.cw-skeleton-card {
-    pointer-events: none;
-}
-
-.cw-skeleton-shimmer,
-.cw-skeleton-line {
-    background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.06) 25%,
-        rgba(255, 255, 255, 0.13) 50%,
-        rgba(255, 255, 255, 0.06) 75%
-    );
-    background-size: 200% 100%;
-    animation: cwSkeletonShimmer 1.6s ease-in-out infinite;
-    border-radius: var(--abyss-radius, 8px);
-}
-
-.cw-skeleton-line {
-    height: 14px;
-    width: 70%;
-    margin: 10px 0 0;
-    border-radius: 4px;
-}
-
-.cw-skeleton-line-short {
-    width: 45%;
-    height: 11px;
-    margin-top: 6px;
-}
-
 @keyframes docspinnerDelayedFadeIn {
     0% {
         opacity: 0;

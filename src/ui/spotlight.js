@@ -8,7 +8,6 @@ const LOGO_TIMEOUT = 400;
 const FADE_OUT_MS = 400;
 const FIRST_SHOW_DELAY_MS = 300;
 const IMAGE_QUALITY = 80;
-const CACHE_PREFIX = 'spotlight-items-v2-';
 const FIELDS = 'Overview,RunTimeTicks,UserData,OfficialRating,CommunityRating,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,PlaybackPositionTicks';
 
 const SVG_PLAY = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z"/></svg>`;
@@ -593,42 +592,13 @@ export class NativeSpotlight {
             if (progressive) backdrop = await backdropPromise;
             if (!isCurrent()) return false;
             this.updateBackdrop(backdrop);
+            window.__appSplash?.markReady('spotlight');
             this.queuePreload();
             return true;
         } catch (error) {
             if (error.name !== 'AbortError') console.error('[Native Spotlight] render error:', error);
+            window.__appSplash?.markReady('spotlight');
             return false;
-        }
-    }
-
-    cacheKey() {
-        const apiClient = this.getApiClient();
-        const userId = this.getUserId();
-        return apiClient && userId ? `${CACHE_PREFIX}${apiClient.serverId()}-${userId}` : null;
-    }
-
-    restoreCachedItems() {
-        const key = this.cacheKey();
-        if (!key) return false;
-        try {
-            const cached = JSON.parse(localStorage.getItem(key) || 'null');
-            if (!Array.isArray(cached) || !cached.length) return false;
-            this.items = cached;
-            this.currentIndex = 0;
-            this.buildDots();
-            return true;
-        } catch {
-            return false;
-        }
-    }
-
-    saveCachedItems(items = this.items) {
-        const key = this.cacheKey();
-        if (!key) return;
-        try {
-            localStorage.setItem(key, JSON.stringify(items));
-        } catch {
-            // Storage unavailable or full; the cache is only a startup optimisation.
         }
     }
 
@@ -640,8 +610,6 @@ export class NativeSpotlight {
             const nextItems = await this.fetchItems(this.refreshController.signal);
             if (this.paused || this.disposed) return;
 
-            // Never swap out the slide the user is looking at (e.g. one restored from cache):
-            // keep it first and fill the rest of the carousel with the fresh items.
             const shown = this.items.find(item => item.Id === this.renderedId);
             if (shown) {
                 const fresh = nextItems.find(item => item.Id === shown.Id) || shown;
@@ -653,15 +621,19 @@ export class NativeSpotlight {
             this.currentIndex = 0;
             this.lastRefresh = Date.now();
             if (this.emptyElem) this.emptyElem.style.display = this.items.length ? 'none' : 'flex';
-            this.saveCachedItems(nextItems);
             this.buildDots();
-            if (this.items.length && !shown) await this.renderItem(this.currentIndex);
+            if (this.items.length && !shown) {
+                await this.renderItem(this.currentIndex);
+            } else if (!this.items.length) {
+                window.__appSplash?.markReady('spotlight');
+            }
         })();
 
         try {
             await this.refreshPromise;
         } catch (error) {
             if (error.name !== 'AbortError') console.error('[Native Spotlight] refresh error:', error);
+            window.__appSplash?.markReady('spotlight');
         } finally {
             this.refreshPromise = null;
         }
@@ -686,7 +658,6 @@ export class NativeSpotlight {
         if (this.container) this.container.style.display = 'block';
         const wasPaused = this.paused;
         this.paused = false;
-        if (!this.items.length) this.restoreCachedItems();
         const stale = !this.items.length || Date.now() - this.lastRefresh > REFRESH_INTERVAL;
         if (wasPaused && this.items.length) {
             this.renderedId = null;
