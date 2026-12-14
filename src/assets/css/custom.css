@@ -2731,23 +2731,23 @@ html {
     font-family: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     touch-action: pan-y;
     user-select: none;
-    height: 72vh;
-    height: 72svh;
+    height: 83vh;
+    height: 83svh;
     min-height: 480px;
-    max-height: 760px;
+    max-height: 875px;
 }
 
 @media (min-width: 1400px) {
     .spotlight-container {
-        height: 74vh;
-        max-height: 820px;
+        height: 85vh;
+        max-height: 940px;
     }
 }
 
 @media (min-width: 1920px) {
     .spotlight-container {
-        height: 70vh;
-        max-height: 900px;
+        height: 80vh;
+        max-height: 1035px;
     }
 }
 
