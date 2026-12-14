@@ -212,128 +212,63 @@ export class NativeSpotlight {
 
         const MIN_ITEMS = 5;
         const MAX_ITEMS = 7;
-        const MAX_PERSONAL = 3;
         const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
 
         const fetchTrending = async () => {
-            const res = await fetch(TRENDING_API_URL, { signal });
-            if (!res.ok) return [];
-            const data = await res.json();
-            const topIds = (data?.itemIds || []).slice(0, 8);
-            for (let i = topIds.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [topIds[i], topIds[j]] = [topIds[j], topIds[i]];
-            }
-            const itemIds = topIds.slice(0, MAX_ITEMS);
-            if (!itemIds.length) return [];
-
-            const jfRes = await apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items`, {
-                Ids: itemIds.join(','),
-                Fields: FIELDS,
-                EnableTotalRecordCount: false
-            }));
-            const byId = new Map((jfRes?.Items || []).map(item => [item.Id, item]));
-            return itemIds
-                .map(id => byId.get(id))
-                .filter(Boolean)
-                .map(item => ({ ...item, _source: 'trending' }));
-        };
-
-        const fetchPersonal = async () => {
             try {
-                const cw = await apiClient.getJSON(apiClient.getUrl('ContinueWatching', {
-                    Limit: 5,
+                const res = await fetch(TRENDING_API_URL, { signal });
+                if (!res.ok) return [];
+                const data = await res.json();
+                const topIds = (data?.itemIds || []).slice(0, 8);
+                for (let i = topIds.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [topIds[i], topIds[j]] = [topIds[j], topIds[i]];
+                }
+                const itemIds = topIds.slice(0, MAX_ITEMS);
+                if (!itemIds.length) return [];
+
+                const jfRes = await apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items`, {
+                    Ids: itemIds.join(','),
                     Fields: FIELDS,
                     EnableTotalRecordCount: false
                 }));
-                const items = Array.isArray(cw) ? cw : cw?.Items;
-                if (Array.isArray(items)) {
-                    return items.map(item => ({
-                        ...item,
-                        _source: (item.UserData?.PlaybackPositionTicks || 0) > 0 ? 'resume' : 'nextup'
-                    }));
-                }
+                const byId = new Map((jfRes?.Items || []).map(item => [item.Id, item]));
+                return itemIds
+                    .map(id => byId.get(id))
+                    .filter(Boolean)
+                    .map(item => ({ ...item, _source: 'trending' }));
             } catch (err) {
-                console.warn('[Spotlight] /ContinueWatching failed, falling back to Resume + NextUp', err);
+                if (err.name === 'AbortError') throw err;
+                console.warn('[Spotlight] /api/trending failed:', err);
+                return [];
             }
-
-            const [resumeResult, nextUpResult] = await Promise.allSettled([
-                apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items/Resume`, {
-                    Limit: 2,
-                    Recursive: true,
-                    IncludeItemTypes: 'Movie,Episode',
-                    Fields: FIELDS,
-                    EnableTotalRecordCount: false
-                })),
-                apiClient.getJSON(apiClient.getUrl('Shows/NextUp', {
-                    Limit: 3,
-                    UserId: userId,
-                    Fields: FIELDS,
-                    EnableTotalRecordCount: false
-                }))
-            ]);
-
-            const resumeItems = resumeResult.status === 'fulfilled' ? resumeResult.value?.Items || [] : [];
-            const nextUpItems = nextUpResult.status === 'fulfilled' ? nextUpResult.value?.Items || [] : [];
-            return [
-                ...resumeItems.map(item => ({ ...item, _source: 'resume' })),
-                ...nextUpItems.map(item => ({ ...item, _source: 'nextup' }))
-            ];
         };
 
-        const [trendingResult, personalResult] = await Promise.allSettled([
-            fetchTrending(),
-            fetchPersonal()
-        ]);
-
+        const trendingItems = await fetchTrending();
         if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 
-        const trendingItems = trendingResult.status === 'fulfilled' ? trendingResult.value || [] : [];
-        const personal = personalResult.status === 'fulfilled' ? personalResult.value || [] : [];
+        const picked = new Map(trendingItems.map(item => [item.Id, item]));
 
-        const picked = new Map();
-
-        // Interleave: trending, personal, trending, personal, ...
-        let tIdx = 0;
-        let pIdx = 0;
-        let personalCount = 0;
-        let preferTrending = true;
-
-        while (picked.size < MAX_ITEMS && (tIdx < trendingItems.length || (pIdx < personal.length && personalCount < MAX_PERSONAL))) {
-            let added = false;
-
-            if (preferTrending) {
-                while (tIdx < trendingItems.length) {
-                    const item = trendingItems[tIdx++];
+        // Only fall back to Continue Watching if trending returned fewer than MIN_ITEMS
+        if (picked.size < MIN_ITEMS) {
+            try {
+                const cw = await apiClient.getJSON(apiClient.getUrl('ContinueWatching', {
+                    Limit: MAX_ITEMS,
+                    Fields: FIELDS,
+                    EnableTotalRecordCount: false
+                }));
+                const cwItems = Array.isArray(cw) ? cw : cw?.Items || [];
+                for (const item of cwItems) {
+                    if (picked.size >= MAX_ITEMS) break;
                     if (!picked.has(item.Id)) {
-                        picked.set(item.Id, item);
-                        added = true;
-                        break;
+                        picked.set(item.Id, {
+                            ...item,
+                            _source: (item.UserData?.PlaybackPositionTicks || 0) > 0 ? 'resume' : 'nextup'
+                        });
                     }
                 }
-            } else if (personalCount < MAX_PERSONAL) {
-                while (pIdx < personal.length) {
-                    const item = personal[pIdx++];
-                    if (!picked.has(item.Id)) {
-                        picked.set(item.Id, item);
-                        personalCount++;
-                        added = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!added) {
-                // Drain whichever list still has items
-                if (preferTrending && pIdx < personal.length && personalCount < MAX_PERSONAL) {
-                    preferTrending = false;
-                } else if (!preferTrending && tIdx < trendingItems.length) {
-                    preferTrending = true;
-                } else {
-                    break;
-                }
-            } else {
-                preferTrending = !preferTrending;
+            } catch (err) {
+                console.warn('[Spotlight] /ContinueWatching fallback failed:', err);
             }
         }
 
