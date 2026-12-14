@@ -100,6 +100,10 @@
             opacity: 0;
             pointer-events: none;
         }
+
+        body:has(#appSplash:not(.appSplash-hidden)) .docspinner {
+            display: none !important;
+        }
     </style>
 </head>
 <body dir="ltr">
