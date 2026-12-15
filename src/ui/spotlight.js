@@ -128,13 +128,13 @@ export class NativeSpotlight {
         return pill;
     }
 
-    imageUrl(itemId, type, index = null) {
+    imageUrl(itemId, type, { index = null, tag = null } = {}) {
         const apiClient = this.getApiClient();
         if (!apiClient) return '';
-        // Full resolution (no size limit) at a fixed quality. Built by hand because
-        // getScaledImageUrl scales sizes by devicePixelRatio and applies its own default quality.
         const path = `Items/${itemId}/Images/${type}` + (index != null ? `/${index}` : '');
-        return apiClient.getUrl(path, { quality: IMAGE_QUALITY });
+        const params = { quality: IMAGE_QUALITY };
+        if (tag) params.tag = tag;
+        return apiClient.getUrl(path, params);
     }
 
     preloadImage(url) {
@@ -355,10 +355,16 @@ export class NativeSpotlight {
     itemImageUrls(item) {
         const isEpisode = item.Type === 'Episode';
         const artworkId = isEpisode ? item.SeriesId || item.Id : item.Id;
+        const backdropTag = isEpisode
+            ? (item.ParentBackdropImageTags?.[0] || item.BackdropImageTags?.[0])
+            : item.BackdropImageTags?.[0];
+        const logoTag = isEpisode
+            ? (item.ParentLogoImageTag || item.ImageTags?.Logo)
+            : item.ImageTags?.Logo;
         return {
-            primary: isEpisode ? this.imageUrl(item.Id, 'Primary') : null,
-            backdrop: this.imageUrl(artworkId, 'Backdrop', 0),
-            logo: this.imageUrl(artworkId, 'Logo')
+            primary: isEpisode ? this.imageUrl(item.Id, 'Primary', { tag: item.ImageTags?.Primary }) : null,
+            backdrop: this.imageUrl(artworkId, 'Backdrop', { index: 0, tag: backdropTag }),
+            logo: this.imageUrl(artworkId, 'Logo', { tag: logoTag })
         };
     }
 
