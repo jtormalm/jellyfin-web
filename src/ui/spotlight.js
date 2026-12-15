@@ -1,5 +1,6 @@
 import { playbackManager } from '../components/playback/playbackmanager';
 import { appRouter } from '../components/router/appRouter';
+import { fetchSharedTrendingItems } from '../components/homesections/sections/trending';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 
 const AUTO_INTERVAL = 8000;
@@ -212,30 +213,17 @@ export class NativeSpotlight {
 
         const MIN_ITEMS = 5;
         const MAX_ITEMS = 7;
-        const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
 
         const fetchTrending = async () => {
             try {
-                const res = await fetch(TRENDING_API_URL, { signal });
-                if (!res.ok) return [];
-                const data = await res.json();
-                const topIds = (data?.itemIds || []).slice(0, 8);
-                for (let i = topIds.length - 1; i > 0; i--) {
+                const allItems = await fetchSharedTrendingItems(apiClient);
+                const topItems = allItems.slice(0, 8);
+                for (let i = topItems.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
-                    [topIds[i], topIds[j]] = [topIds[j], topIds[i]];
+                    [topItems[i], topItems[j]] = [topItems[j], topItems[i]];
                 }
-                const itemIds = topIds.slice(0, MAX_ITEMS);
-                if (!itemIds.length) return [];
-
-                const jfRes = await apiClient.getJSON(apiClient.getUrl(`Users/${userId}/Items`, {
-                    Ids: itemIds.join(','),
-                    Fields: FIELDS,
-                    EnableTotalRecordCount: false
-                }));
-                const byId = new Map((jfRes?.Items || []).map(item => [item.Id, item]));
-                return itemIds
-                    .map(id => byId.get(id))
-                    .filter(Boolean)
+                return topItems
+                    .slice(0, MAX_ITEMS)
                     .map(item => ({ ...item, _source: 'trending' }));
             } catch (err) {
                 if (err.name === 'AbortError') throw err;

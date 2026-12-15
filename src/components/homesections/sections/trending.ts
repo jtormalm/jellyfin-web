@@ -3,11 +3,27 @@ import type { ApiClient } from 'jellyfin-apiclient';
 
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import { getPortraitShape } from 'components/cardbuilder/utils/shape';
+import { queryClient } from 'utils/query/queryClient';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
 const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
 const TRENDING_LIMIT = 16;
+const SHARED_TRENDING_FIELDS = [
+    'PrimaryImageAspectRatio',
+    'BasicSyncInfo',
+    'ProductionYear',
+    'Overview',
+    'RunTimeTicks',
+    'UserData',
+    'OfficialRating',
+    'CommunityRating',
+    'SeriesName',
+    'SeriesId',
+    'ParentIndexNumber',
+    'IndexNumber',
+    'PlaybackPositionTicks'
+].join(',');
 
 interface TrendingApiResponse {
     success?: boolean;
@@ -23,29 +39,30 @@ function shuffle<T>(list: T[]): T[] {
     return arr;
 }
 
-function getTrendingFetchFn(apiClient: ApiClient) {
-    return async function () {
-        try {
+export function fetchSharedTrendingItems(apiClient: ApiClient): Promise<BaseItemDto[]> {
+    const userId = apiClient.getCurrentUserId();
+    if (!userId) return Promise.resolve([]);
+
+    return queryClient.fetchQuery({
+        queryKey: ['User', userId, 'TrendingItems'],
+        staleTime: 30_000,
+        queryFn: async () => {
             const response = await fetch(TRENDING_API_URL);
             if (!response.ok) {
-                return { Items: [], TotalRecordCount: 0 };
+                return [];
             }
 
             const data = (await response.json()) as TrendingApiResponse;
             const allIds = data.itemIds ?? [];
-            const itemIds = [
-                ...shuffle(allIds.slice(0, 8)),
-                ...shuffle(allIds.slice(8))
-            ].slice(0, TRENDING_LIMIT);
-            if (!itemIds.length) {
-                return { Items: [], TotalRecordCount: 0 };
+            if (!allIds.length) {
+                return [];
             }
 
-            const result = await apiClient.getItems(apiClient.getCurrentUserId(), {
-                Ids: itemIds.join(','),
-                Fields: 'PrimaryImageAspectRatio,BasicSyncInfo,ProductionYear',
+            const result = await apiClient.getItems(userId, {
+                Ids: allIds.join(','),
+                Fields: SHARED_TRENDING_FIELDS,
                 ImageTypeLimit: 1,
-                EnableImageTypes: 'Primary,Backdrop,Thumb',
+                EnableImageTypes: 'Primary,Backdrop,Thumb,Logo',
                 EnableTotalRecordCount: false
             });
 
@@ -56,9 +73,21 @@ function getTrendingFetchFn(apiClient: ApiClient) {
                 }
             }
 
-            const orderedItems = itemIds
+            return allIds
                 .map(id => itemsById.get(id))
                 .filter((item): item is BaseItemDto => Boolean(item));
+        }
+    });
+}
+
+function getTrendingFetchFn(apiClient: ApiClient) {
+    return async function () {
+        try {
+            const allItems = await fetchSharedTrendingItems(apiClient);
+            const orderedItems = [
+                ...shuffle(allItems.slice(0, 8)),
+                ...shuffle(allItems.slice(8))
+            ].slice(0, TRENDING_LIMIT);
 
             return {
                 Items: orderedItems,
