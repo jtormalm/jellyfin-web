@@ -8,6 +8,7 @@ import events from 'utils/events';
 import { ajax } from 'utils/fetch';
 import { toApi, updateApiClientSdk } from 'utils/jellyfin-apiclient/compat';
 import { createApiClient } from 'utils/jellyfin-apiclient/createApiClient';
+import { queryClient } from 'utils/query/queryClient';
 import { equalsIgnoreCase } from 'utils/string';
 
 import { ConnectionMode } from './connectionMode';
@@ -534,39 +535,115 @@ export default class ConnectionManager {
             return new Promise((resolve) => {
                 options = options || {};
 
-                tryReconnect(server).then(
-                    (result) => {
-                        const serverUrl = result.url;
-                        const connectionMode = result.connectionMode;
-                        result = result.data;
+                const handleReconnect = () => {
+                    tryReconnect(server).then(
+                        (result) => {
+                            const serverUrl = result.url;
+                            const connectionMode = result.connectionMode;
+                            result = result.data;
 
-                        if (compareVersions(self.minServerVersion(), result.Version) === 1) {
-                            console.warn('[ConnectionManager] minServerVersion requirement not met. Server version:', result.Version);
+                            if (compareVersions(self.minServerVersion(), result.Version) === 1) {
+                                console.warn('[ConnectionManager] minServerVersion requirement not met. Server version:', result.Version);
+                                resolve({
+                                    State: ConnectionState.ServerUpdateNeeded,
+                                    Servers: [server]
+                                });
+                            } else if (server.Id && result.Id !== server.Id) {
+                                console.warn(
+                                    '[ConnectionManager] http request succeeded, but found a different server Id than what was expected'
+                                );
+                                resolve({
+                                    State: ConnectionState.ServerMismatch
+                                });
+                            } else {
+                                onSuccessfulConnection(server, result, connectionMode, serverUrl, true, resolve, options);
+                            }
+                        },
+                        () => {
                             resolve({
-                                State: ConnectionState.ServerUpdateNeeded,
-                                Servers: [server]
+                                State: ConnectionState.Unavailable
                             });
-                        } else if (server.Id && result.Id !== server.Id) {
-                            console.warn(
-                                '[ConnectionManager] http request succeeded, but found a different server Id than what was expected'
-                            );
-                            resolve({
-                                State: ConnectionState.ServerMismatch
-                            });
-                        } else {
-                            onSuccessfulConnection(server, result, connectionMode, serverUrl, true, resolve, options);
                         }
-                    },
-                    () => {
-                        resolve({
-                            State: ConnectionState.Unavailable
-                        });
-                    }
-                );
+                    );
+                };
+
+                // Fast path for already-signed-in users: fetch /System/Info, /Users/{id}, and
+                // DisplayPreferences in one parallel round trip instead of 3 sequential RTTs.
+                const primaryUrl = getServerAddress(server, server.LastConnectionMode);
+                if (options.enableAutoLogin !== false && server.AccessToken && server.UserId && primaryUrl) {
+                    const connectionMode = server.LastConnectionMode ?? ConnectionMode.Manual;
+                    const authHeaders = {
+                        [AUTHORIZATION_HEADER]: getAuthorizationHeader(
+                            {
+                                name: self.appName(),
+                                version: self.appVersion()
+                            },
+                            {
+                                id: self.deviceId(),
+                                name: self.deviceName()
+                            },
+                            server.AccessToken
+                        )
+                    };
+
+                    const systemInfoPromise = ajax({
+                        type: 'GET',
+                        url: `${primaryUrl}/System/Info`,
+                        dataType: 'json',
+                        timeout: DEFAULT_CONNECTION_TIMEOUT,
+                        headers: authHeaders
+                    });
+
+                    const userPromise = ajax({
+                        type: 'GET',
+                        url: `${primaryUrl}/Users/${encodeURIComponent(server.UserId)}`,
+                        dataType: 'json',
+                        timeout: DEFAULT_CONNECTION_TIMEOUT,
+                        headers: authHeaders
+                    }).catch(() => null);
+
+                    void queryClient.fetchQuery({
+                        queryKey: [ 'User', server.UserId, 'DisplayPreferences', 'usersettings', 'emby' ],
+                        queryFn: () => ajax({
+                            type: 'GET',
+                            url: `${primaryUrl}/DisplayPreferences/usersettings?userId=${encodeURIComponent(server.UserId)}&client=emby`,
+                            dataType: 'json',
+                            timeout: DEFAULT_CONNECTION_TIMEOUT,
+                            headers: authHeaders
+                        })
+                    }).catch(() => null);
+
+                    systemInfoPromise.then(
+                        (systemInfo) => {
+                            if (compareVersions(self.minServerVersion(), systemInfo.Version) === 1) {
+                                console.warn('[ConnectionManager] minServerVersion requirement not met. Server version:', systemInfo.Version);
+                                resolve({
+                                    State: ConnectionState.ServerUpdateNeeded,
+                                    Servers: [server]
+                                });
+                            } else if (server.Id && systemInfo.Id !== server.Id) {
+                                console.warn(
+                                    '[ConnectionManager] http request succeeded, but found a different server Id than what was expected'
+                                );
+                                resolve({
+                                    State: ConnectionState.ServerMismatch
+                                });
+                            } else {
+                                onSuccessfulConnection(server, systemInfo, connectionMode, primaryUrl, false, resolve, options, userPromise);
+                            }
+                        },
+                        () => {
+                            handleReconnect();
+                        }
+                    );
+                    return;
+                }
+
+                handleReconnect();
             });
         };
 
-        function onSuccessfulConnection(server, systemInfo, connectionMode, serverUrl, verifyLocalAuthentication, resolve, options = {}) {
+        function onSuccessfulConnection(server, systemInfo, connectionMode, serverUrl, verifyLocalAuthentication, resolve, options = {}, prefetchedUserPromise = null) {
             const credentials = credentialProvider.credentials();
 
             if (options.enableAutoLogin === false) {
@@ -620,7 +697,18 @@ export default class ConnectionManager {
             if (result.State === ConnectionState.SignedIn) {
                 afterConnected(result.ApiClient, options);
 
-                result.ApiClient.getCurrentUser().then((user) => {
+                const getUserPromise = prefetchedUserPromise
+                    ? prefetchedUserPromise.then((user) => {
+                        if (user) {
+                            result.ApiClient._currentUser = user;
+                            queryClient.setQueryData([ 'User', server.UserId ], user);
+                            return user;
+                        }
+                        return result.ApiClient.getCurrentUser();
+                    })
+                    : result.ApiClient.getCurrentUser();
+
+                getUserPromise.then((user) => {
                     onLocalUserSignIn(server, serverUrl, user).then(resolveActions, resolveActions);
                 }, resolveActions);
             } else {
