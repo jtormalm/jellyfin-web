@@ -158,6 +158,17 @@
     </div>
     <script>
         window.__appSplash = (function () {
+            try {
+                if (localStorage.getItem('jf_is_admin') === '1') {
+                    var earlyEl = document.getElementById('appSplash');
+                    if (earlyEl && earlyEl.parentNode) earlyEl.parentNode.removeChild(earlyEl);
+                    return {
+                        startHomeTimer: function () {},
+                        markReady: function () {},
+                        dismiss: function () {}
+                    };
+                }
+            } catch (e) {}
             var parts = {};
             var dismissed = false;
             var homeTimerStarted = false;
