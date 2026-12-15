@@ -55,8 +55,6 @@ function getItemsToResumeFn(
                 return result;
             } catch (err) {
                 console.warn('[ContinueWatching] plugin endpoint failed, falling back to Resume', err);
-            } finally {
-                (window as Window & { __appSplash?: { markReady: (part: string) => void } }).__appSplash?.markReady('continueWatching');
             }
         }
 
@@ -142,4 +140,9 @@ export function loadResume(
     itemsContainer.fetchData = getItemsToResumeFn(apiClient, mediaType, options);
     itemsContainer.getItemsHtml = getItemsToResumeHtmlFn(userSettings.useEpisodeImagesInNextUpAndResume(), mediaType, options);
     itemsContainer.parentContainer = elem;
+    if (mediaType === 'Video') {
+        itemsContainer.afterRefresh = () => {
+            (window as Window & { __appSplash?: { markReady: (part: string) => void } }).__appSplash?.markReady('continueWatching');
+        };
+    }
 }

@@ -59,6 +59,9 @@
         html {
             background-color: #101010;
             color: rgba(255, 255, 255, 0.7);
+            overflow-x: hidden;
+            overflow-y: scroll;
+            scrollbar-gutter: stable;
         }
 
         .hide,
@@ -96,6 +99,19 @@
             transition: opacity 0.35s ease-out;
         }
 
+        #appSplash .appSplashLogo {
+            width: 30%;
+            height: 30%;
+            background-image: url(assets/img/jellyfin-banner.svg);
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: contain;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
         #appSplash.appSplash-hidden {
             opacity: 0;
             pointer-events: none;
@@ -108,12 +124,13 @@
 </head>
 <body dir="ltr">
     <div id="appSplash" aria-hidden="true">
-        <div class="splashLogo"></div>
+        <div class="appSplashLogo"></div>
     </div>
     <script>
         window.__appSplash = (function () {
             var parts = {};
             var dismissed = false;
+            var homeTimerStarted = false;
             function hide() {
                 if (dismissed) return;
                 dismissed = true;
@@ -124,12 +141,17 @@
                     if (el.parentNode) el.parentNode.removeChild(el);
                 }, 400);
             }
-            setTimeout(hide, 3000);
+            setTimeout(hide, 20000);
             return {
+                startHomeTimer: function () {
+                    if (dismissed || homeTimerStarted) return;
+                    homeTimerStarted = true;
+                    setTimeout(hide, 8000);
+                },
                 markReady: function (part) {
                     if (dismissed) return;
                     parts[part] = true;
-                    if (parts.spotlight && parts.continueWatching) {
+                    if (parts.spotlight && parts.continueWatching && parts.trending) {
                         requestAnimationFrame(hide);
                     }
                 },

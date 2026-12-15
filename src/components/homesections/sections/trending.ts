@@ -121,4 +121,7 @@ export function loadTrending(
     itemsContainer.fetchData = getTrendingFetchFn(apiClient);
     itemsContainer.getItemsHtml = getTrendingItemsHtmlFn(options);
     itemsContainer.parentContainer = elem;
+    itemsContainer.afterRefresh = () => {
+        (window as Window & { __appSplash?: { markReady: (part: string) => void } }).__appSplash?.markReady('trending');
+    };
 }

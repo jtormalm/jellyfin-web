@@ -16,6 +16,8 @@ class HomeTab {
         view.querySelector('.sections').addEventListener('settingschange', onHomeScreenSettingsChanged.bind(this));
     }
     onResume(options) {
+        window.__appSplash?.startHomeTimer?.();
+
         if (this.spotlight) {
             this.spotlight.resume().catch(err => {
                 console.error('[Spotlight] Failed to resume:', err);
