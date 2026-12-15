@@ -202,6 +202,15 @@
             };
         })();
 
+        (function () {
+            var h = window.location.hash;
+            if (!h || h === '#/' || h.indexOf('#/home') === 0) {
+                window.__trendingIdsPromise = fetch('https://utils.jellyfin.nu/api/trending')
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .catch(function () { return null; });
+            }
+        })();
+
         // OpenWatchParty/ClientScript: Disable external plugin injection; native UI is bundled
         window.OpenWatchParty = window.OpenWatchParty || {};
         window.OpenWatchParty.loader = { state: 'loaded' };

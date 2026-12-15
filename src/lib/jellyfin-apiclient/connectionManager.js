@@ -16,6 +16,8 @@ import { ConnectionState } from './connectionState';
 import getServerAddress from './utils/getServerAddress';
 
 const DEFAULT_CONNECTION_TIMEOUT = 20000;
+const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
+const SHARED_TRENDING_FIELDS = 'PrimaryImageAspectRatio,BasicSyncInfo,ProductionYear,Overview,RunTimeTicks,UserData,OfficialRating,CommunityRating,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,PlaybackPositionTicks';
 
 function updateServerInfo(server, systemInfo) {
     server.Name = systemInfo.ServerName;
@@ -610,6 +612,58 @@ export default class ConnectionManager {
                         headers: authHeaders
                     }).catch(() => null);
 
+                    const hash = window.location.hash;
+                    const isHomeRoute = !hash || hash === '#/' || hash.startsWith('#/home');
+                    let userViewsPromise = null;
+                    let continueWatchingPromise = null;
+                    let trendingItemsPromise = null;
+
+                    if (isHomeRoute) {
+                        const encodedUserId = encodeURIComponent(server.UserId);
+                        userViewsPromise = ajax({
+                            type: 'GET',
+                            url: `${primaryUrl}/UserViews?userId=${encodedUserId}`,
+                            dataType: 'json',
+                            timeout: DEFAULT_CONNECTION_TIMEOUT,
+                            headers: authHeaders
+                        }).catch(() => null);
+
+                        continueWatchingPromise = ajax({
+                            type: 'GET',
+                            url: `${primaryUrl}/ContinueWatching?limit=16&fields=PrimaryImageAspectRatio%2CDateCreated%2CPath%2CMediaSourceCount&imageTypeLimit=1&enableImageTypes=Primary%2CBackdrop%2CThumb&enableTotalRecordCount=false`,
+                            dataType: 'json',
+                            timeout: DEFAULT_CONNECTION_TIMEOUT,
+                            headers: authHeaders
+                        }).then((data) => {
+                            if (Array.isArray(data)) return { Items: data, TotalRecordCount: data.length };
+                            if (data && Array.isArray(data.Items)) return data;
+                            return null;
+                        }).catch(() => null);
+
+                        const earlyTrendingPromise = window.__trendingIdsPromise
+                            ? (() => {
+                                const p = window.__trendingIdsPromise;
+                                window.__trendingIdsPromise = undefined;
+                                return p;
+                            })()
+                            : fetch(TRENDING_API_URL).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+                        trendingItemsPromise = earlyTrendingPromise.then((data) => {
+                            const allIds = data?.itemIds || [];
+                            if (!allIds.length) return [];
+                            return ajax({
+                                type: 'GET',
+                                url: `${primaryUrl}/Users/${encodedUserId}/Items?Ids=${encodeURIComponent(allIds.join(','))}&Fields=${encodeURIComponent(SHARED_TRENDING_FIELDS)}&ImageTypeLimit=1&EnableImageTypes=Primary%2CBackdrop%2CThumb%2CLogo&EnableTotalRecordCount=false`,
+                                dataType: 'json',
+                                timeout: DEFAULT_CONNECTION_TIMEOUT,
+                                headers: authHeaders
+                            }).then((res) => {
+                                const byId = new Map((res?.Items || []).map((item) => [item.Id, item]));
+                                return allIds.map((id) => byId.get(id)).filter(Boolean);
+                            });
+                        }).catch(() => null);
+                    }
+
                     systemInfoPromise.then(
                         (systemInfo) => {
                             if (compareVersions(self.minServerVersion(), systemInfo.Version) === 1) {
@@ -626,6 +680,38 @@ export default class ConnectionManager {
                                     State: ConnectionState.ServerMismatch
                                 });
                             } else {
+                                if (userViewsPromise) {
+                                    void queryClient.prefetchQuery({
+                                        queryKey: [ 'User', server.UserId, 'Views', { userId: server.UserId } ],
+                                        queryFn: async () => {
+                                            const res = await userViewsPromise;
+                                            if (!res) throw new Error('UserViews prefetch failed');
+                                            return res;
+                                        }
+                                    });
+                                }
+                                if (continueWatchingPromise) {
+                                    void queryClient.prefetchQuery({
+                                        queryKey: [ 'User', server.UserId, 'ContinueWatching', { limit: 16 } ],
+                                        staleTime: 30_000,
+                                        queryFn: async () => {
+                                            const res = await continueWatchingPromise;
+                                            if (!res) throw new Error('ContinueWatching prefetch failed');
+                                            return res;
+                                        }
+                                    });
+                                }
+                                if (trendingItemsPromise) {
+                                    void queryClient.prefetchQuery({
+                                        queryKey: [ 'User', server.UserId, 'TrendingItems' ],
+                                        staleTime: 30_000,
+                                        queryFn: async () => {
+                                            const res = await trendingItemsPromise;
+                                            if (!res) throw new Error('TrendingItems prefetch failed');
+                                            return res;
+                                        }
+                                    });
+                                }
                                 onSuccessfulConnection(server, systemInfo, connectionMode, primaryUrl, false, resolve, options, userPromise, displayPrefsPromise);
                             }
                         },

@@ -7,9 +7,9 @@ import { queryClient } from 'utils/query/queryClient';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
-const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
+export const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
 const TRENDING_LIMIT = 16;
-const SHARED_TRENDING_FIELDS = [
+export const SHARED_TRENDING_FIELDS = [
     'PrimaryImageAspectRatio',
     'BasicSyncInfo',
     'ProductionYear',
@@ -47,12 +47,20 @@ export function fetchSharedTrendingItems(apiClient: ApiClient): Promise<BaseItem
         queryKey: ['User', userId, 'TrendingItems'],
         staleTime: 30_000,
         queryFn: async () => {
-            const response = await fetch(TRENDING_API_URL);
-            if (!response.ok) {
-                return [];
+            const win = window as Window & { __trendingIdsPromise?: Promise<TrendingApiResponse | null> };
+            let data: TrendingApiResponse | null = null;
+            if (win.__trendingIdsPromise) {
+                const earlyPromise = win.__trendingIdsPromise;
+                win.__trendingIdsPromise = undefined;
+                data = await earlyPromise;
             }
-
-            const data = (await response.json()) as TrendingApiResponse;
+            if (!data) {
+                const response = await fetch(TRENDING_API_URL);
+                if (!response.ok) {
+                    return [];
+                }
+                data = (await response.json()) as TrendingApiResponse;
+            }
             const allIds = data.itemIds ?? [];
             if (!allIds.length) {
                 return [];
