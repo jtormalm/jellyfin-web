@@ -923,16 +923,6 @@ Events.on(ServerConnections, 'apiclientcreated', (e, newApiClient) => {
 Events.on(ServerConnections, 'localusersignedin', function (e, user) {
     const currentApiClient = ServerConnections.getApiClient(user.ServerId);
 
-    try {
-        const isAdmin = Boolean(user?.Policy?.IsAdministrator);
-        localStorage.setItem('jf_is_admin', isAdmin ? '1' : '0');
-        if (isAdmin) {
-            window.__appSplash?.dismiss();
-        }
-    } catch {
-        // ignore storage errors
-    }
-
     currentDrawerType = null;
     currentUser = {
         localUser: user
@@ -947,11 +937,6 @@ Events.on(ServerConnections, 'localusersignedin', function (e, user) {
 });
 
 Events.on(ServerConnections, 'localusersignedout', function () {
-    try {
-        localStorage.removeItem('jf_is_admin');
-    } catch {
-        // ignore storage errors
-    }
     currentUser = {};
     updateUserInHeader();
 });
