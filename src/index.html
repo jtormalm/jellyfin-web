@@ -161,6 +161,8 @@
             var parts = {};
             var dismissed = false;
             var homeTimerStarted = false;
+            var shownAt = Date.now();
+            var MIN_SHOW_MS = 300;
             function hide() {
                 if (dismissed) return;
                 dismissed = true;
@@ -170,6 +172,17 @@
                 setTimeout(function () {
                     if (el.parentNode) el.parentNode.removeChild(el);
                 }, 400);
+            }
+            function hideAfterMinTime() {
+                if (dismissed) return;
+                var remaining = MIN_SHOW_MS - (Date.now() - shownAt);
+                if (remaining > 0) {
+                    setTimeout(function () {
+                        requestAnimationFrame(hide);
+                    }, remaining);
+                } else {
+                    requestAnimationFrame(hide);
+                }
             }
             setTimeout(hide, 20000);
             return {
@@ -182,7 +195,7 @@
                     if (dismissed) return;
                     parts[part] = true;
                     if (parts.spotlight && parts.continueWatching && parts.trending) {
-                        requestAnimationFrame(hide);
+                        hideAfterMinTime();
                     }
                 },
                 dismiss: hide
