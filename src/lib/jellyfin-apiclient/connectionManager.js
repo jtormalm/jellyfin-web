@@ -602,15 +602,12 @@ export default class ConnectionManager {
                         headers: authHeaders
                     }).catch(() => null);
 
-                    void queryClient.fetchQuery({
-                        queryKey: [ 'User', server.UserId, 'DisplayPreferences', 'usersettings', 'emby' ],
-                        queryFn: () => ajax({
-                            type: 'GET',
-                            url: `${primaryUrl}/DisplayPreferences/usersettings?userId=${encodeURIComponent(server.UserId)}&client=emby`,
-                            dataType: 'json',
-                            timeout: DEFAULT_CONNECTION_TIMEOUT,
-                            headers: authHeaders
-                        })
+                    const displayPrefsPromise = ajax({
+                        type: 'GET',
+                        url: `${primaryUrl}/DisplayPreferences/usersettings?userId=${encodeURIComponent(server.UserId)}&client=emby`,
+                        dataType: 'json',
+                        timeout: DEFAULT_CONNECTION_TIMEOUT,
+                        headers: authHeaders
                     }).catch(() => null);
 
                     systemInfoPromise.then(
@@ -629,7 +626,7 @@ export default class ConnectionManager {
                                     State: ConnectionState.ServerMismatch
                                 });
                             } else {
-                                onSuccessfulConnection(server, systemInfo, connectionMode, primaryUrl, false, resolve, options, userPromise);
+                                onSuccessfulConnection(server, systemInfo, connectionMode, primaryUrl, false, resolve, options, userPromise, displayPrefsPromise);
                             }
                         },
                         () => {
@@ -643,7 +640,7 @@ export default class ConnectionManager {
             });
         };
 
-        function onSuccessfulConnection(server, systemInfo, connectionMode, serverUrl, verifyLocalAuthentication, resolve, options = {}, prefetchedUserPromise = null) {
+        function onSuccessfulConnection(server, systemInfo, connectionMode, serverUrl, verifyLocalAuthentication, resolve, options = {}, prefetchedUserPromise = null, prefetchedDisplayPrefsPromise = null) {
             const credentials = credentialProvider.credentials();
 
             if (options.enableAutoLogin === false) {
@@ -698,7 +695,13 @@ export default class ConnectionManager {
                 afterConnected(result.ApiClient, options);
 
                 const getUserPromise = prefetchedUserPromise
-                    ? prefetchedUserPromise.then((user) => {
+                    ? Promise.all([
+                        prefetchedUserPromise,
+                        prefetchedDisplayPrefsPromise || Promise.resolve(null)
+                    ]).then(([user, displayPrefs]) => {
+                        if (displayPrefs) {
+                            queryClient.setQueryData([ 'User', server.UserId, 'DisplayPreferences', 'usersettings', 'emby' ], displayPrefs);
+                        }
                         if (user) {
                             result.ApiClient._currentUser = user;
                             queryClient.setQueryData([ 'User', server.UserId ], user);
