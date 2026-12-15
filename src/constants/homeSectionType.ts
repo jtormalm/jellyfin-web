@@ -17,12 +17,12 @@ export enum HomeSectionType {
 // Fixed home screen order; overrides the server defaults and any user setting.
 export const DEFAULT_SECTIONS: HomeSectionType[] = [
     HomeSectionType.Resume,
-    HomeSectionType.ResumeAudio,
-    HomeSectionType.ResumeBook,
     HomeSectionType.Trending,
     HomeSectionType.SmallLibraryTiles,
     HomeSectionType.LatestMedia,
-    HomeSectionType.LiveTv,
+    HomeSectionType.None,
+    HomeSectionType.None,
+    HomeSectionType.None,
     HomeSectionType.None,
     HomeSectionType.None,
     HomeSectionType.None

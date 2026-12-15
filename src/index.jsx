@@ -145,7 +145,6 @@ function loadFonts() {
     } else {
         console.debug('using default fonts');
         import('./styles/fonts.scss');
-        import('./styles/fonts.noto.scss');
     }
 }
 

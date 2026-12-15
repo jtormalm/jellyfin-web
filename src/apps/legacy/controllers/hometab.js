@@ -1,6 +1,7 @@
 import * as userSettings from 'scripts/settings/userSettings';
 import focusManager from 'components/focusManager';
 import homeSections from 'components/homesections/homesections';
+import { prefetchContinueWatching } from 'components/homesections/sections/resume';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { NativeSpotlight } from '../../../ui/spotlight';
 
@@ -17,6 +18,10 @@ class HomeTab {
     }
     onResume(options) {
         window.__appSplash?.startHomeTimer?.();
+
+        if (!this.sectionsRendered) {
+            prefetchContinueWatching(this.apiClient);
+        }
 
         if (this.spotlight) {
             this.spotlight.resume().catch(err => {

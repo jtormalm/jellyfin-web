@@ -19,6 +19,38 @@ const dataMonitorHints: Record<string, string> = {
     Video: 'videoplayback,markplayed'
 };
 
+function fetchContinueWatching(apiClient: ApiClient, limit: number) {
+    const userId = apiClient.getCurrentUserId();
+    return queryClient.fetchQuery({
+        queryKey: ['User', userId, 'ContinueWatching', { limit }],
+        staleTime: 30_000,
+        queryFn: async () => {
+            const url = apiClient.getUrl('ContinueWatching', {
+                limit,
+                fields: 'PrimaryImageAspectRatio,DateCreated,Path,MediaSourceCount',
+                imageTypeLimit: 1,
+                enableImageTypes: 'Primary,Backdrop,Thumb',
+                enableTotalRecordCount: false
+            });
+            const data = await apiClient.getJSON(url);
+            if (Array.isArray(data)) {
+                return { Items: data, TotalRecordCount: data.length };
+            }
+            if (data && Array.isArray(data.Items)) {
+                return data;
+            }
+            throw new Error('Unexpected ContinueWatching response');
+        }
+    });
+}
+
+export function prefetchContinueWatching(apiClient: ApiClient, limit = 16) {
+    if (!apiClient?.getCurrentUserId?.()) return;
+    fetchContinueWatching(apiClient, limit).catch(() => {
+        // Fallback is handled by getItemsToResumeFn when the section loads.
+    });
+}
+
 function getItemsToResumeFn(
     apiClient: ApiClient,
     mediaType: MediaType,
@@ -30,29 +62,7 @@ function getItemsToResumeFn(
 
         if (mediaType === 'Video') {
             try {
-                const userId = apiClient.getCurrentUserId();
-                const result = await queryClient.fetchQuery({
-                    queryKey: ['User', userId, 'ContinueWatching', { limit }],
-                    staleTime: 30_000,
-                    queryFn: async () => {
-                        const url = apiClient.getUrl('ContinueWatching', {
-                            limit,
-                            fields: 'PrimaryImageAspectRatio,DateCreated,Path,MediaSourceCount',
-                            imageTypeLimit: 1,
-                            enableImageTypes: 'Primary,Backdrop,Thumb',
-                            enableTotalRecordCount: false
-                        });
-                        const data = await apiClient.getJSON(url);
-                        if (Array.isArray(data)) {
-                            return { Items: data, TotalRecordCount: data.length };
-                        }
-                        if (data && Array.isArray(data.Items)) {
-                            return data;
-                        }
-                        throw new Error('Unexpected ContinueWatching response');
-                    }
-                });
-                return result;
+                return await fetchContinueWatching(apiClient, limit);
             } catch (err) {
                 console.warn('[ContinueWatching] plugin endpoint failed, falling back to Resume', err);
             }
