@@ -52,8 +52,11 @@ class LayoutManager {
 
     getSavedLayout() {
         const saved = appSettings.get(SETTING_KEY);
-        // Validate that the saved layout is a supported legacy layout mode
-        if (saved && LegacyLayoutModes.has(saved)) {
+        // Validate that the saved layout is a supported layout mode (allow all modes on dev server)
+        const isSupported = __WEBPACK_SERVE__
+            ? Object.values(LayoutMode).includes(saved)
+            : LegacyLayoutModes.has(saved);
+        if (saved && isSupported) {
             return saved;
         }
     }

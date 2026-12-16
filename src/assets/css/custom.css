@@ -2788,7 +2788,10 @@ html {
 
 .spotlight-backdrop {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 1;
     opacity: 0;
     /* Fade-out (when .loaded is removed) must finish within FADE_OUT_MS in spotlight.js */
@@ -2822,13 +2825,19 @@ html {
 .spotlight-backdrop::after {
     content: '';
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, transparent 15%);
 }
 
 .spotlight-content {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 2;
     display: flex;
     flex-direction: column;
@@ -3137,7 +3146,10 @@ html {
 
 .spotlight-empty {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3183,4 +3195,155 @@ html {
         margin-bottom: 2px;
     }
 }
+
+/* ==========================================================================
+   TV LITE PERFORMANCE OVERRIDE (.layout-tv only)
+   Strips GPU-heavy blurs, masks, shadows, and animations on TV devices
+   while leaving desktop and mobile completely unchanged.
+   ========================================================================== */
+
+.layout-tv {
+    --abyss-backdrop-blur: 0px;
+    --abyss-glass-blur: 0px;
+}
+
+/* Disable all backdrop-filter blurs on TV and use solid dark surfaces instead */
+.layout-tv .MuiAppBar-root,
+.layout-tv .MuiDrawer-paper,
+.layout-tv .MuiMenu-paper,
+.layout-tv .MuiDialog-paper,
+.layout-tv .manualLoginForm,
+.layout-tv .dialog,
+.layout-tv .iconOsd,
+.layout-tv .mainDrawer,
+.layout-tv .toast,
+.layout-tv .emby-tabs-slider,
+.layout-tv .videoOsdBottom,
+.layout-tv .videoOsdBottom .osdControls,
+.layout-tv .readOnlyContent .verticalSection,
+.layout-tv .button-submit,
+.layout-tv .upNextContainer,
+.layout-tv .selectionCommandsPanel,
+.layout-tv .playerStats-stats,
+.layout-tv .appfooter,
+.layout-tv .raised.cancel.block.btnForgotPassword.emby-button,
+.layout-tv .btnQuick,
+.layout-tv .pageTitle,
+.layout-tv .headerButton,
+.layout-tv .paper-icon-button-light:hover,
+.layout-tv .itemProgressBar,
+.layout-tv .indicator,
+.layout-tv .cardOverlayButtonIcon,
+.layout-tv .backgroundContainer.withBackdrop,
+.layout-tv .spotlight-meta-pill,
+.layout-tv .spotlight-btn-info,
+.layout-tv .spotlight-carousel-dots,
+.layout-tv .btnPlayTrailer {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+.layout-tv .MuiAppBar-root {
+    background-color: rgba(24, 24, 24, 0.94) !important;
+    box-shadow: none !important;
+}
+
+.layout-tv .MuiDrawer-paper,
+.layout-tv .MuiMenu-paper,
+.layout-tv .MuiDialog-paper,
+.layout-tv .dialog,
+.layout-tv .mainDrawer,
+.layout-tv .toast {
+    background-color: rgba(28, 28, 28, 0.96) !important;
+    box-shadow: none !important;
+}
+
+.layout-tv .spotlight-meta-pill,
+.layout-tv .spotlight-btn-info,
+.layout-tv .spotlight-carousel-dots {
+    background-color: rgba(28, 28, 28, 0.88) !important;
+    box-shadow: none !important;
+}
+
+/* Replace full-screen 23px Gaussian blur with cheap dimming */
+.layout-tv .backdropImage {
+    -webkit-filter: brightness(25%) !important;
+    filter: brightness(25%) !important;
+}
+
+/* Remove 3-layer intersecting mask-image on Spotlight backdrop; use a cheap gradient overlay */
+.layout-tv .spotlight-backdrop {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+}
+
+.layout-tv .spotlight-backdrop::after {
+    background: linear-gradient(
+        to bottom,
+        rgba(16, 16, 16, 0.35) 0%,
+        rgba(16, 16, 16, 0) 25%,
+        rgba(16, 16, 16, 0.65) 75%,
+        rgba(16, 16, 16, 1) 100%
+    ) !important;
+}
+
+/* Remove drop-shadow filters and entrance animations on Spotlight and home sections */
+.layout-tv .spotlight-logo,
+.layout-tv .detailLogo {
+    -webkit-filter: none !important;
+    filter: none !important;
+}
+
+.layout-tv .spotlight-logo,
+.layout-tv .spotlight-title,
+.layout-tv .spotlight-episode-label,
+.layout-tv .spotlight-meta,
+.layout-tv .spotlight-progress-wrap,
+.layout-tv .spotlight-plot,
+.layout-tv .spotlight-buttons,
+.layout-tv .homeSectionsContainer .verticalSection {
+    animation: none !important;
+}
+
+/* Remove expensive box-shadow and transition repaints during D-pad navigation */
+.layout-tv .cardBox,
+.layout-tv .card:focus .cardBox,
+.layout-tv .card:hover .cardBox {
+    box-shadow: none !important;
+}
+
+.layout-tv .card,
+.layout-tv .cardBox,
+.layout-tv .cardScalable,
+.layout-tv .cardImageContainer,
+.layout-tv .listItem,
+.layout-tv .listItemImage,
+.layout-tv .emby-button,
+.layout-tv .paper-icon-button-light,
+.layout-tv .MuiButton-root,
+.layout-tv .MuiIconButton-root,
+.layout-tv .MuiListItemButton-root,
+.layout-tv .spotlight-backdrop,
+.layout-tv .spotlight-content,
+.layout-tv .spotlight-btn {
+    transition: none !important;
+}
+
+/* Clear TV D-pad focus highlight on Spotlight buttons */
+.layout-tv .spotlight-btn-play:focus {
+    background: #fff !important;
+    color: #111 !important;
+    outline: 3px solid rgba(255, 255, 255, 0.9) !important;
+    outline-offset: 3px;
+}
+
+.layout-tv .spotlight-btn-info:focus {
+    background: #fff !important;
+    color: #111 !important;
+    outline: 3px solid rgba(255, 255, 255, 0.9) !important;
+    outline-offset: 3px;
+}
+
+
+
 

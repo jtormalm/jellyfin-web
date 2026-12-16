@@ -22,7 +22,10 @@ body {
 
 #backdrop {
 	position: absolute;
-	inset: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
 	z-index: 1;
 	opacity: 0;
 	transition: opacity 0.2s var(--ease);
@@ -54,13 +57,19 @@ body {
 #backdrop::after {
 	content: '';
 	position: absolute;
-	inset: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
 	background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, transparent 15%);
 }
 
 #content {
 	position: absolute;
-	inset: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
 	z-index: 2;
 	display: flex;
 	flex-direction: column;
@@ -472,7 +481,10 @@ body {
 
 #empty {
 	position: absolute;
-	inset: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
 	display: flex;
 	align-items: center;
 	justify-content: center;

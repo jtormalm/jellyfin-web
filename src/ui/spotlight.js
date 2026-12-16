@@ -1,5 +1,6 @@
 import { playbackManager } from '../components/playback/playbackmanager';
 import { appRouter } from '../components/router/appRouter';
+import layoutManager from '../components/layoutManager';
 import { fetchSharedTrendingItems } from '../components/homesections/sections/trending';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 
@@ -8,6 +9,9 @@ const REFRESH_INTERVAL = 60000;
 const LOGO_TIMEOUT = 400;
 const FADE_OUT_MS = 400;
 const IMAGE_QUALITY = 80;
+const TV_IMAGE_QUALITY = 65;
+const TV_BACKDROP_MAX_WIDTH = 1280;
+const TV_LOGO_MAX_WIDTH = 480;
 const FIELDS = 'Overview,RunTimeTicks,UserData,OfficialRating,CommunityRating,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,PlaybackPositionTicks';
 
 const SVG_PLAY = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z"/></svg>`;
@@ -34,6 +38,7 @@ export class NativeSpotlight {
         this.renderedId = null;
         this.hasRendered = false;
         this.paused = true;
+        this.focused = false;
         this.disposed = false;
         this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -44,6 +49,9 @@ export class NativeSpotlight {
         this.onVisibilityChange = this.onVisibilityChange.bind(this);
         this.onTouchStart = this.onTouchStart.bind(this);
         this.onTouchEnd = this.onTouchEnd.bind(this);
+        this.onFocusIn = this.onFocusIn.bind(this);
+        this.onFocusOut = this.onFocusOut.bind(this);
+        this.onKeyDown = this.onKeyDown.bind(this);
         this.onReducedMotionChange = this.onReducedMotionChange.bind(this);
     }
 
@@ -86,12 +94,22 @@ export class NativeSpotlight {
         this.clickzone = container.querySelector('.spotlight-clickzone');
         this.emptyElem = container.querySelector('.spotlight-empty');
 
+        if (layoutManager.tv && this.clickzone) {
+            this.clickzone.remove();
+            this.clickzone = null;
+        }
+
         this.parentContainer.insertBefore(container, this.parentContainer.firstChild);
         this.lockMobileHeight();
 
         document.addEventListener('visibilitychange', this.onVisibilityChange);
+        if (layoutManager.tv) {
+            document.addEventListener('keydown', this.onKeyDown, true);
+        }
         container.addEventListener('touchstart', this.onTouchStart, { passive: true });
         container.addEventListener('touchend', this.onTouchEnd, { passive: true });
+        container.addEventListener('focusin', this.onFocusIn);
+        container.addEventListener('focusout', this.onFocusOut);
         this.reducedMotion?.addEventListener?.('change', this.onReducedMotionChange);
 
         const indexPage = this.parentContainer.closest('#indexPage');
@@ -132,7 +150,11 @@ export class NativeSpotlight {
         const apiClient = this.getApiClient();
         if (!apiClient) return '';
         const path = `Items/${itemId}/Images/${type}` + (index != null ? `/${index}` : '');
-        const params = { quality: IMAGE_QUALITY };
+        const isTv = layoutManager.tv;
+        const params = { quality: isTv ? TV_IMAGE_QUALITY : IMAGE_QUALITY };
+        if (isTv) {
+            params.maxWidth = type === 'Logo' ? TV_LOGO_MAX_WIDTH : TV_BACKDROP_MAX_WIDTH;
+        }
         if (tag) params.tag = tag;
         return apiClient.getUrl(path, params);
     }
@@ -195,7 +217,7 @@ export class NativeSpotlight {
         this.zoomAnimation?.cancel();
         this.zoomAnimation = null;
         image.style.transform = 'scale(1) translate(0, 0)';
-        if (this.paused || this.reducedMotion.matches) return;
+        if (this.paused || layoutManager.tv || this.reducedMotion.matches || typeof image.animate !== 'function') return;
         const angle = Math.random() * Math.PI * 2;
         const panX = Math.cos(angle) * 1.5;
         const panY = Math.sin(angle) * 1.5;
@@ -295,7 +317,7 @@ export class NativeSpotlight {
 
     startAuto() {
         this.stopAuto();
-        if (this.paused || this.disposed || this.items.length <= 1 || this.reducedMotion.matches) return;
+        if (this.paused || this.focused || this.disposed || this.items.length <= 1 || this.reducedMotion.matches) return;
         this.autoTimer = setTimeout(async () => {
             this.currentIndex = (this.currentIndex + 1) % this.items.length;
             await this.renderItem(this.currentIndex);
@@ -329,6 +351,7 @@ export class NativeSpotlight {
             const dot = document.createElement('button');
             dot.type = 'button';
             dot.className = 'spotlight-dot';
+            if (layoutManager.tv) dot.tabIndex = -1;
             dot.setAttribute('aria-label', `Show item ${index + 1}`);
             dot.addEventListener('click', event => {
                 event.stopPropagation();
@@ -435,7 +458,7 @@ export class NativeSpotlight {
 
         const playButton = document.createElement('button');
         playButton.type = 'button';
-        playButton.className = 'spotlight-btn spotlight-btn-play';
+        playButton.className = 'spotlight-btn spotlight-btn-play focusable';
         this.setButtonContent(playButton, SVG_PLAY, playLabel);
         playButton.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -443,7 +466,7 @@ export class NativeSpotlight {
         });
 
         const infoButton = document.createElement('a');
-        infoButton.className = 'spotlight-btn spotlight-btn-info';
+        infoButton.className = 'spotlight-btn spotlight-btn-info focusable';
         infoButton.href = `#/details?id=${item.Id}`;
         infoButton.setAttribute('aria-label', `View details for ${title}`);
         this.setButtonContent(infoButton, SVG_INFO);
@@ -471,11 +494,13 @@ export class NativeSpotlight {
 
         this.plot.textContent = item.Overview || '';
 
-        this.clickzone.setAttribute('aria-label', `View details for ${title}`);
-        this.clickzone.onclick = () => {
-            if (Date.now() - (this.lastSwipeAt || 0) < 400) return;
-            appRouter.showItem(item.Id);
-        };
+        if (this.clickzone) {
+            this.clickzone.setAttribute('aria-label', `View details for ${title}`);
+            this.clickzone.onclick = () => {
+                if (Date.now() - (this.lastSwipeAt || 0) < 400) return;
+                appRouter.showItem(item.Id);
+            };
+        }
     }
 
     async renderItem(index) {
@@ -636,6 +661,29 @@ export class NativeSpotlight {
         this.selectItem(this.currentIndex + (deltaX < 0 ? 1 : -1));
     }
 
+    onFocusIn() {
+        this.focused = true;
+        this.stopAuto();
+    }
+
+    onFocusOut(event) {
+        if (this.container && event.relatedTarget && this.container.contains(event.relatedTarget)) return;
+        this.focused = false;
+        this.startAuto();
+    }
+
+    onKeyDown(event) {
+        if (!layoutManager.tv || this.paused || this.disposed) return;
+        if (event.key !== 'ArrowDown' && event.key !== 'Down' && event.keyCode !== 40) return;
+        const active = document.activeElement;
+        if (!active || !active.closest('.skinHeader, .MuiAppBar-root')) return;
+        const playButton = this.buttons?.querySelector('.spotlight-btn-play');
+        if (!playButton || playButton.offsetParent === null) return;
+        event.preventDefault();
+        event.stopPropagation();
+        playButton.focus();
+    }
+
     onReducedMotionChange() {
         if (this.reducedMotion.matches) {
             this.zoomAnimation?.cancel();
@@ -652,6 +700,7 @@ export class NativeSpotlight {
         this.disposed = true;
         this.pause();
         document.removeEventListener('visibilitychange', this.onVisibilityChange);
+        document.removeEventListener('keydown', this.onKeyDown, true);
         if (this._onOrientationChange) {
             window.removeEventListener('orientationchange', this._onOrientationChange);
             this._onOrientationChange = null;
@@ -659,6 +708,8 @@ export class NativeSpotlight {
         if (this.container) {
             this.container.removeEventListener('touchstart', this.onTouchStart);
             this.container.removeEventListener('touchend', this.onTouchEnd);
+            this.container.removeEventListener('focusin', this.onFocusIn);
+            this.container.removeEventListener('focusout', this.onFocusOut);
             this.container.remove();
             this.container = null;
         }
