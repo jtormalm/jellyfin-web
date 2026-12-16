@@ -5,6 +5,7 @@ import { fetchSharedTrendingItems } from '../components/homesections/sections/tr
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 
 const AUTO_INTERVAL = 8000;
+const TV_AUTO_INTERVAL = 16000;
 const REFRESH_INTERVAL = 60000;
 const LOGO_TIMEOUT = 400;
 const FADE_OUT_MS = 400;
@@ -322,7 +323,7 @@ export class NativeSpotlight {
             this.currentIndex = (this.currentIndex + 1) % this.items.length;
             await this.renderItem(this.currentIndex);
             this.startAuto();
-        }, AUTO_INTERVAL);
+        }, layoutManager.tv ? TV_AUTO_INTERVAL : AUTO_INTERVAL);
     }
 
     updateDots() {
