@@ -3344,6 +3344,22 @@ html {
     outline-offset: 3px;
 }
 
+/* Isolate style/layout recalculations and prevent excess compositor layers on TV */
+.layout-tv .verticalSection,
+.layout-tv .card {
+    contain: layout style;
+}
+
+.layout-tv .card,
+.layout-tv .cardBox,
+.layout-tv .cardScalable,
+.layout-tv .cardImageContainer,
+.layout-tv .spotlight-backdrop,
+.layout-tv .spotlight-backdrop-img {
+    will-change: auto !important;
+}
+
+
 
 
 
