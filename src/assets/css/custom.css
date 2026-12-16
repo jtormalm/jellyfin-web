@@ -110,9 +110,6 @@ html[data-theme="dark"] {
     --jf-palette-AppBar-defaultBg: rgba(var(--abyss-glass-tint), 0.92);
     --jf-palette-AppBar-transparentBg: rgba(var(--abyss-glass-tint), 0.72);
     --jf-card-borderRadius: var(--abyss-radius);
-    --jf-palette-error-main: #f92672;
-    --jf-palette-error-light: rgb(249, 38, 114);
-    --jf-palette-error-dark: rgb(172, 26, 78);
 }
 
 
@@ -299,25 +296,8 @@ input[type="radio"]:checked {
     display: flex !important;
 }
 
-.settingsContainer .MuiTypography-h2,
 .sectionTitle {
     font-weight: 600;
-}
-
-.settingsContainer .MuiTypography-h2,
-.homeScreenSettingsContainer .sectionTitle,
-#quickConnectPreferencesPage .sectionTitle,
-.settingsContainer .sectionTitle {
-    font-size: xx-large;
-}
-
-.settingsContainer .MuiTypography-h2 {
-    margin-block-start: 0.83em;
-}
-
-.settingsContainer .MuiInputBase-root.MuiFilledInput-underline::after,
-.settingsContainer .MuiInputBase-root.MuiFilledInput-underline::before {
-    border-bottom: none !important;
 }
 
 .homeScreenSettingsContainer .sectionTitle,
@@ -468,181 +448,45 @@ input[type="radio"]:checked {
 }
 */
 
-/* Jellyfin 12 modern app shell (React / MUI) */
-
-.alphaPicker-fixed-right {
-    align-self: center;
-}
-
-.alphaPicker-fixed-right .MuiPaper-root {
-    background: rgba(var(--abyss-glass-tint), 0.2);
-    -webkit-backdrop-filter: blur(var(--abyss-glass-blur));
-    backdrop-filter: blur(var(--abyss-glass-blur));
-    padding: 2px !important;
-    border-radius: 50px !important;
-}
-
-.alphaPicker-fixed-right .MuiPaper-root .MuiButtonBase-root {
-    border-radius: 50px !important;
-    font-family: monospace;
-    padding: 0 7.5px;
-    margin: 1px 0;
-}
-
-.MuiTouchRipple-root {
+html[data-theme="dark"] .MuiAppBar-root {
     color: rgb(var(--abyss-accent));
-}
-
-header.MuiAppBar-root>.MuiToolbar-root {
-    position: relative;
-}
-
-header.MuiAppBar-root>.MuiToolbar-root>.MuiStack-root:first-of-type {
-    position: absolute;
-    left: 45%;
-    transform: translateX(-45%);
-}
-
-html[data-theme="dark"] header.MuiAppBar-root>.MuiToolbar-root:nth-of-type(2) .MuiButtonBase-root {
-    -webkit-backdrop-filter: blur(var(--abyss-glass-blur));
-    backdrop-filter: blur(var(--abyss-glass-blur));
-}
-
-header.MuiAppBar-root>.MuiToolbar-root>.MuiBox-root:last-child {
-    order: initial;
-    margin-right: initial;
-}
-
-header.MuiAppBar-root>.MuiToolbar-root>.MuiStack-root:last-child {
-    overflow: scroll;
-    scrollbar-width: none;
-}
-
-/* Filter button Group buttons */
-header.MuiAppBar-root>.MuiToolbar-root>.MuiStack-root:last-child .MuiButtonGroup-root:nth-last-child(2) .MuiButtonBase-root {
-    border-radius: 12px !important;
-    padding: 0.56rem !important;
-}
-
-/* Counter Chip */
-header.MuiAppBar-root>.MuiToolbar-root:nth-child(2)>.MuiBox-root>.MuiChip-root {
-    font-family: "Google Sans", sans-serif !important;
-    font-size: medium;
-    font-weight: 500;
-    padding: 0.75rem 0;
-    height: auto;
-    background-color: transparent !important;
-    color: rgba(var(--abyss-accent), 0.78);
-    border-radius: var(--abyss-radius) !important;
-    margin: 0;
-    transition: background-color 0.25s var(--abyss-ease), color 0.25s var(--abyss-ease), transform 0.25s var(--abyss-ease);
-    -webkit-backdrop-filter: blur(var(--abyss-glass-blur));
-    backdrop-filter: blur(var(--abyss-glass-blur));
-}
-
-header.MuiAppBar-root>.MuiToolbar-root:has(> .MuiStack-root:first-of-type)>.MuiBox-root:last-child {
-    order: -1;
-    margin-right: auto;
-}
-
-body:has(#videoOsdPage:not(.hide)) header.MuiAppBar-root>.MuiToolbar-root>.MuiBox-root:last-child {
-    order: initial;
-    margin-right: initial;
-}
-
-html[data-theme="dark"] .MuiBox-root .tabContent.pageTabContent.is-active.abyss-spotlight-active .featurediframe.focusable {
-    margin-top: 52px;
-}
-
-html[data-theme="dark"] header.MuiAppBar-root {
-    color: rgb(var(--abyss-accent));
-    background-color: transparent !important;
-    background: transparent !important;
+    background-color: rgba(var(--abyss-glass-tint), 0.72) !important;
     background-image: none !important;
-    box-shadow: none !important;
-    overflow: visible;
-    --Paper-shadow: none;
-    --Paper-overlay: none;
-}
-
-html[data-theme="dark"] .MuiButton-icon img[src*="icon-transparent"] {
-    max-height: 0.85em !important;
-    max-width: 0.85em !important;
-    opacity: 0.85;
-    filter: brightness(0) invert(1);
-}
-
-html[data-theme="dark"] header.MuiAppBar-root:has(> .MuiToolbar-root + .MuiToolbar-root)::after {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 10rem;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.28) 55%, rgba(0, 0, 0, 0) 100%);
+    border: none;
+    border-bottom: 1px solid rgba(var(--abyss-accent), 0.16);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.18);
     -webkit-backdrop-filter: blur(var(--abyss-glass-blur));
     backdrop-filter: blur(var(--abyss-glass-blur));
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
 }
 
-html[data-theme="dark"] header.MuiAppBar-root.MuiAppBar-positionFixed {
-    border: none;
-    --Paper-shadow: none !important;
-}
-
-html[data-theme="dark"] header.MuiAppBar-root .MuiStack-root:first-of-type {
-    border-radius: 50px;
-    padding: 4px;
-    overflow: auto;
-    scrollbar-width: none;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-    border: 1px solid rgba(87, 87, 87, 0);
-    -webkit-backdrop-filter: blur(var(--abyss-glass-blur)) !important;
-    backdrop-filter: blur(var(--abyss-glass-blur)) !important;
-    background-color: transparent;
-    transition: all 0.45s var(--abyss-ease);
-}
-
-html[data-theme="dark"] header.MuiAppBar-root.MuiPaper-elevation1 .MuiStack-root:first-of-type {
-    border: 1px solid rgba(87, 87, 87, 0.18);
-    background-color: rgba(var(--abyss-glass-tint), 0.69) !important;
-    transition: all 0.45s var(--abyss-ease);
-}
-
-html[data-theme="dark"] header.MuiAppBar-root .MuiToolbar-root:first-of-type .MuiButtonBase-root {
-    border-radius: 50px;
-}
-
-html[data-theme="dark"] header.MuiAppBar-root .MuiButtonBase-root.MuiIconButton-root {
+/*
+html[data-theme="dark"] .MuiAppBar-root.MuiAppBar-positionFixed {
+    top: 24px !important;
+    left: 24px !important;
+    right: 24px !important;
+    width: auto !important;
     border-radius: var(--abyss-radius) !important;
-    background: transparent !important;
-    -webkit-backdrop-filter: blur(var(--abyss-glass-blur)) !important;
-    backdrop-filter: blur(var(--abyss-glass-blur)) !important;
+    border: none;
+    border-bottom: 1px solid rgba(var(--abyss-accent), 0.16);
+}
+*/
+
+html[data-theme="dark"] .MuiToolbar-root.MuiToolbar-gutters.MuiToolbar-dense.padded-left {
+    padding-left: 1.8% !important;
 }
 
-html[data-theme="dark"] header.MuiAppBar-root .MuiButtonBase-root.MuiIconButton-root:has(.MuiAvatar-root) {
-    border-radius: 50px !important;
-    padding: 0 !important;
-    margin-left: 0.48rem;
-}
-
-html[data-theme="dark"] header.MuiAppBar-root>.MuiToolbar-root:not(:has(> .MuiStack-root:first-of-type))>.MuiButtonBase-root:first-child {
-    margin: 0 8px !important;
-}
-
-html[data-theme="dark"] header.MuiAppBar-root .MuiBox-root {
-    gap: 0.48rem;
+html[data-theme="dark"] .MuiToolbar-root.MuiToolbar-gutters.MuiToolbar-dense.padded-right {
+    padding-right: 1.8% !important;
 }
 
 html[data-theme="dark"] .MuiToolbar-root {
     min-height: 64px;
+    gap: 0.25rem;
+    font-family: "Google Sans", sans-serif;
 }
 
-html[data-theme="dark"] .MuiTypography-root {
-    font-family: "Google Sans", sans-serif !important;
+html[data-theme="dark"] .MuiButtonGroup-root {
+    gap: 0.25rem;
 }
 
 html[data-theme="dark"] .MuiToolbar-root .MuiButton-root,
@@ -656,7 +500,7 @@ html[data-theme="dark"] .MuiToolbar-root .MuiIconButton-root {
 
 html[data-theme="dark"] .MuiToolbar-root .MuiButton-root {
     min-width: auto;
-    padding: 0.56rem 1rem;
+    padding: 0.5rem 0.85rem;
     font-family: inherit;
     font-weight: 600;
     line-height: 1.25;
@@ -665,26 +509,6 @@ html[data-theme="dark"] .MuiToolbar-root .MuiButton-root {
 
 html[data-theme="dark"] .MuiToolbar-root .MuiIconButton-root {
     padding: 0.6rem;
-}
-
-html[data-theme="dark"] .MuiToolbar-root .MuiButtonGroup-root {
-    border-radius: 50px;
-    gap: 0.1rem;
-    box-shadow: none;
-}
-
-.MuiToolbar-root .MuiButtonGroup-root .MuiButtonBase-root {
-    border: none;
-}
-
-.MuiButtonGroup-root .MuiButtonGroup-firstButton {
-    border-top-left-radius: 50px !important;
-    border-bottom-left-radius: 50px !important;
-}
-
-.MuiButtonGroup-root .MuiButtonGroup-lastButton {
-    border-top-right-radius: 50px !important;
-    border-bottom-right-radius: 50px !important;
 }
 
 html[data-theme="dark"] .MuiToolbar-root .MuiButton-root:hover,
@@ -707,7 +531,7 @@ html[data-theme="dark"] .MuiDrawer-paper,
 html[data-theme="dark"] .MuiMenu-paper,
 html[data-theme="dark"] .MuiDialog-paper {
     color: rgb(var(--abyss-accent));
-    background-color: rgba(var(--abyss-glass-tint), 0.72);
+    background-color: rgba(var(--abyss-glass-tint), 0.92);
     background-image: none;
     border: 1px solid rgba(var(--abyss-accent), 0.16);
     box-shadow: 0 8px 36px rgba(0, 0, 0, 0.32);
@@ -716,95 +540,24 @@ html[data-theme="dark"] .MuiDialog-paper {
 }
 
 html[data-theme="dark"] .MuiDrawer-paper {
-    background-color: rgba(var(--abyss-glass-tint), 0.69);
-    border-radius: 32px !important;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-    border: solid 1px rgba(245, 245, 247, 0.2) !important;
-    left: 24px;
-    top: 24px;
-    bottom: 24px;
-    padding: 24px 0;
-    max-height: stretch;
-    min-width: fit-content;
-    width: 42vw;
+    border-radius: 0 var(--abyss-radius) var(--abyss-radius) 0;
 }
 
-html[data-theme="dark"] .MuiDrawer-paper .MuiDivider-root {
-    display: none;
-}
-
-html[data-theme="dark"] .MuiDrawer-paper .MuiListItemIcon-root {
-    background: #cccccf69;
-    border-radius: 50px;
-    padding: 10px;
-    min-width: auto;
-    margin-right: 0.75em;
-}
-
-html[data-theme="dark"] .MuiDrawer-paper .MuiListItemIcon-root img[src*="icon-transparent"] {
-    max-height: 24px !important;
-    max-width: 24px !important;
-    opacity: 0.85;
-    filter: brightness(0) invert(1);
-}
-
-html[data-theme="dark"] .MuiDrawer-paper .MuiListItemButton-root:hover .MuiListItemIcon-root img[src*="icon-transparent"],
-html[data-theme="dark"] .MuiDrawer-paper .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root img[src*="icon-transparent"] {
-    filter: brightness(0) invert(0);
-}
-
-html[data-theme="dark"] .MuiDrawer-paper .MuiListItemText-root .MuiTypography-root {
-    font-weight: 500;
-    font-size: large;
-}
-
-html[data-theme="dark"] .MuiListItemButton-root:hover .MuiListItemText-root .MuiTypography-root,
-html[data-theme="dark"] .MuiListItemButton-root.Mui-selected .MuiListItemText-root .MuiTypography-root {
-    font-weight: 700;
-    color: #121212;
-}
-
-html[data-theme="dark"] .MuiDrawer-paper .MuiListSubheader-root {
-    margin: 0.9em 0 0.2em;
-    letter-spacing: 0.02em;
-    opacity: 0.5;
-    font-weight: 600;
-    font-size: medium;
-}
-
-html[data-theme="dark"] .MuiMenu-paper {
-    border-radius: 24px;
-    padding: 0 8px;
-}
-
-html[data-theme="dark"] .MuiMenu-paper .MuiButtonBase-root {
-    border-radius: 16px;
-    padding: 12px 16px;
-}
-
+html[data-theme="dark"] .MuiMenu-paper,
 html[data-theme="dark"] .MuiDialog-paper {
     border-radius: var(--abyss-radius);
 }
 
 html[data-theme="dark"] .MuiListItemButton-root {
     margin: 2px 8px;
-    padding: 0.5em 0.9em !important;
-    margin-bottom: 2px !important;
-    border-radius: 12px !important;
+    border-radius: var(--abyss-radius);
     transition: background-color 0.25s var(--abyss-ease),
         color 0.25s var(--abyss-ease);
 }
 
-html[data-theme="dark"] .MuiListItemButton-root:hover,
-html[data-theme="dark"] .MuiMenu-paper .MuiButtonBase-root:hover {
-    background: rgb(var(--abyss-accent)) !important;
+html[data-theme="dark"] .MuiListItemButton-root:hover {
     color: #121212;
-}
-
-html[data-theme="dark"] .MuiListItemButton-root:hover .MuiSvgIcon-root,
-html[data-theme="dark"] .MuiListItemButton-root.Mui-selected .MuiSvgIcon-root,
-html[data-theme="dark"] .MuiMenu-paper .MuiButtonBase-root:hover .MuiSvgIcon-root {
-    color: #121212 !important;
+    background-color: rgba(var(--abyss-accent), 0.82);
 }
 
 html[data-theme="dark"] .MuiListItemButton-root.Mui-selected,
@@ -1385,22 +1138,22 @@ div[data-role="controlgroup"] a[data-role="button"] {
 /* Sliders */
 
 .mdl-slider-background-lower {
-    background-color: rgb(var(--abyss-accent)) !important;
+    background-color: rgb(var(--abyss-accent));
 }
 
 .mdl-slider::-moz-range-thumb {
     border-radius: 50%;
-    background: rgb(var(--abyss-accent)) !important;
+    background: rgb(var(--abyss-accent));
 }
 
 .mdl-slider::-ms-thumb {
     border-radius: 50%;
-    background: rgb(var(--abyss-accent)) !important;
+    background: rgb(var(--abyss-accent));
 }
 
 .mdl-slider::-webkit-slider-thumb {
     border-radius: 50%;
-    background: rgb(var(--abyss-accent)) !important;
+    background: rgb(var(--abyss-accent));
 }
 
 .sliderMarker {
@@ -2953,52 +2706,6 @@ html {
         transition-duration: 0.01ms !important;
     }
 }
-/* Intro Skipper Plugin Integration */
-.skip-intro,
-.btnSkipIntro,
-.btnSkipEpisodeIntro,
-button[class*="skip-intro"],
-button[class*="SkipIntro"] {
-    background-color: rgba(var(--abyss-glass-tint), 0.75) !important;
-    color: rgb(var(--abyss-accent)) !important;
-    border: 1px solid rgba(245, 245, 247, 0.2) !important;
-    border-radius: var(--abyss-radius) !important;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2) !important;
-    font-family: "Google Sans", sans-serif !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.02em;
-    padding: 0.6em 1.2em !important;
-    backdrop-filter: blur(var(--abyss-glass-blur)) !important;
-    -webkit-backdrop-filter: blur(var(--abyss-glass-blur)) !important;
-    transition: background-color 0.3s var(--abyss-ease),
-                color 0.3s var(--abyss-ease),
-                transform 0.2s var(--abyss-ease),
-                border-color 0.3s var(--abyss-ease) !important;
-}
-
-.skip-intro:hover,
-.btnSkipIntro:hover,
-.btnSkipEpisodeIntro:hover,
-button[class*="skip-intro"]:hover,
-button[class*="SkipIntro"]:hover {
-    background-color: rgb(var(--abyss-accent)) !important;
-    color: #121212 !important;
-    border-color: rgb(var(--abyss-accent)) !important;
-    transform: translateY(-2px);
-}
-
-.skip-intro:active,
-.btnSkipIntro:active,
-.btnSkipEpisodeIntro:active,
-button[class*="skip-intro"]:active,
-button[class*="SkipIntro"]:active {
-    transform: translateY(0);
-}
-
-.navMenuOptionText {
-    text-align: start;
-}
-
 /* ==========================================================================
    NATIVE SPOTLIGHT COMPONENT STYLING
    ========================================================================== */
