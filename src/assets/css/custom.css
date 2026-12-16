@@ -3344,12 +3344,7 @@ html {
     outline-offset: 3px;
 }
 
-/* Isolate style/layout recalculations and prevent excess compositor layers on TV */
-.layout-tv .verticalSection,
-.layout-tv .card {
-    contain: layout style;
-}
-
+/* Prevent excess compositor layers on TV */
 .layout-tv .card,
 .layout-tv .cardBox,
 .layout-tv .cardScalable,
