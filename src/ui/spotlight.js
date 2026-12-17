@@ -665,6 +665,22 @@ export class NativeSpotlight {
     onFocusIn() {
         this.focused = true;
         this.stopAuto();
+        if (layoutManager.tv) {
+            const scrollToTop = () => {
+                window.scrollTo(0, 0);
+                const page = this.container?.closest('.page, .mainAnimatedPage');
+                if (page) page.scrollTop = 0;
+                const scroller = this.container?.closest('.emby-scroller');
+                if (scroller) {
+                    if (typeof scroller.scrollToPosition === 'function') {
+                        scroller.scrollToPosition(0, true);
+                    }
+                    scroller.scrollTop = 0;
+                }
+            };
+            requestAnimationFrame(scrollToTop);
+            setTimeout(scrollToTop, 0);
+        }
     }
 
     onFocusOut(event) {
@@ -682,7 +698,7 @@ export class NativeSpotlight {
         if (!playButton || playButton.offsetParent === null) return;
         event.preventDefault();
         event.stopPropagation();
-        playButton.focus();
+        playButton.focus({ preventScroll: true });
     }
 
     onReducedMotionChange() {
