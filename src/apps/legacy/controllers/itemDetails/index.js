@@ -1253,7 +1253,7 @@ function renderSimilarItems(page, item, context) {
         const apiClient = ServerConnections.getApiClient(item.ServerId);
         const options = {
             userId: apiClient.getCurrentUserId(),
-            limit: 12,
+            limit: layoutManager.tv ? 8 : 12,
             fields: 'PrimaryImageAspectRatio,CanDelete'
         };
 
@@ -1862,8 +1862,10 @@ function renderCast(page, item, people) {
     page.querySelector('#castCollapsible').classList.remove('hide');
     const castContent = page.querySelector('#castContent');
 
+    const displayPeople = layoutManager.tv ? people.slice(0, 10) : people;
+
     import('components/cardbuilder/peoplecardbuilder').then(({ default: peoplecardbuilder }) => {
-        peoplecardbuilder.buildPeopleCards(people, {
+        peoplecardbuilder.buildPeopleCards(displayPeople, {
             itemsContainer: castContent,
             coverImage: true,
             serverId: item.ServerId,
@@ -1882,8 +1884,10 @@ function renderGuestCast(page, item, people) {
     page.querySelector('#guestCastCollapsible').classList.remove('hide');
     const guestCastContent = page.querySelector('#guestCastContent');
 
+    const displayPeople = layoutManager.tv ? people.slice(0, 10) : people;
+
     import('components/cardbuilder/peoplecardbuilder').then(({ default: peoplecardbuilder }) => {
-        peoplecardbuilder.buildPeopleCards(people, {
+        peoplecardbuilder.buildPeopleCards(displayPeople, {
             itemsContainer: guestCastContent,
             coverImage: true,
             serverId: item.ServerId,
