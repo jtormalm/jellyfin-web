@@ -2100,8 +2100,12 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     margin-bottom: .4em !important;
 }
 
-.headerUserButton.show-focus:focus {
+.headerUserButton.show-focus:focus,
+html.layout-tv .headerButton.show-focus:focus,
+html.layout-tv .headerUserButton.show-focus:focus {
     transform: none !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
 }
 
 #itemDetailPage .emby-button.show-focus:focus {
