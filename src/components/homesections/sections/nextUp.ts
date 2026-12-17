@@ -28,7 +28,7 @@ function getNextUpFetchFn(
         return queryClient
             .fetchQuery(getNextUpQuery(api, {
                 userId: apiClient.getCurrentUserId(),
-                limit: enableOverflow ? 24 : 15,
+                limit: layoutManager.tv ? 10 : (enableOverflow ? 24 : 15),
                 fields: [
                     ItemFields.PrimaryImageAspectRatio,
                     ItemFields.DateCreated,

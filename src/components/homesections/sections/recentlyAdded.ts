@@ -42,6 +42,10 @@ function getFetchLatestItemsFn(
             limit = 8;
         }
 
+        if (layoutManager.tv) {
+            limit = Math.min(limit, 10);
+        }
+
         const options = {
             userId: user?.Id,
             limit,

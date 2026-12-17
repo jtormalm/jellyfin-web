@@ -3348,7 +3348,21 @@ html {
     outline-offset: 3px;
 }
 
-/* Prevent excess compositor layers on TV */
+/* Prevent excess compositor layers and focus layout shifts on TV */
+html.layout-tv .card.show-animation:focus>.cardBox {
+    -webkit-transform: none !important;
+    transform: none !important;
+}
+
+html.layout-tv .card:focus .cardBox.visualCardBox,
+html.layout-tv .card:focus .cardBox:not(.visualCardBox) .cardScalable {
+    border: none !important;
+    outline: 0.25em solid rgb(var(--abyss-accent)) !important;
+    outline-offset: 2px;
+    border-radius: var(--abyss-radius) !important;
+    transition: none !important;
+}
+
 .layout-tv .card,
 .layout-tv .cardBox,
 .layout-tv .cardScalable,

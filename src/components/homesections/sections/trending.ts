@@ -3,6 +3,7 @@ import type { ApiClient } from 'jellyfin-apiclient';
 
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import { getPortraitShape } from 'components/cardbuilder/utils/shape';
+import layoutManager from 'components/layoutManager';
 import { queryClient } from 'utils/query/queryClient';
 
 import type { SectionContainerElement, SectionOptions } from './section';
@@ -95,7 +96,7 @@ function getTrendingFetchFn(apiClient: ApiClient) {
             const orderedItems = [
                 ...shuffle(allItems.slice(0, 8)),
                 ...shuffle(allItems.slice(8))
-            ].slice(0, TRENDING_LIMIT);
+            ].slice(0, layoutManager.tv ? Math.min(TRENDING_LIMIT, 10) : TRENDING_LIMIT);
 
             return {
                 Items: orderedItems,

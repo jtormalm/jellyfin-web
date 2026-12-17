@@ -7,6 +7,7 @@ import type { ApiClient } from 'jellyfin-apiclient';
 import { getResumeItemsQuery } from 'apps/legacy/features/libraries/api/useResumeItems';
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import { getBackdropShape, getPortraitShape } from 'components/cardbuilder/utils/shape';
+import layoutManager from 'components/layoutManager';
 import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import { queryClient } from 'utils/query/queryClient';
@@ -44,7 +45,7 @@ function fetchContinueWatching(apiClient: ApiClient, limit: number) {
     });
 }
 
-export function prefetchContinueWatching(apiClient: ApiClient, limit = 16) {
+export function prefetchContinueWatching(apiClient: ApiClient, limit = layoutManager.tv ? 10 : 16) {
     if (!apiClient?.getCurrentUserId?.()) return;
     fetchContinueWatching(apiClient, limit).catch(() => {
         // Fallback is handled by getItemsToResumeFn when the section loads.
@@ -58,7 +59,7 @@ function getItemsToResumeFn(
 ) {
     return async function () {
         const api = ServerConnections.getApi(apiClient.serverId());
-        const limit = enableOverflow ? 16 : 5;
+        const limit = layoutManager.tv ? 10 : (enableOverflow ? 16 : 5);
 
         if (mediaType === 'Video') {
             try {

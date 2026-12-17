@@ -18,7 +18,7 @@ function initCenterFocus(elem, scrollerInstance) {
     dom.addEventListener(elem, 'focus', function (e) {
         const focused = focusManager.focusableParent(e.target);
         if (focused) {
-            scrollerInstance.toCenter(focused);
+            scrollerInstance.toCenter(focused, layoutManager.tv);
         }
     }, {
         capture: true,
@@ -34,19 +34,19 @@ ScrollerPrototype.scrollToBeginning = function () {
 
 ScrollerPrototype.toStart = function (elem, immediate) {
     if (this.scroller) {
-        this.scroller.toStart(elem, immediate);
+        this.scroller.toStart(elem, immediate || layoutManager.tv);
     }
 };
 
 ScrollerPrototype.toCenter = function (elem, immediate) {
     if (this.scroller) {
-        this.scroller.toCenter(elem, immediate);
+        this.scroller.toCenter(elem, immediate || layoutManager.tv);
     }
 };
 
 ScrollerPrototype.scrollToPosition = function (pos, immediate) {
     if (this.scroller) {
-        this.scroller.slideTo(pos, immediate);
+        this.scroller.slideTo(pos, immediate || layoutManager.tv);
     }
 };
 
