@@ -546,6 +546,12 @@ export class NativeSpotlight {
             this.content.classList.add('visible');
             this.dotsContainer?.classList.add('visible');
             this.hasRendered = true;
+            if (progressive && layoutManager.tv) {
+                const playButton = this.buttons?.querySelector('.spotlight-btn-play');
+                if (playButton) {
+                    playButton.focus({ preventScroll: true });
+                }
+            }
 
             if (progressive) backdrop = await backdropPromise;
             if (!isCurrent()) return false;
