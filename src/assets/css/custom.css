@@ -3040,6 +3040,7 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 }
 
 .spotlight-title {
+    font-size: 3rem;
     font-size: clamp(2rem, 4vw, 3.5rem);
     font-weight: 700;
     letter-spacing: -0.03em;
@@ -3107,6 +3108,7 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 }
 
 .spotlight-progress-wrap {
+    width: 380px;
     width: min(380px, 40vw);
     height: 3px;
     background: rgba(255, 255, 255, 0.2);
@@ -3131,6 +3133,7 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
     font-weight: 500;
     color: rgba(255, 255, 255, 0.65);
     line-height: 1.4;
+    max-width: 520px;
     max-width: min(520px, 48vw);
     margin-bottom: 22px;
     display: -webkit-box;
@@ -3424,6 +3427,36 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 .layout-tv .spotlight-carousel-dots {
     background-color: rgba(28, 28, 28, 0.88) !important;
     box-shadow: none !important;
+}
+
+/* Solid dark gray fallbacks on TV for glass surfaces (Chromium 38 lacks backdrop-filter & CSS variables) */
+.layout-tv .videoOsdBottom .osdControls,
+.layout-tv .iconOsd,
+.layout-tv .upNextContainer,
+.layout-tv .playerStats-stats,
+.layout-tv .selectionCommandsPanel,
+.layout-tv .emby-tabs-slider,
+.layout-tv .editPageSidebar,
+.layout-tv #userProfilePage .readOnlyContent,
+.layout-tv .readOnlyContent .verticalSection,
+.layout-tv #languagePreferencesPage .settingsContainer .verticalSection,
+.layout-tv .subtitleAppearanceSection,
+.layout-tv .homeScreenSettingsContainer .perLibrarySettings,
+.layout-tv .homeScreenSettingsContainer .verticalSection-extrabottompadding,
+.layout-tv .homeScreenSettingsContainer .paperList {
+    background-color: rgba(42, 42, 42, 0.85) !important;
+}
+
+.layout-tv .skip-intro,
+.layout-tv .btnSkipIntro,
+.layout-tv .btnSkipEpisodeIntro,
+.layout-tv button[class*="skip-intro"],
+.layout-tv button[class*="SkipIntro"] {
+    background-color: rgba(42, 42, 42, 0.88) !important;
+    color: rgb(245, 245, 247) !important;
+    border-radius: 12px !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 
 /* Replace full-screen 23px Gaussian blur with cheap opacity dimming (no CSS filter on TV) */
