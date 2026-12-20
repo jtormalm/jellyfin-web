@@ -403,7 +403,7 @@ input[type="radio"]:checked {
     opacity: 0;
 }
 
-.skinHeader.header-ready {
+.skinHeader.header-ready:not(.osdHeader-hidden) {
     opacity: 1;
     transition: opacity 0.2s ease-out;
 }
