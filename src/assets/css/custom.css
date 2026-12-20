@@ -3459,6 +3459,56 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
     backdrop-filter: none !important;
 }
 
+/* Literal white accent fallbacks on TV (Chromium 38 ignores var(--abyss-accent) and falls back to default blue) */
+.layout-tv .mdl-slider-background-lower,
+.layout-tv .iconOsdProgressInner,
+.layout-tv .playedIndicator,
+.layout-tv .navMenuOption-selected {
+    background-color: rgb(245, 245, 247) !important;
+}
+
+.layout-tv .mdl-slider::-webkit-slider-thumb {
+    background: rgb(245, 245, 247) !important;
+}
+
+.layout-tv .mdl-slider::-moz-range-thumb {
+    background: rgb(245, 245, 247) !important;
+}
+
+.layout-tv .mdl-slider::-ms-thumb {
+    background: rgb(245, 245, 247) !important;
+}
+
+.layout-tv .itemProgressBarForeground {
+    background-color: rgba(245, 245, 247, 0.95) !important;
+}
+
+.layout-tv .playbackProgress>div {
+    background-color: rgba(245, 245, 247, 0.75) !important;
+}
+
+.layout-tv .transcodingProgress>div {
+    background-color: rgba(245, 245, 247, 0.35) !important;
+}
+
+.layout-tv .progressring-spiner,
+.layout-tv .mdl-spinner__layer-1 {
+    border-color: rgb(245, 245, 247) !important;
+}
+
+.layout-tv .mdl-switch__input:checked+.mdl-switch__label+.mdl-switch__trackContainer>.mdl-switch__track {
+    background: rgba(245, 245, 247, 0.5) !important;
+}
+
+.layout-tv .mdl-switch__input:checked+.mdl-switch__label+.mdl-switch__trackContainer>.mdl-switch__thumb {
+    background: rgb(245, 245, 247) !important;
+}
+
+.layout-tv .playedIndicator,
+.layout-tv .navMenuOption-selected {
+    color: #121212 !important;
+}
+
 /* Replace full-screen 23px Gaussian blur with cheap opacity dimming (no CSS filter on TV) */
 .layout-tv .backdropImage {
     -webkit-filter: none !important;
