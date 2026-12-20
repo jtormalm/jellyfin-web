@@ -3589,7 +3589,7 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 .layout-tv .spotlight-progress-wrap,
 .layout-tv .spotlight-plot,
 .layout-tv .spotlight-buttons,
-.layout-tv .homeSectionsContainer .verticalSection {
+.layout-tv .verticalSection {
     animation: none !important;
 }
 

@@ -1,6 +1,7 @@
 import { importModule } from '@uupaa/dynamic-import-polyfill';
 import './viewManager/viewContainer.scss';
 import Dashboard from '../utils/dashboard';
+import layoutManager from './layoutManager';
 
 const getMainAnimatedPages = () => {
     return document.querySelector('.mainAnimatedPages');
@@ -34,7 +35,7 @@ export function loadView(options) {
         const previousAnimatable = selected === -1 ? null : allPages[selected];
         let pageIndex = selected + 1;
 
-        if (pageIndex >= pageContainerCount) {
+        if (pageIndex >= getPageContainerCount()) {
             pageIndex = 0;
         }
 
@@ -242,7 +243,7 @@ export function reset() {
 let onBeforeChange;
 let allPages = [];
 let currentUrls = [];
-const pageContainerCount = 3;
+const getPageContainerCount = () => (layoutManager.tv ? 2 : 3);
 let selectedPageIndex = -1;
 reset();
 getMainAnimatedPages()?.classList.remove('hide');

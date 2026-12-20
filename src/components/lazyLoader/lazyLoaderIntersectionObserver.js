@@ -9,6 +9,10 @@ export class LazyLoader {
     createObserver() {
         const callback = this.options.callback;
 
+        if (layoutManager.tv && typeof IntersectionObserver !== 'undefined' && IntersectionObserver.prototype) {
+            IntersectionObserver.prototype.USE_MUTATION_OBSERVER = false;
+        }
+
         const newObserver = new IntersectionObserver(
             (entries, observer) => {
                 entries.forEach(entry => {
