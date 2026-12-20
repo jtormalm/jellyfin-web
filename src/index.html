@@ -204,7 +204,7 @@
 
         (function () {
             var h = window.location.hash;
-            if (!h || h === '#/' || h.indexOf('#/home') === 0) {
+            if ((!h || h === '#/' || h.indexOf('#/home') === 0) && typeof fetch === 'function') {
                 window.__trendingIdsPromise = fetch('https://utils.jellyfin.nu/api/trending')
                     .then(function (r) { return r.ok ? r.json() : null; })
                     .catch(function () { return null; });
