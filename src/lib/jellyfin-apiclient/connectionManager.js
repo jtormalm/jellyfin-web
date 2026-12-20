@@ -646,7 +646,12 @@ export default class ConnectionManager {
                                 window.__trendingIdsPromise = undefined;
                                 return p;
                             })()
-                            : fetch(TRENDING_API_URL).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+                            : ajax({
+                                type: 'GET',
+                                url: TRENDING_API_URL,
+                                dataType: 'json',
+                                timeout: DEFAULT_CONNECTION_TIMEOUT
+                            }).catch(() => null);
 
                         trendingItemsPromise = earlyTrendingPromise.then((data) => {
                             const allIds = data?.itemIds || [];

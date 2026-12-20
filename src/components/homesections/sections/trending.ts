@@ -56,11 +56,34 @@ export function fetchSharedTrendingItems(apiClient: ApiClient): Promise<BaseItem
                 data = await earlyPromise;
             }
             if (!data) {
-                const response = await fetch(TRENDING_API_URL);
-                if (!response.ok) {
-                    return [];
+                if (typeof fetch === 'function') {
+                    const response = await fetch(TRENDING_API_URL);
+                    if (!response.ok) {
+                        return [];
+                    }
+                    data = (await response.json()) as TrendingApiResponse;
+                } else {
+                    data = await new Promise<TrendingApiResponse | null>((resolve) => {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('GET', TRENDING_API_URL, true);
+                        xhr.onload = () => {
+                            if (xhr.status >= 200 && xhr.status < 300) {
+                                try {
+                                    resolve(JSON.parse(xhr.responseText) as TrendingApiResponse);
+                                } catch {
+                                    resolve(null);
+                                }
+                            } else {
+                                resolve(null);
+                            }
+                        };
+                        xhr.onerror = () => resolve(null);
+                        xhr.send();
+                    });
+                    if (!data) {
+                        return [];
+                    }
                 }
-                data = (await response.json()) as TrendingApiResponse;
             }
             const allIds = data.itemIds ?? [];
             if (!allIds.length) {
