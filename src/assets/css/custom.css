@@ -2581,13 +2581,6 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
     color: rgba(255, 255, 255, 0.55);
 }
 
-/* Reserve vertical scrollbar space on desktop to prevent horizontal layout shift on load */
-html {
-    overflow-x: hidden;
-    overflow-y: scroll;
-    scrollbar-gutter: stable;
-}
-
 /* 15. ANIMATIONS & KEYFRAMES */
 
 .playstatebutton-icon-played::before,
