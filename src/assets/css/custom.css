@@ -2347,6 +2347,7 @@ html.layout-tv .headerUserButton.show-focus:focus {
 
 .layout-tv .detailPageSecondaryContainer.padded-left,
 .layout-desktop .detailPageSecondaryContainer.padded-left {
+    padding-left: 32.9%;
     padding-left: max(env(safe-area-inset-left), 32.9%);
 }
 
