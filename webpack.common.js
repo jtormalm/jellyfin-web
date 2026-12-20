@@ -149,43 +149,14 @@ const config = {
         removeEmptyChunks: false,
         splitChunks: {
             chunks: 'all',
-            maxInitialRequests: Infinity,
+            maxInitialRequests: 4,
             cacheGroups: {
-                node_modules: {
+                vendors: {
                     test(module) {
                         return NODE_MODULES_REGEX.test(module.context);
                     },
-                    name(module) {
-                        // get the name. E.g. node_modules/packageName/not/this/part.js
-                        // or node_modules/packageName
-                        const packageName = module.context.match(/[\\/]node_modules[\\/](.*?)([\\/]|$)/)[1];
-                        // if "packageName" is a namespace (i.e. @jellyfin) get the namespace + packageName
-                        if (packageName.startsWith('@')) {
-                            const parts = module.context
-                                .substring(module.context.lastIndexOf(packageName))
-                                .split(/[\\/]/);
-                            return `node_modules.${parts[0]}.${parts[1]}`;
-                        }
-
-                        if (packageName === 'date-fns') {
-                            const parts = module.context
-                                .substring(module.context.lastIndexOf(packageName))
-                                .split(/[\\/]/);
-
-                            let name = `node_modules.${parts[0]}`;
-                            if (parts[1]) {
-                                name += `.${parts[1]}`;
-
-                                if (parts[1] === 'locale' && parts[2]) {
-                                    name += `.${parts[2]}`;
-                                }
-                            }
-
-                            return name;
-                        }
-
-                        return `node_modules.${packageName}`;
-                    }
+                    name: 'vendors',
+                    chunks: 'initial'
                 }
             }
         }

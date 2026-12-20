@@ -202,9 +202,16 @@ function updateHeaderUserButton(src) {
 function updateClock() {
     if (layoutManager.tv) {
         currentTimeText.classList.remove('hide');
-        setInterval(function() {
-            currentTimeText.innerText = datetime.getDisplayTime(new Date());
-        }, 1000);
+        let lastTime = '';
+        const tick = function() {
+            const now = datetime.getDisplayTime(new Date());
+            if (now !== lastTime) {
+                lastTime = now;
+                currentTimeText.innerText = now;
+            }
+        };
+        tick();
+        setInterval(tick, 1000);
     } else {
         currentTimeText.classList.add('hide');
     }

@@ -2,6 +2,7 @@ import { Api } from '@jellyfin/sdk';
 import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
 import { getImageApi } from '@jellyfin/sdk/lib/utils/api/image-api';
 
+import layoutManager from 'components/layoutManager';
 import { ItemDto } from 'types/base/models/item-dto';
 import { CardOptions } from 'types/cardOptions';
 
@@ -155,7 +156,7 @@ export function getCardImageUrl({
             height = width / uiAspect;
         }
 
-        const dpr = window?.devicePixelRatio || 1;
+        const dpr = layoutManager.tv ? 1 : (window?.devicePixelRatio || 1);
 
         imgUrl = getImageApi(api).getItemImageUrlById(
             itemId,
@@ -164,7 +165,7 @@ export function getCardImageUrl({
                 // Dimensions must be rounded or the API will reject the request
                 fillHeight: height ? Math.ceil(height * dpr) : undefined,
                 fillWidth: width ? Math.ceil(width * dpr) : undefined,
-                quality: 96,
+                quality: layoutManager.tv ? 65 : 96,
                 tag: imgTag
             }
         );

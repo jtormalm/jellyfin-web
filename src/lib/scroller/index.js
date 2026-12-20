@@ -677,6 +677,11 @@ const scrollerFactory = function (frame, options) {
                 contentRect = newRect;
 
                 load(false);
+
+                if (layoutManager.tv && self.frameResizeObserver) {
+                    self.frameResizeObserver.disconnect();
+                    self.frameResizeObserver = null;
+                }
             }
         }
     }

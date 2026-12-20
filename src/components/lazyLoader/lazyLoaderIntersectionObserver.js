@@ -1,4 +1,6 @@
 
+import layoutManager from '../layoutManager';
+
 export class LazyLoader {
     constructor(options) {
         this.options = options;
@@ -11,6 +13,9 @@ export class LazyLoader {
             (entries, observer) => {
                 entries.forEach(entry => {
                     callback(entry, observer);
+                    if (layoutManager.tv && entry.isIntersecting) {
+                        observer.unobserve(entry.target);
+                    }
                 });
             },
             {
@@ -49,13 +54,19 @@ export class LazyLoader {
     }
 }
 
+const sharedLoaders = new Map();
+
 function unveilElements(elements, root, callback) {
     if (!elements.length) {
         return;
     }
-    const lazyLoader = new LazyLoader({
-        callback: callback
-    });
+    let lazyLoader = sharedLoaders.get(callback);
+    if (!lazyLoader) {
+        lazyLoader = new LazyLoader({
+            callback: callback
+        });
+        sharedLoaders.set(callback, lazyLoader);
+    }
     lazyLoader.addElements(elements);
 }
 
