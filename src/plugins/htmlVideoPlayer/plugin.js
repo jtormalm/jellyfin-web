@@ -1874,9 +1874,8 @@ export class HtmlVideoPlayer {
 
                     // don't animate on smart tv's, too slow
                     if (!browser.slow && browser.supportsCssAnimation()) {
-                        return zoomIn(playerDlg).then(function () {
-                            return videoElement;
-                        });
+                        // Start the zoom animation without blocking setCurrentSrc / video loading.
+                        void zoomIn(playerDlg);
                     }
                 }
 
