@@ -2943,7 +2943,15 @@ export class PlaybackManager {
                 title: item.Name
             };
 
-            const backdropUrl = getItemBackdropImageUrl(apiClient, item, {}, true);
+            const maxBitrate = self.getMaxStreamingBitrate(player);
+            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            const isSlowNetwork = (maxBitrate > 0 && maxBitrate < 10_000_000)
+                || Boolean(connection?.saveData)
+                || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
+                || (typeof connection?.downlink === 'number' && connection.downlink > 0 && connection.downlink < 5);
+
+            const backdropOptions = isSlowNetwork ? { maxWidth: 1280, quality: 65 } : {};
+            const backdropUrl = getItemBackdropImageUrl(apiClient, item, backdropOptions, true);
             if (backdropUrl) {
                 resultInfo.backdropUrl = backdropUrl;
             }
