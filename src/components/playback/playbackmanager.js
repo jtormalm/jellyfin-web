@@ -2950,7 +2950,8 @@ export class PlaybackManager {
                 || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
                 || (typeof connection?.downlink === 'number' && connection.downlink > 0 && connection.downlink < 5);
 
-            const backdropOptions = isSlowNetwork ? { maxWidth: 1280, quality: 65 } : {};
+            const dpr = window.devicePixelRatio || 1;
+            const backdropOptions = isSlowNetwork ? { maxWidth: Math.round(1280 / dpr), quality: 65 } : {};
             const backdropUrl = getItemBackdropImageUrl(apiClient, item, backdropOptions, true);
             if (backdropUrl) {
                 resultInfo.backdropUrl = backdropUrl;
