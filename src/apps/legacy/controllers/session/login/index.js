@@ -118,8 +118,18 @@ function authenticateQuickConnect(apiClient, targetUrl) {
     });
 }
 
+function isHomeTarget(url) {
+    if (!url || url === '/') return true;
+    const normalized = url.replace(/^#/, '');
+    if (!/^\/?home(\?|$)/i.test(normalized)) return false;
+    return !/[?&]tab=1(&|$)/i.test(normalized);
+}
+
 function onLoginSuccessful(id, accessToken, apiClient, url) {
     Dashboard.onServerChanged(id, accessToken, apiClient);
+    if (isHomeTarget(url)) {
+        window.__appSplash?.show?.();
+    }
     Dashboard.navigate(url || 'home');
 }
 

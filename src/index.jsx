@@ -48,6 +48,7 @@ import './styles/dashboard.scss';
 import './styles/detailtable.scss';
 import './styles/librarybrowser.scss';
 import './assets/css/custom.css';
+import { preloadVideoPlayerView } from './components/viewManager/ViewManagerPage';
 
 async function init() {
     // Log current version to console to help out with issue triage and debugging
@@ -127,12 +128,38 @@ build: ${__JF_BUILD_VERSION__}`);
     // Render the app
     await renderApp();
 
+    // Preload video player OSD (and hls.js on non-TV) when idle
+    schedulePlayerPreload();
+
     // Load platform specific features
     loadPlatformFeatures();
 
     // Enable navigation controls
     keyboardNavigation.enable();
     autoFocuser.enable();
+}
+
+function schedulePlayerPreload() {
+    const runIdle = (fn, timeout) => {
+        if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(fn, { timeout });
+        } else {
+            setTimeout(fn, timeout);
+        }
+    };
+
+    runIdle(() => {
+        preloadVideoPlayerView()
+            .catch(err => console.warn('[preload] video player view failed:', err))
+            .finally(() => {
+                if (!browser.tv) {
+                    runIdle(() => {
+                        import('hls.js/dist/hls.js')
+                            .catch(err => console.warn('[preload] hls.js failed:', err));
+                    }, 3000);
+                }
+            });
+    }, 1500);
 }
 
 function loadFonts() {

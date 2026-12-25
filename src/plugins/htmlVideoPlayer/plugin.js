@@ -2,6 +2,7 @@ import DOMPurify from 'dompurify';
 import debounce from 'lodash-es/debounce';
 import Screenfull from 'screenfull';
 
+import './style.scss';
 import { useCustomSubtitles } from 'apps/legacy/features/playback/utils/subtitleStyles';
 import subtitleAppearanceHelper from 'components/subtitlesettings/subtitleappearancehelper';
 import { AppFeature } from 'constants/appFeature';
@@ -1813,94 +1814,81 @@ export class HtmlVideoPlayer {
      * @private
      */
     createMediaElement(options) {
-        if (this._creatingMediaElement) {
-            return this._creatingMediaElement;
-        }
-
         const dlg = document.querySelector('.videoPlayerContainer');
 
         if (!dlg) {
-            this._creatingMediaElement = import('./style.scss').then(() => {
-                const existingDlg = document.querySelector('.videoPlayerContainer');
-                if (existingDlg) {
-                    return existingDlg.querySelector('video');
-                }
-                const playerDlg = document.createElement('div');
-                playerDlg.setAttribute('dir', 'ltr');
-                playerDlg.classList.add('videoPlayerContainer');
-                if (options.fullscreen) {
-                    playerDlg.classList.add('videoPlayerContainer-onTop');
-                }
+            const playerDlg = document.createElement('div');
+            playerDlg.setAttribute('dir', 'ltr');
+            playerDlg.classList.add('videoPlayerContainer');
+            if (options.fullscreen) {
+                playerDlg.classList.add('videoPlayerContainer-onTop');
+            }
 
-                let html = '';
-                const cssClass = 'htmlvideoplayer';
+            let html = '';
+            const cssClass = 'htmlvideoplayer';
 
-                // Can't autoplay in these browsers so we need to use the full controls, at least until playback starts
-                if (!appHost.supports(AppFeature.HtmlVideoAutoplay)) {
-                    html += '<video class="' + cssClass + '" preload="metadata" autoplay="autoplay" controls="controls" webkit-playsinline playsinline>';
-                } else if (browser.web0s) {
-                    // in webOS, setting preload auto allows resuming videos
-                    html += '<video class="' + cssClass + '" preload="auto" autoplay="autoplay" webkit-playsinline playsinline>';
-                } else {
-                    // Chrome 35 won't play with preload none
-                    html += '<video class="' + cssClass + '" preload="metadata" autoplay="autoplay" webkit-playsinline playsinline>';
-                }
+            // Can't autoplay in these browsers so we need to use the full controls, at least until playback starts
+            if (!appHost.supports(AppFeature.HtmlVideoAutoplay)) {
+                html += '<video class="' + cssClass + '" preload="metadata" autoplay="autoplay" controls="controls" webkit-playsinline playsinline>';
+            } else if (browser.web0s) {
+                // in webOS, setting preload auto allows resuming videos
+                html += '<video class="' + cssClass + '" preload="auto" autoplay="autoplay" webkit-playsinline playsinline>';
+            } else {
+                // Chrome 35 won't play with preload none
+                html += '<video class="' + cssClass + '" preload="metadata" autoplay="autoplay" webkit-playsinline playsinline>';
+            }
 
-                html += '</video>';
+            html += '</video>';
 
-                playerDlg.innerHTML = html;
-                const videoElement = playerDlg.querySelector('video');
+            playerDlg.innerHTML = html;
+            const videoElement = playerDlg.querySelector('video');
 
-                // TODO: Move volume control to PlaybackManager. Player should just be a wrapper that translates commands into API calls.
-                if (!appHost.supports(AppFeature.PhysicalVolumeControl)) {
-                    videoElement.volume = getSavedVolume();
-                }
+            // TODO: Move volume control to PlaybackManager. Player should just be a wrapper that translates commands into API calls.
+            if (!appHost.supports(AppFeature.PhysicalVolumeControl)) {
+                videoElement.volume = getSavedVolume();
+            }
 
-                videoElement.addEventListener('timeupdate', this.onTimeUpdate);
-                videoElement.addEventListener('ended', this.onEnded);
-                videoElement.addEventListener('volumechange', this.onVolumeChange);
-                videoElement.addEventListener('pause', this.onPause);
-                videoElement.addEventListener('playing', this.onPlaying);
-                videoElement.addEventListener('play', this.onPlay);
-                videoElement.addEventListener('click', this.onClick);
-                videoElement.addEventListener('dblclick', this.onDblClick);
-                videoElement.addEventListener('waiting', this.onWaiting);
-                if (options.backdropUrl) {
-                    videoElement.poster = options.backdropUrl;
-                }
+            videoElement.addEventListener('timeupdate', this.onTimeUpdate);
+            videoElement.addEventListener('ended', this.onEnded);
+            videoElement.addEventListener('volumechange', this.onVolumeChange);
+            videoElement.addEventListener('pause', this.onPause);
+            videoElement.addEventListener('playing', this.onPlaying);
+            videoElement.addEventListener('play', this.onPlay);
+            videoElement.addEventListener('click', this.onClick);
+            videoElement.addEventListener('dblclick', this.onDblClick);
+            videoElement.addEventListener('waiting', this.onWaiting);
+            if (options.backdropUrl) {
+                videoElement.poster = options.backdropUrl;
+            }
 
-                document.body.insertBefore(playerDlg, document.body.firstChild);
-                this.#videoDialog = playerDlg;
-                this.#mediaElement = videoElement;
-                this._posterShownAt = Date.now();
+            document.body.insertBefore(playerDlg, document.body.firstChild);
+            this.#videoDialog = playerDlg;
+            this.#mediaElement = videoElement;
+            this._posterShownAt = Date.now();
 
-                delete this.forcedFullscreen;
+            delete this.forcedFullscreen;
 
-                if (options.fullscreen) {
-                    // At this point, we must hide the scrollbar placeholder, so it's not being displayed while the item is being loaded
-                    document.body.classList.add('hide-scroll');
+            if (options.fullscreen) {
+                // At this point, we must hide the scrollbar placeholder, so it's not being displayed while the item is being loaded
+                document.body.classList.add('hide-scroll');
 
-                    // Enter fullscreen in the webOS browser to hide the top bar
-                    if (!window.NativeShell && browser.web0s && Screenfull.isEnabled) {
-                        Screenfull.request().then(() => {
-                            this.forcedFullscreen = true;
-                        });
-                        return videoElement;
-                    }
-
-                    // don't animate on smart tv's, too slow
-                    if (!browser.slow && browser.supportsCssAnimation()) {
-                        // Start the zoom animation without blocking setCurrentSrc / video loading.
-                        this._posterShownAt = Date.now() + 240;
-                        void zoomIn(playerDlg);
-                    }
+                // Enter fullscreen in the webOS browser to hide the top bar
+                if (!window.NativeShell && browser.web0s && Screenfull.isEnabled) {
+                    Screenfull.request().then(() => {
+                        this.forcedFullscreen = true;
+                    });
+                    return Promise.resolve(videoElement);
                 }
 
-                return videoElement;
-            }).finally(() => {
-                this._creatingMediaElement = null;
-            });
-            return this._creatingMediaElement;
+                // don't animate on smart tv's, too slow
+                if (!browser.slow && browser.supportsCssAnimation()) {
+                    // Start the zoom animation without blocking setCurrentSrc / video loading.
+                    this._posterShownAt = Date.now() + 240;
+                    void zoomIn(playerDlg);
+                }
+            }
+
+            return Promise.resolve(videoElement);
         } else {
             if (options.fullscreen) {
                 // we need to hide scrollbar when starting playback from page with animated background

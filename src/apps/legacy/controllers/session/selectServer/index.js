@@ -114,6 +114,7 @@ export default function (view, params) {
             switch (result.State) {
                 case ConnectionState.SignedIn:
                     Dashboard.onServerChanged(apiClient.getCurrentUserId(), apiClient.accessToken(), apiClient);
+                    window.__appSplash?.show?.();
                     Dashboard.navigate('home');
                     break;
 

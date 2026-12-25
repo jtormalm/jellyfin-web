@@ -630,7 +630,7 @@ export default class ConnectionManager {
 
                         continueWatchingPromise = ajax({
                             type: 'GET',
-                            url: `${primaryUrl}/ContinueWatching?limit=16&fields=PrimaryImageAspectRatio%2CDateCreated%2CPath%2CMediaSourceCount&imageTypeLimit=1&enableImageTypes=Primary%2CBackdrop%2CThumb&enableTotalRecordCount=false`,
+                            url: `${primaryUrl}/ContinueWatching?limit=16&fields=PrimaryImageAspectRatio%2CDateCreated%2CPath%2CMediaSourceCount%2CMediaSources%2CMediaStreams&imageTypeLimit=1&enableImageTypes=Primary%2CBackdrop%2CThumb&enableTotalRecordCount=false`,
                             dataType: 'json',
                             timeout: DEFAULT_CONNECTION_TIMEOUT,
                             headers: authHeaders

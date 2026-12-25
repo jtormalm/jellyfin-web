@@ -163,33 +163,61 @@
             var homeTimerStarted = false;
             var shownAt = Date.now();
             var MIN_SHOW_MS = 300;
+            var safetyTimer = null;
+            var homeTimer = null;
+            var minShowTimer = null;
+            var fadeTimer = null;
+            function clearTimers() {
+                if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+                if (homeTimer) { clearTimeout(homeTimer); homeTimer = null; }
+                if (minShowTimer) { clearTimeout(minShowTimer); minShowTimer = null; }
+                if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+            }
             function hide() {
                 if (dismissed) return;
                 dismissed = true;
+                clearTimers();
                 var el = document.getElementById('appSplash');
                 if (!el) return;
                 el.classList.add('appSplash-hidden');
-                setTimeout(function () {
-                    if (el.parentNode) el.parentNode.removeChild(el);
+                fadeTimer = setTimeout(function () {
+                    fadeTimer = null;
+                    if (dismissed && el) el.style.display = 'none';
                 }, 400);
+            }
+            function show() {
+                clearTimers();
+                parts = {};
+                dismissed = false;
+                homeTimerStarted = false;
+                shownAt = Date.now();
+                var el = document.getElementById('appSplash');
+                if (el) {
+                    el.style.display = '';
+                    el.classList.remove('appSplash-hidden');
+                }
+                safetyTimer = setTimeout(hide, 20000);
             }
             function hideAfterMinTime() {
                 if (dismissed) return;
                 var remaining = MIN_SHOW_MS - (Date.now() - shownAt);
                 if (remaining > 0) {
-                    setTimeout(function () {
+                    if (minShowTimer) clearTimeout(minShowTimer);
+                    minShowTimer = setTimeout(function () {
+                        minShowTimer = null;
                         requestAnimationFrame(hide);
                     }, remaining);
                 } else {
                     requestAnimationFrame(hide);
                 }
             }
-            setTimeout(hide, 20000);
+            safetyTimer = setTimeout(hide, 20000);
             return {
+                show: show,
                 startHomeTimer: function () {
                     if (dismissed || homeTimerStarted) return;
                     homeTimerStarted = true;
-                    setTimeout(hide, 8000);
+                    homeTimer = setTimeout(hide, 8000);
                 },
                 markReady: function (part) {
                     if (dismissed) return;
