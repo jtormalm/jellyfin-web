@@ -2125,7 +2125,30 @@ export class PlaybackManager {
             }
 
             if (options.fullscreen) {
-                loading.show();
+                const apiClientForPoster = options.serverId
+                    ? ServerConnections.getApiClient(options.serverId)
+                    : (options.items?.[0]?.ServerId ? ServerConnections.getApiClient(options.items[0].ServerId) : null);
+                const initialItem = options.items?.[0]
+                    || (apiClientForPoster && options.ids?.length
+                        ? getCachedPlaybackItem(apiClientForPoster.getCurrentUserId(), options.ids[0])
+                        : null);
+                const isVideoLike = initialItem && (
+                    initialItem.MediaType === 'Video'
+                    || initialItem.Type === 'Movie'
+                    || initialItem.Type === 'Episode'
+                    || initialItem.Type === 'Series'
+                    || initialItem.Type === 'Season'
+                );
+                const targetPlayer = isVideoLike
+                    ? getPlayer({ ...initialItem, MediaType: 'Video' }, options)
+                    : null;
+
+                if (targetPlayer && typeof targetPlayer.createMediaElement === 'function' && apiClientForPoster) {
+                    const backdropUrl = getPosterBackdropUrl(apiClientForPoster, initialItem);
+                    void targetPlayer.createMediaElement({ fullscreen: true, backdropUrl });
+                } else {
+                    loading.show();
+                }
             }
 
             let { items } = options;
