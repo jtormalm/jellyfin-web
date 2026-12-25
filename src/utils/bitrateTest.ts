@@ -187,7 +187,8 @@ const detectBitrateWithEndpointInfo = (api: Api, endpointInfo: EndPointInfo) => 
         console.debug(`[bitratetest] bitrate detected as ${bitrateInMbps} Mbps`);
         if (endpointInfo.IsInNetwork) {
             result = Math.max(result || 0, LAN_BITRATE);
-
+        }
+        if (result > 0) {
             lastDetectedBitrate = result;
             lastDetectedBitrateTime = Date.now();
         }

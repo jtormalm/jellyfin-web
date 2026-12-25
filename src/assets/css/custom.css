@@ -45,7 +45,7 @@
     font-family: 'Material Icons Round';
     font-style: normal;
     font-weight: 400;
-    font-display: swap;
+    font-display: block;
     src: url('../fonts/material-icons-round.woff2') format('woff2');
 }
 
@@ -3634,6 +3634,20 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
     box-shadow: none !important;
 }
 
+/* Smooth 130ms page fade-in on non-low-perf devices */
+@keyframes abyssPageFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+html:not(.low-perf) .page:not(.hide) {
+    animation: abyssPageFadeIn 130ms ease-out;
+}
+
 .low-perf .card,
 .low-perf .cardBox,
 .low-perf .cardScalable,
@@ -3729,6 +3743,20 @@ button[class*="SkipIntro"]:active {
 
 .navMenuOptionText {
     text-align: start;
+}
+
+/* Smooth 130ms page fade-in on non-low-perf devices */
+@keyframes abyssPageFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+html:not(.low-perf) .page:not(.hide) {
+    animation: abyssPageFadeIn 130ms ease-out;
 }
 
 .low-perf .card,
