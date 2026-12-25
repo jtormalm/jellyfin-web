@@ -397,6 +397,16 @@ input[type="radio"]:checked {
     justify-items: center !important;
     align-self: center !important;
     justify-content: center !important;
+    pointer-events: none;
+}
+
+.skinHeader button,
+.skinHeader a,
+.skinHeader input,
+.skinHeader select,
+.skinHeader .emby-tabs-slider,
+.skinHeader .headerSelectedPlayer {
+    pointer-events: auto;
 }
 
 .skinHeader:not(.header-ready) {
