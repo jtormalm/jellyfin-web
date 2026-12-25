@@ -15,6 +15,8 @@ export const HOME_PREVIEW_FIELDS: ItemFields[] = [
     ItemFields.Studios,
     ItemFields.Tags,
     ItemFields.AirTime,
+    // The server needs ProviderIds loaded to build ExternalUrls
+    ItemFields.ProviderIds,
     ItemFields.ExternalUrls
 ];
 

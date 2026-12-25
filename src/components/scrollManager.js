@@ -572,6 +572,13 @@ export function scrollToElement(element, smooth) {
         if (scrollY < minimumScrollY() && yScroller === documentScroller) {
             scrollY = 0;
         }
+
+        // Stay at the top if the element is marked for it and is fully visible there
+        if (yScroller === documentScroller
+            && element.closest?.('[data-scroll-top]')
+            && yPos + elementRect.height <= yScrollerData.clientSize) {
+            scrollY = 0;
+        }
     } else {
         yScroller = null;
     }
