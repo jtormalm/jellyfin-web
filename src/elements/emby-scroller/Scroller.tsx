@@ -4,6 +4,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import useElementSize from 'hooks/useElementSize';
 import { FINE_POINTER_MEDIA_QUERY } from 'utils/pointer';
 import layoutManager from '../../components/layoutManager';
+import { isLowPerf } from 'utils/lowPerf';
 import dom from '../../utils/dom';
 import browser from '../../scripts/browser';
 import focusManager from '../../components/focusManager';
@@ -133,7 +134,7 @@ const Scroller: FC<PropsWithChildren<ScrollerProps>> = ({
         dom.addEventListener(elem, 'focus', function (e: FocusEvent) {
             const focused = focusManager.focusableParent(e.target);
             if (focused) {
-                scrollerInstance.toCenter(focused, false);
+                scrollerInstance.toCenter(focused, isLowPerf());
             }
         }, {
             capture: true,

@@ -1,6 +1,8 @@
 import { playbackManager } from '../components/playback/playbackmanager';
 import { appRouter } from '../components/router/appRouter';
 import layoutManager from '../components/layoutManager';
+import scrollManager from '../components/scrollManager';
+import appSettings from '../scripts/settings/appSettings';
 import { isLowPerf } from '../utils/lowPerf';
 import { fetchSharedTrendingItems } from '../components/homesections/sections/trending';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -673,20 +675,18 @@ export class NativeSpotlight {
         this.focused = true;
         this.stopAuto();
         if (layoutManager.tv) {
-            const scrollToTop = () => {
-                window.scrollTo(0, 0);
+            setTimeout(() => {
+                scrollManager.scrollTo(0, 0, appSettings.enableSmoothScroll());
                 const page = this.container?.closest('.page, .mainAnimatedPage');
                 if (page) page.scrollTop = 0;
                 const scroller = this.container?.closest('.emby-scroller');
                 if (scroller) {
                     if (typeof scroller.scrollToPosition === 'function') {
-                        scroller.scrollToPosition(0, true);
+                        scroller.scrollToPosition(0, !appSettings.enableSmoothScroll());
                     }
                     scroller.scrollTop = 0;
                 }
-            };
-            requestAnimationFrame(scrollToTop);
-            setTimeout(scrollToTop, 0);
+            }, 0);
         }
     }
 

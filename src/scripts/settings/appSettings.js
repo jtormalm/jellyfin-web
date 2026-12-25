@@ -1,5 +1,6 @@
 import browser from 'scripts/browser';
 import Events from '../../utils/events.ts';
+import { isLowPerf } from '../../utils/lowPerf';
 import { toBoolean } from '../../utils/string.ts';
 
 class AppSettings {
@@ -42,7 +43,7 @@ class AppSettings {
             return this.set('enableSmoothScroll', val.toString());
         }
 
-        return toBoolean(this.get('enableSmoothScroll'), !!browser.tizen);
+        return toBoolean(this.get('enableSmoothScroll'), !isLowPerf());
     }
 
     enableSystemExternalPlayers(val) {
