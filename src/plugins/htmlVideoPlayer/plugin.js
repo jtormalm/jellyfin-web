@@ -649,7 +649,12 @@ export class HtmlVideoPlayer {
         } else if (options.playMethod !== 'Transcode' && options.mediaSource.Container?.toUpperCase() === 'FLV') {
             return this.setSrcWithFlvJs(elem, options, val);
         } else {
-            elem.autoplay = true;
+            const minPosterDelay = this._posterShownAt
+                ? Math.max(0, 500 - (Date.now() - this._posterShownAt))
+                : 0;
+            this._posterShownAt = 0;
+
+            elem.autoplay = minPosterDelay === 0;
 
             const includeCorsCredentials = await getIncludeCorsCredentials();
             if (includeCorsCredentials) {
@@ -657,8 +662,12 @@ export class HtmlVideoPlayer {
                 elem.crossOrigin = 'use-credentials';
             }
 
-            return applySrc(elem, val, options).then(() => {
+            return applySrc(elem, val, options).then(async () => {
                 this.#currentSrc = val;
+
+                if (minPosterDelay > 0) {
+                    await new Promise((resolve) => setTimeout(resolve, minPosterDelay));
+                }
 
                 return playWithPromise(elem, this.onError);
             });
@@ -1863,6 +1872,7 @@ export class HtmlVideoPlayer {
                 document.body.insertBefore(playerDlg, document.body.firstChild);
                 this.#videoDialog = playerDlg;
                 this.#mediaElement = videoElement;
+                this._posterShownAt = Date.now();
 
                 delete this.forcedFullscreen;
 
