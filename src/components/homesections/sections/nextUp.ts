@@ -13,6 +13,7 @@ import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import type { UserSettings } from 'scripts/settings/userSettings';
 import { toIsoDateOnlyString } from 'utils/date';
 import { queryClient } from 'utils/query/queryClient';
+import { cachePlaybackItems } from 'utils/playbackItemCache';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
@@ -25,15 +26,18 @@ function getNextUpFetchFn(
         const api = ServerConnections.getApi(apiClient.serverId());
         const oldestDateForNextUp = new Date();
         oldestDateForNextUp.setDate(oldestDateForNextUp.getDate() - userSettings.maxDaysForNextUp());
+        const userId = apiClient.getCurrentUserId();
         return queryClient
             .fetchQuery(getNextUpQuery(api, {
-                userId: apiClient.getCurrentUserId(),
+                userId,
                 limit: layoutManager.tv ? 10 : (enableOverflow ? 24 : 15),
                 fields: [
                     ItemFields.PrimaryImageAspectRatio,
                     ItemFields.DateCreated,
                     ItemFields.Path,
-                    ItemFields.MediaSourceCount
+                    ItemFields.MediaSourceCount,
+                    ItemFields.MediaSources,
+                    ItemFields.MediaStreams
                 ],
                 imageTypeLimit: 1,
                 enableImageTypes: [
@@ -45,7 +49,10 @@ function getNextUpFetchFn(
                 nextUpDateCutoff: toIsoDateOnlyString(oldestDateForNextUp),
                 enableResumable: false,
                 enableRewatching: userSettings.enableRewatchingInNextUp()
-            }));
+            })).then((result) => {
+                cachePlaybackItems(userId, result.Items);
+                return result;
+            });
     };
 }
 

@@ -1808,8 +1808,6 @@ export class HtmlVideoPlayer {
 
         if (!dlg) {
             return import('./style.scss').then(() => {
-                if (options.fullscreen) loading.show();
-
                 const playerDlg = document.createElement('div');
                 playerDlg.setAttribute('dir', 'ltr');
                 playerDlg.classList.add('videoPlayerContainer');
@@ -1895,7 +1893,7 @@ export class HtmlVideoPlayer {
             }
 
             const videoElement = dlg.querySelector('video');
-            if (options.backdropUrl) {
+            if (options.backdropUrl && videoElement.poster !== options.backdropUrl) {
                 // update backdrop image
                 videoElement.poster = options.backdropUrl;
             }

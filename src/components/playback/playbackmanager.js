@@ -23,6 +23,7 @@ import alert from '../alert';
 import { includesAny } from '../../utils/container.ts';
 import { getItems } from '../../utils/jellyfin-apiclient/getItems.ts';
 import { getItemBackdropImageUrl } from '../../utils/jellyfin-apiclient/backdropImage';
+import { getCachedPlaybackItem } from '../../utils/playbackItemCache';
 
 import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { bindMediaSegmentManager } from 'apps/legacy/features/playback/utils/mediaSegmentManager';
@@ -135,9 +136,17 @@ function getItemsForPlayback(serverId, query) {
     const apiClient = ServerConnections.getApiClient(serverId);
 
     if (query.Ids && query.Ids.split(',').length === 1) {
-        const itemId = query.Ids.split(',');
+        const itemId = query.Ids.split(',')[0];
+        const userId = apiClient.getCurrentUserId();
+        const cachedItem = getCachedPlaybackItem(userId, itemId);
+        if (cachedItem) {
+            return Promise.resolve({
+                Items: [cachedItem],
+                TotalRecordCount: 1
+            });
+        }
 
-        return apiClient.getItem(apiClient.getCurrentUserId(), itemId).then(function (item) {
+        return apiClient.getItem(userId, itemId).then(function (item) {
             return {
                 Items: [item],
                 TotalRecordCount: 1
@@ -2391,7 +2400,14 @@ export class PlaybackManager {
                 .catch(onInterceptorRejection)
                 .then(() => {
                     if (playOptions.fullscreen) {
-                        loading.show();
+                        const targetPlayer = getPlayer(item, playOptions);
+                        if (mediaType === 'Video' && targetPlayer && typeof targetPlayer.createMediaElement === 'function') {
+                            const apiClient = ServerConnections.getApiClient(item.ServerId);
+                            const backdropUrl = apiClient ? getPosterBackdropUrl(apiClient, item, targetPlayer) : null;
+                            void targetPlayer.createMediaElement({ fullscreen: true, backdropUrl });
+                        } else {
+                            loading.show();
+                        }
                     }
                 })
                 .then(() => detectBitrate(item, mediaType))
@@ -2847,6 +2863,19 @@ export class PlaybackManager {
             });
         };
 
+        function getPosterBackdropUrl(apiClient, item, player) {
+            const maxBitrate = self.getMaxStreamingBitrate(player);
+            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            const isSlowNetwork = (maxBitrate > 0 && maxBitrate < 10_000_000)
+                || Boolean(connection?.saveData)
+                || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
+                || (typeof connection?.downlink === 'number' && connection.downlink > 0 && connection.downlink < 5);
+
+            const dpr = window.devicePixelRatio || 1;
+            const backdropOptions = isSlowNetwork ? { maxWidth: Math.round(1280 / dpr), quality: 65 } : {};
+            return getItemBackdropImageUrl(apiClient, item, backdropOptions, true);
+        }
+
         function createStreamInfo(apiClient, type, item, mediaSource, startPosition, player) {
             let mediaUrl;
             let contentType;
@@ -2940,16 +2969,7 @@ export class PlaybackManager {
                 title: item.Name
             };
 
-            const maxBitrate = self.getMaxStreamingBitrate(player);
-            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-            const isSlowNetwork = (maxBitrate > 0 && maxBitrate < 10_000_000)
-                || Boolean(connection?.saveData)
-                || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
-                || (typeof connection?.downlink === 'number' && connection.downlink > 0 && connection.downlink < 5);
-
-            const dpr = window.devicePixelRatio || 1;
-            const backdropOptions = isSlowNetwork ? { maxWidth: Math.round(1280 / dpr), quality: 65 } : {};
-            const backdropUrl = getItemBackdropImageUrl(apiClient, item, backdropOptions, true);
+            const backdropUrl = getPosterBackdropUrl(apiClient, item, player);
             if (backdropUrl) {
                 resultInfo.backdropUrl = backdropUrl;
             }

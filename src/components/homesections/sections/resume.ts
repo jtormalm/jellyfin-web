@@ -11,6 +11,7 @@ import layoutManager from 'components/layoutManager';
 import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import { queryClient } from 'utils/query/queryClient';
+import { cachePlaybackItems } from 'utils/playbackItemCache';
 import type { UserSettings } from 'scripts/settings/userSettings';
 
 import type { SectionContainerElement, SectionOptions } from './section';
@@ -28,16 +29,18 @@ function fetchContinueWatching(apiClient: ApiClient, limit: number) {
         queryFn: async () => {
             const url = apiClient.getUrl('ContinueWatching', {
                 limit,
-                fields: 'PrimaryImageAspectRatio,DateCreated,Path,MediaSourceCount',
+                fields: 'PrimaryImageAspectRatio,DateCreated,Path,MediaSourceCount,MediaSources,MediaStreams',
                 imageTypeLimit: 1,
                 enableImageTypes: 'Primary,Backdrop,Thumb',
                 enableTotalRecordCount: false
             });
             const data = await apiClient.getJSON(url);
             if (Array.isArray(data)) {
+                cachePlaybackItems(userId, data);
                 return { Items: data, TotalRecordCount: data.length };
             }
             if (data && Array.isArray(data.Items)) {
+                cachePlaybackItems(userId, data.Items);
                 return data;
             }
             throw new Error('Unexpected ContinueWatching response');
@@ -72,7 +75,11 @@ function getItemsToResumeFn(
         const options = {
             userId: apiClient.getCurrentUserId(),
             limit,
-            fields: [ ItemFields.PrimaryImageAspectRatio ],
+            fields: [
+                ItemFields.PrimaryImageAspectRatio,
+                ItemFields.MediaSources,
+                ItemFields.MediaStreams
+            ],
             imageTypeLimit: 1,
             enableImageTypes: [
                 ImageType.Primary,
@@ -83,8 +90,10 @@ function getItemsToResumeFn(
             mediaTypes: [ mediaType ]
         };
 
-        return queryClient
+        const result = await queryClient
             .fetchQuery(getResumeItemsQuery(api, options));
+        cachePlaybackItems(options.userId, result.Items);
+        return result;
     };
 }
 

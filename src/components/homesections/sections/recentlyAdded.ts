@@ -15,6 +15,7 @@ import { appRouter } from 'components/router/appRouter';
 import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import { queryClient } from 'utils/query/queryClient';
+import { cachePlaybackItems } from 'utils/playbackItemCache';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
@@ -51,7 +52,9 @@ function getFetchLatestItemsFn(
             limit,
             fields: [
                 ItemFields.PrimaryImageAspectRatio,
-                ItemFields.Path
+                ItemFields.Path,
+                ItemFields.MediaSources,
+                ItemFields.MediaStreams
             ],
             imageTypeLimit: 1,
             enableImageTypes: [
@@ -63,7 +66,11 @@ function getFetchLatestItemsFn(
         };
 
         return queryClient
-            .fetchQuery(getLatestMediaQuery(api, options));
+            .fetchQuery(getLatestMediaQuery(api, options))
+            .then((items) => {
+                cachePlaybackItems(user?.Id, items);
+                return items;
+            });
     };
 }
 

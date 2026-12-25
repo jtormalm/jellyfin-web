@@ -5,6 +5,7 @@ import cardBuilder from 'components/cardbuilder/cardBuilder';
 import { getPortraitShape } from 'components/cardbuilder/utils/shape';
 import layoutManager from 'components/layoutManager';
 import { queryClient } from 'utils/query/queryClient';
+import { cachePlaybackItems } from 'utils/playbackItemCache';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
@@ -23,7 +24,9 @@ export const SHARED_TRENDING_FIELDS = [
     'SeriesId',
     'ParentIndexNumber',
     'IndexNumber',
-    'PlaybackPositionTicks'
+    'PlaybackPositionTicks',
+    'MediaSources',
+    'MediaStreams'
 ].join(',');
 
 interface TrendingApiResponse {
@@ -105,9 +108,11 @@ export function fetchSharedTrendingItems(apiClient: ApiClient): Promise<BaseItem
                 }
             }
 
-            return allIds
+            const ordered = allIds
                 .map(id => itemsById.get(id))
                 .filter((item): item is BaseItemDto => Boolean(item));
+            cachePlaybackItems(userId, ordered);
+            return ordered;
         }
     });
 }
