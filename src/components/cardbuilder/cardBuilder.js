@@ -42,8 +42,9 @@ import {
 } from './utils/builder';
 import { getBackdropShape, getPortraitShape, getSquareShape } from './utils/shape';
 import { getCardImageUrl } from './utils/url';
+import { isLowPerf } from 'utils/lowPerf';
 
-const enableFocusTransform = !browser.slow && !browser.edge;
+const enableFocusTransform = !isLowPerf() && !browser.edge;
 
 /**
  * Generate the HTML markup for cards for a set of items.

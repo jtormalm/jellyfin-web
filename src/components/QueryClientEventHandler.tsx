@@ -15,11 +15,17 @@ const QueryClientEventHandler: FC = () => {
         queryClient.clear()
     ), [queryClient]);
 
-    const invalidateItemQueries = useCallback(() => (
-        queryClient.invalidateQueries({
+    const invalidateItemQueries = useCallback(() => {
+        void queryClient.invalidateQueries({
             queryKey: ['User', user?.Id, 'Items']
-        })
-    ), [queryClient, user?.Id]);
+        });
+        void queryClient.invalidateQueries({
+            queryKey: ['User', user?.Id, 'ContinueWatching']
+        });
+        void queryClient.invalidateQueries({
+            queryKey: ['User', user?.Id, 'NextUp']
+        });
+    }, [queryClient, user?.Id]);
 
     useEffect(() => {
         Events.on(document, EventType.LANGUAGE_CHANGE, clearQueries);

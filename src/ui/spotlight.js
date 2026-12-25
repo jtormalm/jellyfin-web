@@ -3,6 +3,7 @@ import { appRouter } from '../components/router/appRouter';
 import layoutManager from '../components/layoutManager';
 import scrollManager from '../components/scrollManager';
 import appSettings from '../scripts/settings/appSettings';
+import browser from '../scripts/browser';
 import { isLowPerf } from '../utils/lowPerf';
 import { fetchSharedTrendingItems } from '../components/homesections/sections/trending';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -162,6 +163,10 @@ export class NativeSpotlight {
         const params = { quality: lowPerf ? TV_IMAGE_QUALITY : IMAGE_QUALITY };
         if (lowPerf) {
             params.maxWidth = type === 'Logo' ? TV_LOGO_MAX_WIDTH : TV_BACKDROP_MAX_WIDTH;
+        } else if (type === 'Logo') {
+            params.maxWidth = Math.round(720 * Math.min(window.devicePixelRatio || 1, 2));
+        } else if (browser.mobile) {
+            params.maxWidth = 1920;
         }
         if (tag) params.tag = tag;
         return apiClient.getUrl(path, params);

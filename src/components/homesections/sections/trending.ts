@@ -119,14 +119,27 @@ export function fetchSharedTrendingItems(apiClient: ApiClient): Promise<BaseItem
     });
 }
 
+let shuffledTrendingOrder: string[] | null = null;
+let shuffledTrendingSourceKey = '';
+
 function getTrendingFetchFn(apiClient: ApiClient) {
     return async function () {
         try {
             const allItems = await fetchSharedTrendingItems(apiClient);
-            const orderedItems = [
-                ...shuffle(allItems.slice(0, 8)),
-                ...shuffle(allItems.slice(8))
-            ].slice(0, isLowPerf() ? Math.min(TRENDING_LIMIT, 10) : TRENDING_LIMIT);
+            const sourceKey = allItems.map(item => item.Id || '').join(',');
+            if (!shuffledTrendingOrder || shuffledTrendingSourceKey !== sourceKey) {
+                shuffledTrendingSourceKey = sourceKey;
+                shuffledTrendingOrder = [
+                    ...shuffle(allItems.slice(0, 8)),
+                    ...shuffle(allItems.slice(8))
+                ].map(item => item.Id || '');
+            }
+
+            const byId = new Map(allItems.map(item => [item.Id || '', item]));
+            const orderedItems = shuffledTrendingOrder
+                .map(id => byId.get(id))
+                .filter((item): item is BaseItemDto => Boolean(item))
+                .slice(0, isLowPerf() ? Math.min(TRENDING_LIMIT, 10) : TRENDING_LIMIT);
 
             return {
                 Items: orderedItems,
