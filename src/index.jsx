@@ -1,5 +1,6 @@
 // Import legacy browser polyfills
 import 'lib/legacy';
+import { isLowPerf } from 'utils/lowPerf';
 
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -152,7 +153,7 @@ function schedulePlayerPreload() {
         preloadVideoPlayerView()
             .catch(err => console.warn('[preload] video player view failed:', err))
             .finally(() => {
-                if (!browser.tv) {
+                if (!isLowPerf()) {
                     runIdle(() => {
                         import('hls.js/dist/hls.js')
                             .catch(err => console.warn('[preload] hls.js failed:', err));

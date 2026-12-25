@@ -1,6 +1,7 @@
 import isEqual from 'lodash-es/isEqual';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import browser from '../../scripts/browser';
+import { isLowPerf } from 'utils/lowPerf';
 import { playbackManager } from '../playback/playbackmanager';
 import dom from '../../utils/dom';
 import * as userSettings from '../../scripts/settings/userSettings';
@@ -8,11 +9,11 @@ import * as userSettings from '../../scripts/settings/userSettings';
 import './backdrop.scss';
 
 function enableAnimation() {
-    return !browser.slow;
+    return !browser.mobile && !isLowPerf();
 }
 
 function enableRotation() {
-    return !browser.tv;
+    return !isLowPerf();
 }
 
 class Backdrop {

@@ -3366,92 +3366,92 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
    while leaving desktop and mobile completely unchanged.
    ========================================================================== */
 
-.layout-tv {
+.low-perf {
     --abyss-backdrop-blur: 0px;
     --abyss-glass-blur: 0px;
 }
 
 /* Disable all backdrop-filter blurs on TV and use solid dark surfaces instead */
-.layout-tv .MuiAppBar-root,
-.layout-tv .MuiDrawer-paper,
-.layout-tv .MuiMenu-paper,
-.layout-tv .MuiDialog-paper,
-.layout-tv .manualLoginForm,
-.layout-tv .dialog,
-.layout-tv .iconOsd,
-.layout-tv .mainDrawer,
-.layout-tv .toast,
-.layout-tv .emby-tabs-slider,
-.layout-tv .videoOsdBottom,
-.layout-tv .videoOsdBottom .osdControls,
-.layout-tv .readOnlyContent .verticalSection,
-.layout-tv .button-submit,
-.layout-tv .upNextContainer,
-.layout-tv .selectionCommandsPanel,
-.layout-tv .playerStats-stats,
-.layout-tv .appfooter,
-.layout-tv .raised.cancel.block.btnForgotPassword.emby-button,
-.layout-tv .btnQuick,
-.layout-tv .pageTitle,
-.layout-tv .headerButton,
-.layout-tv .paper-icon-button-light:hover,
-.layout-tv .itemProgressBar,
-.layout-tv .indicator,
-.layout-tv .cardOverlayButtonIcon,
-.layout-tv .backgroundContainer.withBackdrop,
-.layout-tv .spotlight-meta-pill,
-.layout-tv .spotlight-btn-info,
-.layout-tv .spotlight-carousel-dots,
-.layout-tv .btnPlayTrailer {
+.low-perf .MuiAppBar-root,
+.low-perf .MuiDrawer-paper,
+.low-perf .MuiMenu-paper,
+.low-perf .MuiDialog-paper,
+.low-perf .manualLoginForm,
+.low-perf .dialog,
+.low-perf .iconOsd,
+.low-perf .mainDrawer,
+.low-perf .toast,
+.low-perf .emby-tabs-slider,
+.low-perf .videoOsdBottom,
+.low-perf .videoOsdBottom .osdControls,
+.low-perf .readOnlyContent .verticalSection,
+.low-perf .button-submit,
+.low-perf .upNextContainer,
+.low-perf .selectionCommandsPanel,
+.low-perf .playerStats-stats,
+.low-perf .appfooter,
+.low-perf .raised.cancel.block.btnForgotPassword.emby-button,
+.low-perf .btnQuick,
+.low-perf .pageTitle,
+.low-perf .headerButton,
+.low-perf .paper-icon-button-light:hover,
+.low-perf .itemProgressBar,
+.low-perf .indicator,
+.low-perf .cardOverlayButtonIcon,
+.low-perf .backgroundContainer.withBackdrop,
+.low-perf .spotlight-meta-pill,
+.low-perf .spotlight-btn-info,
+.low-perf .spotlight-carousel-dots,
+.low-perf .btnPlayTrailer {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
 }
 
-.layout-tv .MuiAppBar-root {
+.low-perf .MuiAppBar-root {
     background-color: rgba(24, 24, 24, 0.94) !important;
     box-shadow: none !important;
 }
 
-.layout-tv .MuiDrawer-paper,
-.layout-tv .MuiMenu-paper,
-.layout-tv .MuiDialog-paper,
-.layout-tv .dialog,
-.layout-tv .mainDrawer,
-.layout-tv .toast {
+.low-perf .MuiDrawer-paper,
+.low-perf .MuiMenu-paper,
+.low-perf .MuiDialog-paper,
+.low-perf .dialog,
+.low-perf .mainDrawer,
+.low-perf .toast {
     background-color: rgba(28, 28, 28, 0.96) !important;
     box-shadow: none !important;
 }
 
-.layout-tv .spotlight-meta-pill,
-.layout-tv .spotlight-btn-info,
-.layout-tv .spotlight-carousel-dots {
+.low-perf .spotlight-meta-pill,
+.low-perf .spotlight-btn-info,
+.low-perf .spotlight-carousel-dots {
     background-color: rgba(28, 28, 28, 0.88) !important;
     box-shadow: none !important;
 }
 
 /* Solid dark gray fallbacks on TV for glass surfaces (Chromium 38 lacks backdrop-filter & CSS variables) */
-.layout-tv .videoOsdBottom .osdControls,
-.layout-tv .iconOsd,
-.layout-tv .upNextContainer,
-.layout-tv .playerStats-stats,
-.layout-tv .selectionCommandsPanel,
-.layout-tv .emby-tabs-slider,
-.layout-tv .editPageSidebar,
-.layout-tv #userProfilePage .readOnlyContent,
-.layout-tv .readOnlyContent .verticalSection,
-.layout-tv #languagePreferencesPage .settingsContainer .verticalSection,
-.layout-tv .subtitleAppearanceSection,
-.layout-tv .homeScreenSettingsContainer .perLibrarySettings,
-.layout-tv .homeScreenSettingsContainer .verticalSection-extrabottompadding,
-.layout-tv .homeScreenSettingsContainer .paperList {
+.low-perf .videoOsdBottom .osdControls,
+.low-perf .iconOsd,
+.low-perf .upNextContainer,
+.low-perf .playerStats-stats,
+.low-perf .selectionCommandsPanel,
+.low-perf .emby-tabs-slider,
+.low-perf .editPageSidebar,
+.low-perf #userProfilePage .readOnlyContent,
+.low-perf .readOnlyContent .verticalSection,
+.low-perf #languagePreferencesPage .settingsContainer .verticalSection,
+.low-perf .subtitleAppearanceSection,
+.low-perf .homeScreenSettingsContainer .perLibrarySettings,
+.low-perf .homeScreenSettingsContainer .verticalSection-extrabottompadding,
+.low-perf .homeScreenSettingsContainer .paperList {
     background-color: rgba(42, 42, 42, 0.85) !important;
 }
 
-.layout-tv .skip-intro,
-.layout-tv .btnSkipIntro,
-.layout-tv .btnSkipEpisodeIntro,
-.layout-tv button[class*="skip-intro"],
-.layout-tv button[class*="SkipIntro"] {
+.low-perf .skip-intro,
+.low-perf .btnSkipIntro,
+.low-perf .btnSkipEpisodeIntro,
+.low-perf button[class*="skip-intro"],
+.low-perf button[class*="SkipIntro"] {
     background-color: rgba(42, 42, 42, 0.88) !important;
     color: rgb(245, 245, 247) !important;
     border-radius: 12px !important;
@@ -3460,74 +3460,74 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 }
 
 /* Literal white accent fallbacks on TV (Chromium 38 ignores var(--abyss-accent) and falls back to default blue) */
-.layout-tv .mdl-slider-background-lower,
-.layout-tv .iconOsdProgressInner,
-.layout-tv .playedIndicator,
-.layout-tv .navMenuOption-selected {
+.low-perf .mdl-slider-background-lower,
+.low-perf .iconOsdProgressInner,
+.low-perf .playedIndicator,
+.low-perf .navMenuOption-selected {
     background-color: rgb(245, 245, 247) !important;
 }
 
-.layout-tv .mdl-slider::-webkit-slider-thumb {
+.low-perf .mdl-slider::-webkit-slider-thumb {
     background: rgb(245, 245, 247) !important;
 }
 
-.layout-tv .mdl-slider::-moz-range-thumb {
+.low-perf .mdl-slider::-moz-range-thumb {
     background: rgb(245, 245, 247) !important;
 }
 
-.layout-tv .mdl-slider::-ms-thumb {
+.low-perf .mdl-slider::-ms-thumb {
     background: rgb(245, 245, 247) !important;
 }
 
-.layout-tv .itemProgressBarForeground {
+.low-perf .itemProgressBarForeground {
     background-color: rgba(245, 245, 247, 0.95) !important;
 }
 
-.layout-tv .playbackProgress>div {
+.low-perf .playbackProgress>div {
     background-color: rgba(245, 245, 247, 0.75) !important;
 }
 
-.layout-tv .transcodingProgress>div {
+.low-perf .transcodingProgress>div {
     background-color: rgba(245, 245, 247, 0.35) !important;
 }
 
-.layout-tv .progressring-spiner,
-.layout-tv .mdl-spinner__layer-1 {
+.low-perf .progressring-spiner,
+.low-perf .mdl-spinner__layer-1 {
     border-color: rgb(245, 245, 247) !important;
 }
 
-.layout-tv .mdl-switch__input:checked+.mdl-switch__label+.mdl-switch__trackContainer>.mdl-switch__track {
+.low-perf .mdl-switch__input:checked+.mdl-switch__label+.mdl-switch__trackContainer>.mdl-switch__track {
     background: rgba(245, 245, 247, 0.5) !important;
 }
 
-.layout-tv .mdl-switch__input:checked+.mdl-switch__label+.mdl-switch__trackContainer>.mdl-switch__thumb {
+.low-perf .mdl-switch__input:checked+.mdl-switch__label+.mdl-switch__trackContainer>.mdl-switch__thumb {
     background: rgb(245, 245, 247) !important;
 }
 
-.layout-tv .playedIndicator,
-.layout-tv .navMenuOption-selected {
+.low-perf .playedIndicator,
+.low-perf .navMenuOption-selected {
     color: #121212 !important;
 }
 
 /* Replace full-screen 23px Gaussian blur with cheap opacity dimming (no CSS filter on TV) */
-.layout-tv .backdropImage {
+.low-perf .backdropImage {
     -webkit-filter: none !important;
     filter: none !important;
     opacity: 0.25 !important;
 }
 
-.layout-tv .blurhash-canvas {
+.low-perf .blurhash-canvas {
     -webkit-filter: none !important;
     filter: none !important;
 }
 
 /* Remove 3-layer intersecting mask-image on Spotlight backdrop; use a cheap gradient overlay */
-.layout-tv .spotlight-backdrop {
+.low-perf .spotlight-backdrop {
     -webkit-mask-image: none !important;
     mask-image: none !important;
 }
 
-.layout-tv .spotlight-backdrop::after {
+.low-perf .spotlight-backdrop::after {
     background:
         linear-gradient(
             to right,
@@ -3576,44 +3576,44 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 }
 
 /* Remove drop-shadow filters and entrance animations on Spotlight and home sections */
-.layout-tv .spotlight-logo,
-.layout-tv .detailLogo {
+.low-perf .spotlight-logo,
+.low-perf .detailLogo {
     -webkit-filter: none !important;
     filter: none !important;
 }
 
-.layout-tv .spotlight-logo,
-.layout-tv .spotlight-title,
-.layout-tv .spotlight-episode-label,
-.layout-tv .spotlight-meta,
-.layout-tv .spotlight-progress-wrap,
-.layout-tv .spotlight-plot,
-.layout-tv .spotlight-buttons,
-.layout-tv .verticalSection {
+.low-perf .spotlight-logo,
+.low-perf .spotlight-title,
+.low-perf .spotlight-episode-label,
+.low-perf .spotlight-meta,
+.low-perf .spotlight-progress-wrap,
+.low-perf .spotlight-plot,
+.low-perf .spotlight-buttons,
+.low-perf .verticalSection {
     animation: none !important;
 }
 
 /* Remove expensive box-shadow and transition repaints during D-pad navigation */
-.layout-tv .cardBox,
-.layout-tv .card:focus .cardBox,
-.layout-tv .card:hover .cardBox {
+.low-perf .cardBox,
+.low-perf .card:focus .cardBox,
+.low-perf .card:hover .cardBox {
     box-shadow: none !important;
 }
 
-.layout-tv .card,
-.layout-tv .cardBox,
-.layout-tv .cardScalable,
-.layout-tv .cardImageContainer,
-.layout-tv .listItem,
-.layout-tv .listItemImage,
-.layout-tv .emby-button,
-.layout-tv .paper-icon-button-light,
-.layout-tv .MuiButton-root,
-.layout-tv .MuiIconButton-root,
-.layout-tv .MuiListItemButton-root,
-.layout-tv .spotlight-backdrop,
-.layout-tv .spotlight-content,
-.layout-tv .spotlight-btn {
+.low-perf .card,
+.low-perf .cardBox,
+.low-perf .cardScalable,
+.low-perf .cardImageContainer,
+.low-perf .listItem,
+.low-perf .listItemImage,
+.low-perf .emby-button,
+.low-perf .paper-icon-button-light,
+.low-perf .MuiButton-root,
+.low-perf .MuiIconButton-root,
+.low-perf .MuiListItemButton-root,
+.low-perf .spotlight-backdrop,
+.low-perf .spotlight-content,
+.low-perf .spotlight-btn {
     transition: none !important;
 }
 
@@ -3693,12 +3693,12 @@ button[class*="SkipIntro"]:active {
     text-align: start;
 }
 
-.layout-tv .card,
-.layout-tv .cardBox,
-.layout-tv .cardScalable,
-.layout-tv .cardImageContainer,
-.layout-tv .spotlight-backdrop,
-.layout-tv .spotlight-backdrop-img {
+.low-perf .card,
+.low-perf .cardBox,
+.low-perf .cardScalable,
+.low-perf .cardImageContainer,
+.low-perf .spotlight-backdrop,
+.low-perf .spotlight-backdrop-img {
     will-change: auto !important;
 }
 

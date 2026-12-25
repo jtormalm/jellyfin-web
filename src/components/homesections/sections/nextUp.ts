@@ -14,6 +14,7 @@ import type { UserSettings } from 'scripts/settings/userSettings';
 import { toIsoDateOnlyString } from 'utils/date';
 import { queryClient } from 'utils/query/queryClient';
 import { cachePlaybackItems } from 'utils/playbackItemCache';
+import { isLowPerf } from 'utils/lowPerf';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
@@ -30,7 +31,7 @@ function getNextUpFetchFn(
         return queryClient
             .fetchQuery(getNextUpQuery(api, {
                 userId,
-                limit: layoutManager.tv ? 10 : (enableOverflow ? 24 : 15),
+                limit: isLowPerf() ? Math.min(enableOverflow ? 24 : 15, 10) : (enableOverflow ? 24 : 15),
                 fields: [
                     ItemFields.PrimaryImageAspectRatio,
                     ItemFields.DateCreated,

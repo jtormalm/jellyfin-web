@@ -1,6 +1,7 @@
 import { playbackManager } from '../components/playback/playbackmanager';
 import { appRouter } from '../components/router/appRouter';
 import layoutManager from '../components/layoutManager';
+import { isLowPerf } from '../utils/lowPerf';
 import { fetchSharedTrendingItems } from '../components/homesections/sections/trending';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 
@@ -151,9 +152,9 @@ export class NativeSpotlight {
         const apiClient = this.getApiClient();
         if (!apiClient) return '';
         const path = `Items/${itemId}/Images/${type}` + (index != null ? `/${index}` : '');
-        const isTv = layoutManager.tv;
-        const params = { quality: isTv ? TV_IMAGE_QUALITY : IMAGE_QUALITY };
-        if (isTv) {
+        const lowPerf = isLowPerf();
+        const params = { quality: lowPerf ? TV_IMAGE_QUALITY : IMAGE_QUALITY };
+        if (lowPerf) {
             params.maxWidth = type === 'Logo' ? TV_LOGO_MAX_WIDTH : TV_BACKDROP_MAX_WIDTH;
         }
         if (tag) params.tag = tag;
@@ -218,7 +219,7 @@ export class NativeSpotlight {
         this.zoomAnimation?.cancel();
         this.zoomAnimation = null;
         image.style.transform = 'scale(1) translate(0, 0)';
-        if (this.paused || layoutManager.tv || this.reducedMotion.matches || typeof image.animate !== 'function') return;
+        if (this.paused || isLowPerf() || this.reducedMotion.matches || typeof image.animate !== 'function') return;
         const angle = Math.random() * Math.PI * 2;
         const panX = Math.cos(angle) * 1.5;
         const panY = Math.sin(angle) * 1.5;
@@ -323,7 +324,7 @@ export class NativeSpotlight {
             this.currentIndex = (this.currentIndex + 1) % this.items.length;
             await this.renderItem(this.currentIndex);
             this.startAuto();
-        }, layoutManager.tv ? TV_AUTO_INTERVAL : AUTO_INTERVAL);
+        }, isLowPerf() ? TV_AUTO_INTERVAL : AUTO_INTERVAL);
     }
 
     updateDots() {

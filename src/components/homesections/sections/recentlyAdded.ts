@@ -16,6 +16,7 @@ import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import { queryClient } from 'utils/query/queryClient';
 import { cachePlaybackItems } from 'utils/playbackItemCache';
+import { isLowPerf } from 'utils/lowPerf';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
@@ -43,7 +44,7 @@ function getFetchLatestItemsFn(
             limit = 8;
         }
 
-        if (layoutManager.tv) {
+        if (isLowPerf()) {
             limit = Math.min(limit, 10);
         }
 

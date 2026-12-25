@@ -2,6 +2,7 @@ import { importModule } from '@uupaa/dynamic-import-polyfill';
 import './viewManager/viewContainer.scss';
 import Dashboard from '../utils/dashboard';
 import layoutManager from './layoutManager';
+import { isLowPerf } from 'utils/lowPerf';
 
 const getMainAnimatedPages = () => {
     return document.querySelector('.mainAnimatedPages');
@@ -243,7 +244,7 @@ export function reset() {
 let onBeforeChange;
 let allPages = [];
 let currentUrls = [];
-const getPageContainerCount = () => (layoutManager.tv ? 2 : 3);
+const getPageContainerCount = () => (isLowPerf() ? 2 : 3);
 let selectedPageIndex = -1;
 reset();
 getMainAnimatedPages()?.classList.remove('hide');

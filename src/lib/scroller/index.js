@@ -5,6 +5,7 @@
 
 import browser from '../../scripts/browser';
 import layoutManager from '../../components/layoutManager';
+import { isLowPerf } from '../../utils/lowPerf';
 import dom from '../../utils/dom';
 import focusManager from '../../components/focusManager';
 import ResizeObserver from 'resize-observer-polyfill';
@@ -678,7 +679,7 @@ const scrollerFactory = function (frame, options) {
 
                 load(false);
 
-                if (layoutManager.tv && self.frameResizeObserver) {
+                if (isLowPerf() && self.frameResizeObserver) {
                     self.frameResizeObserver.disconnect();
                     self.frameResizeObserver = null;
                 }

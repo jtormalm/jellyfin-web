@@ -8,6 +8,7 @@ import { queryClient } from 'utils/query/queryClient';
 
 import browser from '../../scripts/browser';
 import layoutManager from '../layoutManager';
+import { getLowPerfMode, setLowPerfMode } from 'utils/lowPerf';
 import { pluginManager } from '../pluginManager';
 import { appHost } from '../apphost';
 import focusManager from '../focusManager';
@@ -143,6 +144,10 @@ function loadForm(context, user, userSettings) {
     context.querySelector('#chkUseEpisodeImagesInNextUp').checked = userSettings.useEpisodeImagesInNextUpAndResume();
 
     context.querySelector('.selectLayout').value = layoutManager.getSavedLayout() || '';
+    const selectLowPerfMode = context.querySelector('.selectLowPerfMode');
+    if (selectLowPerfMode) {
+        selectLowPerfMode.value = getLowPerfMode();
+    }
 
     showOrHideMissingEpisodesField(context);
 
@@ -186,6 +191,10 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     }
 
     layoutManager.setLayout(context.querySelector('.selectLayout').value);
+    const selectLowPerfMode = context.querySelector('.selectLowPerfMode');
+    if (selectLowPerfMode) {
+        setLowPerfMode(selectLowPerfMode.value);
+    }
     return apiClient.updateUserConfiguration(user.Id, user.Configuration);
 }
 

@@ -3,6 +3,7 @@ import debounce from 'lodash-es/debounce';
 import Screenfull from 'screenfull';
 
 import './style.scss';
+import { isLowPerf } from 'utils/lowPerf';
 import { useCustomSubtitles } from 'apps/legacy/features/playback/utils/subtitleStyles';
 import subtitleAppearanceHelper from 'components/subtitlesettings/subtitleappearancehelper';
 import { AppFeature } from 'constants/appFeature';
@@ -1880,8 +1881,8 @@ export class HtmlVideoPlayer {
                     return Promise.resolve(videoElement);
                 }
 
-                // don't animate on smart tv's, too slow
-                if (!browser.slow && browser.supportsCssAnimation()) {
+                // don't animate on low-perf devices or phones
+                if (!browser.mobile && !isLowPerf() && browser.supportsCssAnimation()) {
                     // Start the zoom animation without blocking setCurrentSrc / video loading.
                     this._posterShownAt = Date.now() + 240;
                     void zoomIn(playerDlg);

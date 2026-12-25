@@ -1,5 +1,5 @@
 
-import layoutManager from '../layoutManager';
+import { isLowPerf } from 'utils/lowPerf';
 
 export class LazyLoader {
     constructor(options) {
@@ -9,7 +9,7 @@ export class LazyLoader {
     createObserver() {
         const callback = this.options.callback;
 
-        if (layoutManager.tv && typeof IntersectionObserver !== 'undefined' && IntersectionObserver.prototype) {
+        if (isLowPerf() && typeof IntersectionObserver !== 'undefined' && IntersectionObserver.prototype) {
             IntersectionObserver.prototype.USE_MUTATION_OBSERVER = false;
         }
 
@@ -17,7 +17,7 @@ export class LazyLoader {
             (entries, observer) => {
                 entries.forEach(entry => {
                     callback(entry, observer);
-                    if (layoutManager.tv && entry.isIntersecting) {
+                    if (isLowPerf() && entry.isIntersecting) {
                         observer.unobserve(entry.target);
                     }
                 });

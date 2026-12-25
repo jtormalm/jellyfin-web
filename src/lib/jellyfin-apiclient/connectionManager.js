@@ -9,6 +9,7 @@ import { ajax } from 'utils/fetch';
 import { toApi, updateApiClientSdk } from 'utils/jellyfin-apiclient/compat';
 import { createApiClient } from 'utils/jellyfin-apiclient/createApiClient';
 import { queryClient } from 'utils/query/queryClient';
+import { getContinueWatchingLimit } from 'utils/lowPerf';
 import { equalsIgnoreCase } from 'utils/string';
 
 import { ConnectionMode } from './connectionMode';
@@ -628,9 +629,10 @@ export default class ConnectionManager {
                             headers: authHeaders
                         }).catch(() => null);
 
+                        const cwLimit = getContinueWatchingLimit(true);
                         continueWatchingPromise = ajax({
                             type: 'GET',
-                            url: `${primaryUrl}/ContinueWatching?limit=16&fields=PrimaryImageAspectRatio%2CDateCreated%2CPath%2CMediaSourceCount%2CMediaSources%2CMediaStreams&imageTypeLimit=1&enableImageTypes=Primary%2CBackdrop%2CThumb&enableTotalRecordCount=false`,
+                            url: `${primaryUrl}/ContinueWatching?limit=${cwLimit}&fields=PrimaryImageAspectRatio%2CDateCreated%2CPath%2CMediaSourceCount%2CMediaSources%2CMediaStreams&imageTypeLimit=1&enableImageTypes=Primary%2CBackdrop%2CThumb&enableTotalRecordCount=false`,
                             dataType: 'json',
                             timeout: DEFAULT_CONNECTION_TIMEOUT,
                             headers: authHeaders
@@ -697,7 +699,7 @@ export default class ConnectionManager {
                                 }
                                 if (continueWatchingPromise) {
                                     void queryClient.prefetchQuery({
-                                        queryKey: [ 'User', server.UserId, 'ContinueWatching', { limit: 16 } ],
+                                        queryKey: [ 'User', server.UserId, 'ContinueWatching', { limit: getContinueWatchingLimit(true) } ],
                                         staleTime: 30_000,
                                         queryFn: async () => {
                                             const res = await continueWatchingPromise;

@@ -10,12 +10,13 @@ import { history } from 'RootAppRouter';
 
 import './dialoghelper.scss';
 import '../../styles/scrollstyles.scss';
+import { isLowPerf } from 'utils/lowPerf';
 
 let globalOnOpenCallback;
 
 function enableAnimation() {
     // too slow
-    if (browser.tv) {
+    if (isLowPerf()) {
         return false;
     }
 

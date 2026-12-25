@@ -12,6 +12,7 @@ import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import { queryClient } from 'utils/query/queryClient';
 import { cachePlaybackItems } from 'utils/playbackItemCache';
+import { getContinueWatchingLimit } from 'utils/lowPerf';
 import type { UserSettings } from 'scripts/settings/userSettings';
 
 import type { SectionContainerElement, SectionOptions } from './section';
@@ -49,7 +50,7 @@ function fetchContinueWatching(apiClient: ApiClient, limit: number) {
     });
 }
 
-export function prefetchContinueWatching(apiClient: ApiClient, limit = layoutManager.tv ? 10 : 16) {
+export function prefetchContinueWatching(apiClient: ApiClient, limit = getContinueWatchingLimit(true)) {
     if (!apiClient?.getCurrentUserId?.()) return;
     fetchContinueWatching(apiClient, limit).catch(() => {
         // Fallback is handled by getItemsToResumeFn when the section loads.
@@ -63,7 +64,7 @@ function getItemsToResumeFn(
 ) {
     return async function () {
         const api = ServerConnections.getApi(apiClient.serverId());
-        const limit = layoutManager.tv ? 10 : (enableOverflow ? 16 : 5);
+        const limit = getContinueWatchingLimit(enableOverflow);
 
         if (mediaType === 'Video') {
             try {

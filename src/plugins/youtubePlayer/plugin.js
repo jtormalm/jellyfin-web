@@ -1,6 +1,7 @@
 import { PluginType } from 'constants/pluginType';
 
 import browser from '../../scripts/browser';
+import { isLowPerf } from 'utils/lowPerf';
 import { appRouter } from '../../components/router/appRouter';
 import loading from '../../components/loading/loading';
 import { setBackdropTransparency, TRANSPARENCY_LEVEL } from '../../components/backdrop/backdrop';
@@ -52,7 +53,7 @@ function createMediaElement(instance, options) {
                     document.body.classList.add('hide-scroll');
                 }
 
-                if (options.fullscreen && playerDlg.animate && !browser.slow) {
+                if (options.fullscreen && playerDlg.animate && !browser.mobile && !isLowPerf()) {
                     zoomIn(playerDlg, 1).onfinish = function () {
                         resolve(videoElement);
                     };

@@ -178,6 +178,15 @@
     </div>
 
     <div class="selectContainer">
+        <select is="emby-select" class="selectLowPerfMode" label="Low Performance Mode">
+            <option value="auto">${Auto}</option>
+            <option value="on">On</option>
+            <option value="off">Off</option>
+        </select>
+        <div class="fieldDescription">Disable blurs, animations, and high-res card images on slower devices.</div>
+    </div>
+
+    <div class="selectContainer">
         <select id="selectTheme" is="emby-select" label="${LabelTheme}"></select>
     </div>
 

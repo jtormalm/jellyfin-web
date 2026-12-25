@@ -19,6 +19,7 @@ import itemContextMenu from 'components/itemContextMenu';
 import itemHelper from 'components/itemHelper';
 import mediaInfo from 'components/mediainfo/mediainfo';
 import layoutManager from 'components/layoutManager';
+import { isLowPerf } from 'utils/lowPerf';
 import listView from 'components/listview/listview';
 import loading from 'components/loading/loading';
 import ItemDetailsMetadataList from 'components/itemDetails/ItemDetailsMetadataList';
@@ -1253,7 +1254,7 @@ function renderSimilarItems(page, item, context) {
         const apiClient = ServerConnections.getApiClient(item.ServerId);
         const options = {
             userId: apiClient.getCurrentUserId(),
-            limit: layoutManager.tv ? 8 : 12,
+            limit: isLowPerf() ? 8 : 12,
             fields: 'PrimaryImageAspectRatio,CanDelete'
         };
 
@@ -1862,7 +1863,7 @@ function renderCast(page, item, people) {
     page.querySelector('#castCollapsible').classList.remove('hide');
     const castContent = page.querySelector('#castContent');
 
-    const displayPeople = layoutManager.tv ? people.slice(0, 10) : people;
+    const displayPeople = isLowPerf() ? people.slice(0, 10) : people;
 
     import('components/cardbuilder/peoplecardbuilder').then(({ default: peoplecardbuilder }) => {
         peoplecardbuilder.buildPeopleCards(displayPeople, {
@@ -1884,7 +1885,7 @@ function renderGuestCast(page, item, people) {
     page.querySelector('#guestCastCollapsible').classList.remove('hide');
     const guestCastContent = page.querySelector('#guestCastContent');
 
-    const displayPeople = layoutManager.tv ? people.slice(0, 10) : people;
+    const displayPeople = isLowPerf() ? people.slice(0, 10) : people;
 
     import('components/cardbuilder/peoplecardbuilder').then(({ default: peoplecardbuilder }) => {
         peoplecardbuilder.buildPeopleCards(displayPeople, {
