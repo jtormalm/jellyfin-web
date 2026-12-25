@@ -2863,17 +2863,9 @@ export class PlaybackManager {
             });
         };
 
-        function getPosterBackdropUrl(apiClient, item, player) {
-            const maxBitrate = self.getMaxStreamingBitrate(player);
-            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-            const isSlowNetwork = (maxBitrate > 0 && maxBitrate < 10_000_000)
-                || Boolean(connection?.saveData)
-                || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
-                || (typeof connection?.downlink === 'number' && connection.downlink > 0 && connection.downlink < 5);
-
+        function getPosterBackdropUrl(apiClient, item) {
             const dpr = window.devicePixelRatio || 1;
-            const backdropOptions = isSlowNetwork ? { maxWidth: Math.round(1280 / dpr), quality: 65 } : {};
-            return getItemBackdropImageUrl(apiClient, item, backdropOptions, true);
+            return getItemBackdropImageUrl(apiClient, item, { maxWidth: Math.round(1280 / dpr), quality: 65 }, true);
         }
 
         function createStreamInfo(apiClient, type, item, mediaSource, startPosition, player) {
