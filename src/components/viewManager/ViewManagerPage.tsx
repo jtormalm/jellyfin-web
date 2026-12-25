@@ -66,6 +66,12 @@ export const preloadVideoPlayerView = () => importController(
     'playback/video/index.html'
 );
 
+export const preloadItemDetailsView = () => importController(
+    AppType.Legacy,
+    'itemDetails/index',
+    'itemDetails/index.html'
+);
+
 const loadView = async (
     appType: AppType,
     controller: string,

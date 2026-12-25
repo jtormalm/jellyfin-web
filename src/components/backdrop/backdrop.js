@@ -18,6 +18,7 @@ function enableRotation() {
 
 class Backdrop {
     load(url, slot) {
+        this.url = url;
         const img = new Image();
         const self = this;
 
@@ -144,8 +145,11 @@ let currentBackdropSlot = 0;
 function setBackdropImage(url) {
     const elem = getBackdropContainer();
     const existingBackdropImage = elem.querySelector('.displayingBackdropImage');
-    // If the current backdrop image is the same as the new one, do nothing
+    // If the current backdrop image is the same as the new one (displayed or still loading), do nothing
     if (existingBackdropImage && existingBackdropImage.getAttribute('data-url') === url) {
+        return;
+    }
+    if (currentLoadingBackdrop && !currentLoadingBackdrop.isDestroyed && currentLoadingBackdrop.url === url) {
         return;
     }
 

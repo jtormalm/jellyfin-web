@@ -1,5 +1,4 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
-import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
 import { ItemFields } from '@jellyfin/sdk/lib/generated-client/models/item-fields';
 import type { MediaType } from '@jellyfin/sdk/lib/generated-client/models/media-type';
 import type { ApiClient } from 'jellyfin-apiclient';
@@ -12,6 +11,7 @@ import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import { queryClient } from 'utils/query/queryClient';
 import { cachePlaybackItems } from 'utils/playbackItemCache';
+import { CONTINUE_WATCHING_FIELDS_CSV, HOME_IMAGE_TYPES, HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS } from 'utils/homeFields';
 import { getContinueWatchingLimit } from 'utils/lowPerf';
 import type { UserSettings } from 'scripts/settings/userSettings';
 
@@ -30,9 +30,9 @@ function fetchContinueWatching(apiClient: ApiClient, limit: number) {
         queryFn: async () => {
             const url = apiClient.getUrl('ContinueWatching', {
                 limit,
-                fields: 'PrimaryImageAspectRatio,DateCreated,Path,MediaSourceCount,MediaSources,MediaStreams',
+                fields: CONTINUE_WATCHING_FIELDS_CSV,
                 imageTypeLimit: 1,
-                enableImageTypes: 'Primary,Backdrop,Thumb',
+                enableImageTypes: HOME_IMAGE_TYPES_CSV,
                 enableTotalRecordCount: false
             });
             const data = await apiClient.getJSON(url);
@@ -79,15 +79,10 @@ function getItemsToResumeFn(
             limit,
             fields: [
                 ItemFields.PrimaryImageAspectRatio,
-                ItemFields.MediaSources,
-                ItemFields.MediaStreams
+                ...HOME_PREVIEW_FIELDS
             ],
             imageTypeLimit: 1,
-            enableImageTypes: [
-                ImageType.Primary,
-                ImageType.Backdrop,
-                ImageType.Thumb
-            ],
+            enableImageTypes: HOME_IMAGE_TYPES,
             enableTotalRecordCount: false,
             mediaTypes: [ mediaType ]
         };

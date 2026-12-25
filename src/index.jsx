@@ -49,7 +49,7 @@ import './styles/dashboard.scss';
 import './styles/detailtable.scss';
 import './styles/librarybrowser.scss';
 import './assets/css/custom.css';
-import { preloadVideoPlayerView } from './components/viewManager/ViewManagerPage';
+import { preloadItemDetailsView, preloadVideoPlayerView } from './components/viewManager/ViewManagerPage';
 
 async function init() {
     // Log current version to console to help out with issue triage and debugging
@@ -150,16 +150,17 @@ function schedulePlayerPreload() {
     };
 
     runIdle(() => {
-        preloadVideoPlayerView()
-            .catch(err => console.warn('[preload] video player view failed:', err))
-            .finally(() => {
-                if (!isLowPerf()) {
-                    runIdle(() => {
-                        import('hls.js/dist/hls.js')
-                            .catch(err => console.warn('[preload] hls.js failed:', err));
-                    }, 3000);
-                }
-            });
+        Promise.allSettled([
+            preloadVideoPlayerView().catch(err => console.warn('[preload] video player view failed:', err)),
+            preloadItemDetailsView().catch(err => console.warn('[preload] item details view failed:', err))
+        ]).finally(() => {
+            if (!isLowPerf()) {
+                runIdle(() => {
+                    import('hls.js/dist/hls.js')
+                        .catch(err => console.warn('[preload] hls.js failed:', err));
+                }, 3000);
+            }
+        });
     }, 1500);
 }
 

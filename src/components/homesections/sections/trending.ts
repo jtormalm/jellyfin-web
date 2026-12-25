@@ -6,29 +6,14 @@ import { getPortraitShape } from 'components/cardbuilder/utils/shape';
 import layoutManager from 'components/layoutManager';
 import { queryClient } from 'utils/query/queryClient';
 import { cachePlaybackItems } from 'utils/playbackItemCache';
+import { HOME_IMAGE_TYPES_CSV, SHARED_TRENDING_FIELDS } from 'utils/homeFields';
 import { isLowPerf } from 'utils/lowPerf';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
 export const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
 const TRENDING_LIMIT = 16;
-export const SHARED_TRENDING_FIELDS = [
-    'PrimaryImageAspectRatio',
-    'BasicSyncInfo',
-    'ProductionYear',
-    'Overview',
-    'RunTimeTicks',
-    'UserData',
-    'OfficialRating',
-    'CommunityRating',
-    'SeriesName',
-    'SeriesId',
-    'ParentIndexNumber',
-    'IndexNumber',
-    'PlaybackPositionTicks',
-    'MediaSources',
-    'MediaStreams'
-].join(',');
+export { SHARED_TRENDING_FIELDS };
 
 interface TrendingApiResponse {
     success?: boolean;
@@ -98,7 +83,7 @@ export function fetchSharedTrendingItems(apiClient: ApiClient): Promise<BaseItem
                 Ids: allIds.join(','),
                 Fields: SHARED_TRENDING_FIELDS,
                 ImageTypeLimit: 1,
-                EnableImageTypes: 'Primary,Backdrop,Thumb,Logo',
+                EnableImageTypes: HOME_IMAGE_TYPES_CSV,
                 EnableTotalRecordCount: false
             });
 

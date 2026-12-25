@@ -20,6 +20,7 @@ import itemHelper from 'components/itemHelper';
 import mediaInfo from 'components/mediainfo/mediainfo';
 import layoutManager from 'components/layoutManager';
 import { isLowPerf } from 'utils/lowPerf';
+import { getCachedPosterItem, updateCachedUserData } from 'utils/playbackItemCache';
 import listView from 'components/listview/listview';
 import loading from 'components/loading/loading';
 import ItemDetailsMetadataList from 'components/itemDetails/ItemDetailsMetadataList';
@@ -450,7 +451,7 @@ function renderName(item, container, context) {
     if (item.SeriesName && item.Type === 'Season') {
         parentNameHtml.push(`<a style="color:inherit;" class="button-link itemAction" is="emby-linkbutton" href="#" data-action="${ItemAction.Link}" data-id="${item.SeriesId}" data-serverid="${item.ServerId}" data-type="Series" data-isfolder="true">${escapeHtml(item.SeriesName)}</a>`);
     } else if (item.ParentIndexNumber != null && item.Type === 'Episode') {
-        parentNameHtml.push(`<a style="color:inherit;" class="button-link itemAction" is="emby-linkbutton" href="#" data-action="${ItemAction.Link}" data-id="${item.SeasonId}" data-serverid="${item.ServerId}" data-type="Season" data-isfolder="true">${escapeHtml(item.SeasonName)}</a>`);
+        parentNameHtml.push(`<a style="color:inherit;" class="button-link itemAction" is="emby-linkbutton" href="#" data-action="${ItemAction.Link}" data-id="${item.SeasonId}" data-serverid="${item.ServerId}" data-type="Season" data-isfolder="true">${escapeHtml(item.SeasonName || (globalize.translate('Season') + ' ' + item.ParentIndexNumber))}</a>`);
     } else if (item.ParentIndexNumber != null && item.IsSeries) {
         parentNameHtml.push(escapeHtml(item.SeasonName || 'S' + item.ParentIndexNumber));
     } else if (item.Album && item.AlbumId && (item.Type === 'MusicVideo' || item.Type === 'Audio')) {
@@ -497,7 +498,10 @@ function renderName(item, container, context) {
         html += '<h4 class="itemName infoText originalTitle">' + escapeHtml(item.OriginalTitle) + '</h4>';
     }
 
-    container.innerHTML = html;
+    if (container._lastNameHtml !== html) {
+        container._lastNameHtml = html;
+        container.innerHTML = html;
+    }
 
     if (html.length) {
         container.classList.remove('hide');
@@ -573,7 +577,7 @@ function reloadFromItem(instance, page, params, item, user) {
     // Render the main information for the item
     renderName(item, page.querySelector('.nameContainer'), params.context);
     renderDetails(page, instance, item, apiClient, params.context);
-    renderTrackSelections(page, instance, item);
+    renderTrackSelections(page, instance, item, !instance._userChangedTrack);
 
     renderSeriesTimerEditor(page, item, apiClient, user);
     renderTimerEditor(page, item, apiClient, user);
@@ -698,8 +702,12 @@ function renderLogo(page, item, apiClient) {
 
     if (url) {
         detailLogo.classList.remove('hide');
-        imageLoader.setLazyImage(detailLogo, url);
+        if (detailLogo._lastLogoUrl !== url) {
+            detailLogo._lastLogoUrl = url;
+            imageLoader.setLazyImage(detailLogo, url);
+        }
     } else {
+        detailLogo._lastLogoUrl = null;
         detailLogo.classList.add('hide');
     }
 }
@@ -770,8 +778,11 @@ function renderDetailImage(apiClient, elem, item, loader) {
         { width: dom.getWindowSize().innerWidth * 0.25 }
     );
 
-    elem.innerHTML = html;
-    loader.lazyChildren(elem);
+    if (elem._lastDetailImageHtml !== html) {
+        elem._lastDetailImageHtml = html;
+        elem.innerHTML = html;
+        loader.lazyChildren(elem);
+    }
 }
 
 function renderImage(page, item, apiClient) {
@@ -951,7 +962,7 @@ function renderOverview(page, item) {
                     expandButton.classList.add('hide');
                 }
 
-                expandButton.addEventListener('click', toggleLineClamp.bind(null, overviewElemnt));
+                expandButton.onclick = toggleLineClamp.bind(null, overviewElemnt);
 
                 for (const anchor of overviewElemnt.querySelectorAll('a')) {
                     anchor.setAttribute('target', '_blank');
@@ -1000,6 +1011,7 @@ function renderMiscInfo(page, item) {
 
 function renderTagline(page, item) {
     const taglineElement = page.querySelector('.tagline');
+    if (!taglineElement) return;
 
     if (item.Taglines?.length) {
         taglineElement.classList.remove('hide');
@@ -1016,12 +1028,12 @@ function renderDetails(page, instance, item, apiClient, context) {
         itemDetailsGroup.innerHTML = '';
 
         const metadataTypes = [
+            BaseItemKind.Genre,
+            BaseItemKind.Studio,
             PersonKind.Author,
             PersonKind.Creator,
             PersonKind.Director,
-            PersonKind.Writer,
-            BaseItemKind.Studio,
-            BaseItemKind.Genre
+            PersonKind.Writer
         ];
 
         for (const type of metadataTypes) {
@@ -1934,16 +1946,78 @@ export default function (view, params) {
         return params.serverId ? ServerConnections.getApiClient(params.serverId) : ServerConnections.currentApiClient();
     }
 
+    function renderPreview(page, item, apiClient, pageParams) {
+        libraryMenu.setTitle('');
+        renderImage(page, item, apiClient);
+        renderLogo(page, item, apiClient);
+        if (layoutManager.mobile) {
+            renderHeaderBackdrop(page, item, apiClient);
+        }
+        renderBackdrop(page, item);
+        renderName(item, page.querySelector('.nameContainer'), pageParams.context);
+        renderMiscInfo(page, item);
+        renderTrackSelections(page, self, item);
+        renderTagline(page, item);
+        renderOverview(page, item);
+        if (!layoutManager.tv && appHost.supports(AppFeature.ExternalLinks)) {
+            renderLinks(page, item);
+        }
+        renderTags(page, item);
+        renderSeriesAirTime(page, item);
+        const itemDetailsGroup = page.querySelector('.itemDetailsGroup');
+        if (itemDetailsGroup) {
+            unmount(self);
+            itemDetailsGroup.innerHTML = '';
+            for (const type of [BaseItemKind.Genre, BaseItemKind.Studio]) {
+                const renderTarget = document.createElement('div');
+                const unmountMethod = renderComponent(ItemDetailsMetadataList, { type, item, context: inferContext(item) }, renderTarget);
+                self._unmount.push(unmountMethod);
+                itemDetailsGroup.appendChild(renderTarget);
+            }
+        }
+        reloadPlayButtons(page, item);
+        reloadUserDataButtons(page, item);
+        setTrailerButtonVisibility(page, item);
+        hideAll(page, 'mainDetailButtons', true);
+        if (['Movie', 'Episode', 'Season', 'Series'].includes(item.Type)) {
+            hideAll(page, 'btnMoreCommands', true);
+        }
+        autoFocus(page);
+    }
+
     function reload(instance, page, pageParams) {
-        loading.show();
-
         const apiClient = getApiClient();
+        const reloadId = (instance._reloadSeq = (instance._reloadSeq || 0) + 1);
+        instance._userChangedTrack = false;
+        const cachedPreview = !currentItem && pageParams.id ?
+            getCachedPosterItem(apiClient.getCurrentUserId(), pageParams.id) :
+            null;
 
-        Promise.all([getPromise(apiClient, pageParams), apiClient.getCurrentUser()]).then(([item, user]) => {
+        if (cachedPreview) {
+            try {
+                renderPreview(page, cachedPreview, apiClient, pageParams);
+            } catch (err) {
+                console.warn('[ItemDetails] preview render failed:', err);
+                loading.show();
+            }
+        } else {
+            loading.show();
+        }
+
+        instance._itemReady = Promise.all([getPromise(apiClient, pageParams), apiClient.getCurrentUser()]).then(([item, user]) => {
+            if (!instance._isActive || reloadId !== instance._reloadSeq) {
+                return null;
+            }
             currentItem = item;
+            updateCachedUserData(apiClient.getCurrentUserId(), item.Id, item.UserData);
             reloadFromItem(instance, page, pageParams, item, user);
+            return item;
         }).catch((error) => {
+            if (reloadId === instance._reloadSeq) {
+                loading.hide();
+            }
             console.error('failed to get item or current user: ', error);
+            return null;
         });
     }
 
@@ -1982,10 +2056,22 @@ export default function (view, params) {
     }
 
     function playTrailer() {
+        if (!currentItem) {
+            self._itemReady?.then((item) => {
+                if (item) playbackManager.playTrailers(item);
+            });
+            return;
+        }
         playbackManager.playTrailers(currentItem);
     }
 
     function playCurrentItem(button, mode) {
+        if (!currentItem) {
+            self._itemReady?.then((item) => {
+                if (item) playCurrentItem(button, mode);
+            });
+            return;
+        }
         const item = currentItem;
 
         if (item.Type === 'Program') {
@@ -2014,10 +2100,22 @@ export default function (view, params) {
     }
 
     function onInstantMixClick() {
+        if (!currentItem) {
+            self._itemReady?.then((item) => {
+                if (item) playbackManager.instantMix(item);
+            });
+            return;
+        }
         playbackManager.instantMix(currentItem);
     }
 
     function onShuffleClick() {
+        if (!currentItem) {
+            self._itemReady?.then((item) => {
+                if (item) playbackManager.shuffle(item);
+            });
+            return;
+        }
         playbackManager.shuffle(currentItem);
     }
 
@@ -2061,7 +2159,7 @@ export default function (view, params) {
 
     function onMoreCommandsClick() {
         const button = this;
-        let selectedItem = view.querySelector('.selectSource').value || currentItem.Id;
+        let selectedItem = view.querySelector('.selectSource').value || currentItem?.Id || params.id;
 
         const apiClient = getApiClient();
 
@@ -2089,6 +2187,7 @@ export default function (view, params) {
     }
 
     function onPlayerChange() {
+        if (!currentItem) return;
         renderTrackSelections(view, self, currentItem);
         setTrailerButtonVisibility(view, currentItem);
     }
@@ -2104,6 +2203,7 @@ export default function (view, params) {
 
         if (userData) {
             currentItem.UserData = userData;
+            updateCachedUserData(apiClient.getCurrentUserId(), currentItem.Id, userData);
             reloadPlayButtons(view, currentItem);
             autoFocus(view);
         }
@@ -2131,13 +2231,21 @@ export default function (view, params) {
         });
         bindAll(view, '.btnMoreCommands', 'click', onMoreCommandsClick);
         view.querySelector('.selectSource').addEventListener('change', function () {
+            self._userChangedTrack = true;
             renderVideoSelections(view, self._currentPlaybackMediaSources);
             renderAudioSelections(view, self._currentPlaybackMediaSources);
             renderSubtitleSelections(view, self._currentPlaybackMediaSources);
             refreshSelectedVersion();
         });
+        view.querySelector('.selectAudio').addEventListener('change', function () {
+            self._userChangedTrack = true;
+        });
+        view.querySelector('.selectSubtitles').addEventListener('change', function () {
+            self._userChangedTrack = true;
+        });
         view.addEventListener('viewshow', function (e) {
             const page = this;
+            self._isActive = true;
 
             libraryMenu.setTransparentMenu(!layoutManager.mobile);
 
@@ -2147,6 +2255,8 @@ export default function (view, params) {
                     renderTrackSelections(page, self, currentItem, true);
                     renderBackdrop(page, currentItem);
                     refreshSelectedVersion();
+                } else {
+                    reload(self, page, params);
                 }
             } else {
                 reload(self, page, params);
@@ -2161,6 +2271,7 @@ export default function (view, params) {
             itemShortcuts.on(view.querySelector('.nameContainer'));
         });
         view.addEventListener('viewbeforehide', function () {
+            self._isActive = false;
             itemShortcuts.off(view.querySelector('.nameContainer'));
             self._unsubscribeUserData?.();
             self._unsubscribeUserData = null;
@@ -2168,6 +2279,8 @@ export default function (view, params) {
             libraryMenu.setTransparentMenu(false);
         });
         view.addEventListener('viewdestroy', function () {
+            self._isActive = false;
+            self._itemReady = null;
             unmount(self);
 
             currentItem = null;
@@ -2177,8 +2290,14 @@ export default function (view, params) {
     }
 
     function refreshSelectedVersion() {
+        if (!currentItem) {
+            self._itemReady?.then((item) => {
+                if (item) refreshSelectedVersion();
+            });
+            return;
+        }
         const selectedId = view.querySelector('.selectSource').value;
-        if (!selectedId || !currentItem || selectedId === currentItem.Id) {
+        if (!selectedId || selectedId === currentItem.Id) {
             reloadPlayButtons(view, currentItem);
             reloadUserDataButtons(view, currentItem);
             return;

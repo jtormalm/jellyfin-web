@@ -1,5 +1,4 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
-import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
 import { ItemFields } from '@jellyfin/sdk/lib/generated-client/models/item-fields';
 import type { ApiClient } from 'jellyfin-apiclient';
 
@@ -14,6 +13,7 @@ import type { UserSettings } from 'scripts/settings/userSettings';
 import { toIsoDateOnlyString } from 'utils/date';
 import { queryClient } from 'utils/query/queryClient';
 import { cachePlaybackItems } from 'utils/playbackItemCache';
+import { HOME_IMAGE_TYPES, HOME_PREVIEW_FIELDS } from 'utils/homeFields';
 import { isLowPerf } from 'utils/lowPerf';
 
 import type { SectionContainerElement, SectionOptions } from './section';
@@ -37,15 +37,10 @@ function getNextUpFetchFn(
                     ItemFields.DateCreated,
                     ItemFields.Path,
                     ItemFields.MediaSourceCount,
-                    ItemFields.MediaSources,
-                    ItemFields.MediaStreams
+                    ...HOME_PREVIEW_FIELDS
                 ],
                 imageTypeLimit: 1,
-                enableImageTypes: [
-                    ImageType.Primary,
-                    ImageType.Backdrop,
-                    ImageType.Thumb
-                ],
+                enableImageTypes: HOME_IMAGE_TYPES,
                 enableTotalRecordCount: false,
                 nextUpDateCutoff: toIsoDateOnlyString(oldestDateForNextUp),
                 enableResumable: false,

@@ -25,6 +25,9 @@ const QueryClientEventHandler: FC = () => {
         void queryClient.invalidateQueries({
             queryKey: ['User', user?.Id, 'NextUp']
         });
+        void queryClient.invalidateQueries({
+            queryKey: ['User', user?.Id, 'TrendingItems']
+        });
     }, [queryClient, user?.Id]);
 
     useEffect(() => {

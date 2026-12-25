@@ -42,3 +42,19 @@ export function getCachedPosterItem(
     if (!userId || !itemId || cachedUserId !== userId) return null;
     return posterItemsById.get(itemId) || null;
 }
+
+export function updateCachedUserData(
+    userId: string | null | undefined,
+    itemId: string | null | undefined,
+    userData: BaseItemDto['UserData']
+): void {
+    if (!userId || !itemId || !userData || cachedUserId !== userId) return;
+    const posterItem = posterItemsById.get(itemId);
+    if (posterItem) {
+        posterItemsById.set(itemId, { ...posterItem, UserData: userData });
+    }
+    const playbackItem = itemsById.get(itemId);
+    if (playbackItem) {
+        itemsById.set(itemId, { ...playbackItem, UserData: userData });
+    }
+}

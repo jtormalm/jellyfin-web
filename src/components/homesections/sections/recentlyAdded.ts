@@ -1,7 +1,6 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
-import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
 import { ItemFields } from '@jellyfin/sdk/lib/generated-client/models/item-fields';
 import type { UserDto } from '@jellyfin/sdk/lib/generated-client/models/user-dto';
 import escapeHtml from 'escape-html';
@@ -16,6 +15,7 @@ import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import { queryClient } from 'utils/query/queryClient';
 import { cachePlaybackItems } from 'utils/playbackItemCache';
+import { HOME_IMAGE_TYPES, HOME_PREVIEW_FIELDS } from 'utils/homeFields';
 import { isLowPerf } from 'utils/lowPerf';
 
 import type { SectionContainerElement, SectionOptions } from './section';
@@ -54,15 +54,10 @@ function getFetchLatestItemsFn(
             fields: [
                 ItemFields.PrimaryImageAspectRatio,
                 ItemFields.Path,
-                ItemFields.MediaSources,
-                ItemFields.MediaStreams
+                ...HOME_PREVIEW_FIELDS
             ],
             imageTypeLimit: 1,
-            enableImageTypes: [
-                ImageType.Primary,
-                ImageType.Backdrop,
-                ImageType.Thumb
-            ],
+            enableImageTypes: HOME_IMAGE_TYPES,
             parentId
         };
 

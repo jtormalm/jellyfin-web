@@ -10,6 +10,7 @@ import { toApi, updateApiClientSdk } from 'utils/jellyfin-apiclient/compat';
 import { createApiClient } from 'utils/jellyfin-apiclient/createApiClient';
 import { queryClient } from 'utils/query/queryClient';
 import { getContinueWatchingLimit } from 'utils/lowPerf';
+import { CONTINUE_WATCHING_FIELDS_CSV, HOME_IMAGE_TYPES_CSV, SHARED_TRENDING_FIELDS } from 'utils/homeFields';
 import { equalsIgnoreCase } from 'utils/string';
 
 import { ConnectionMode } from './connectionMode';
@@ -18,7 +19,6 @@ import getServerAddress from './utils/getServerAddress';
 
 const DEFAULT_CONNECTION_TIMEOUT = 20000;
 const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
-const SHARED_TRENDING_FIELDS = 'PrimaryImageAspectRatio,BasicSyncInfo,ProductionYear,Overview,RunTimeTicks,UserData,OfficialRating,CommunityRating,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,PlaybackPositionTicks';
 
 function updateServerInfo(server, systemInfo) {
     server.Name = systemInfo.ServerName;
@@ -632,7 +632,7 @@ export default class ConnectionManager {
                         const cwLimit = getContinueWatchingLimit(true);
                         continueWatchingPromise = ajax({
                             type: 'GET',
-                            url: `${primaryUrl}/ContinueWatching?limit=${cwLimit}&fields=PrimaryImageAspectRatio%2CDateCreated%2CPath%2CMediaSourceCount%2CMediaSources%2CMediaStreams&imageTypeLimit=1&enableImageTypes=Primary%2CBackdrop%2CThumb&enableTotalRecordCount=false`,
+                            url: `${primaryUrl}/ContinueWatching?limit=${cwLimit}&fields=${encodeURIComponent(CONTINUE_WATCHING_FIELDS_CSV)}&imageTypeLimit=1&enableImageTypes=${encodeURIComponent(HOME_IMAGE_TYPES_CSV)}&enableTotalRecordCount=false`,
                             dataType: 'json',
                             timeout: DEFAULT_CONNECTION_TIMEOUT,
                             headers: authHeaders
@@ -660,7 +660,7 @@ export default class ConnectionManager {
                             if (!allIds.length) return [];
                             return ajax({
                                 type: 'GET',
-                                url: `${primaryUrl}/Users/${encodedUserId}/Items?Ids=${encodeURIComponent(allIds.join(','))}&Fields=${encodeURIComponent(SHARED_TRENDING_FIELDS)}&ImageTypeLimit=1&EnableImageTypes=Primary%2CBackdrop%2CThumb%2CLogo&EnableTotalRecordCount=false`,
+                                url: `${primaryUrl}/Users/${encodedUserId}/Items?Ids=${encodeURIComponent(allIds.join(','))}&Fields=${encodeURIComponent(SHARED_TRENDING_FIELDS)}&ImageTypeLimit=1&EnableImageTypes=${encodeURIComponent(HOME_IMAGE_TYPES_CSV)}&EnableTotalRecordCount=false`,
                                 dataType: 'json',
                                 timeout: DEFAULT_CONNECTION_TIMEOUT,
                                 headers: authHeaders
