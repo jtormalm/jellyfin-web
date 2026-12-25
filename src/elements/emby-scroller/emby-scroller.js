@@ -1,6 +1,7 @@
 import ScrollerFactory from 'lib/scroller';
 import dom from '../../utils/dom';
 import layoutManager from '../../components/layoutManager';
+import { isLowPerf } from '../../utils/lowPerf';
 import inputManager from '../../scripts/inputManager';
 import focusManager from '../../components/focusManager';
 import browser from '../../scripts/browser';
@@ -18,7 +19,7 @@ function initCenterFocus(elem, scrollerInstance) {
     dom.addEventListener(elem, 'focus', function (e) {
         const focused = focusManager.focusableParent(e.target);
         if (focused) {
-            scrollerInstance.toCenter(focused, layoutManager.tv);
+            scrollerInstance.toCenter(focused, isLowPerf());
         }
     }, {
         capture: true,
@@ -34,19 +35,19 @@ ScrollerPrototype.scrollToBeginning = function () {
 
 ScrollerPrototype.toStart = function (elem, immediate) {
     if (this.scroller) {
-        this.scroller.toStart(elem, immediate || layoutManager.tv);
+        this.scroller.toStart(elem, immediate || isLowPerf());
     }
 };
 
 ScrollerPrototype.toCenter = function (elem, immediate) {
     if (this.scroller) {
-        this.scroller.toCenter(elem, immediate || layoutManager.tv);
+        this.scroller.toCenter(elem, immediate || isLowPerf());
     }
 };
 
 ScrollerPrototype.scrollToPosition = function (pos, immediate) {
     if (this.scroller) {
-        this.scroller.slideTo(pos, immediate || layoutManager.tv);
+        this.scroller.slideTo(pos, immediate || isLowPerf());
     }
 };
 
