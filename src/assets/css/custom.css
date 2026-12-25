@@ -3632,10 +3632,15 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
     outline-offset: 3px;
 }
 
-/* Prevent excess compositor layers and focus layout shifts on TV */
-html.layout-tv .card.show-animation:focus>.cardBox {
+/* Prevent excess compositor layers and focus layout shifts on low-perf devices */
+html.low-perf .card.show-animation:focus>.cardBox {
     -webkit-transform: none !important;
     transform: none !important;
+}
+
+html.low-perf .card:focus .cardBox.visualCardBox,
+html.low-perf .card:focus .cardBox:not(.visualCardBox) .cardScalable {
+    transition: none !important;
 }
 
 html.layout-tv .card:focus .cardBox.visualCardBox,
@@ -3644,7 +3649,6 @@ html.layout-tv .card:focus .cardBox:not(.visualCardBox) .cardScalable {
     outline: 0.25em solid rgb(245, 245, 247) !important;
     outline-offset: 2px;
     border-radius: 12px !important;
-    transition: none !important;
 }
 
 /* Intro Skipper Plugin Integration */
