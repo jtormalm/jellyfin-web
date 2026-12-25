@@ -23,7 +23,7 @@ import alert from '../alert';
 import { includesAny } from '../../utils/container.ts';
 import { getItems } from '../../utils/jellyfin-apiclient/getItems.ts';
 import { getItemBackdropImageUrl } from '../../utils/jellyfin-apiclient/backdropImage';
-import { getCachedPlaybackItem } from '../../utils/playbackItemCache';
+import { getCachedPlaybackItem, getCachedPosterItem } from '../../utils/playbackItemCache';
 
 import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { bindMediaSegmentManager } from 'apps/legacy/features/playback/utils/mediaSegmentManager';
@@ -2130,7 +2130,7 @@ export class PlaybackManager {
                     : (options.items?.[0]?.ServerId ? ServerConnections.getApiClient(options.items[0].ServerId) : null);
                 const initialItem = options.items?.[0]
                     || (apiClientForPoster && options.ids?.length
-                        ? getCachedPlaybackItem(apiClientForPoster.getCurrentUserId(), options.ids[0])
+                        ? getCachedPosterItem(apiClientForPoster.getCurrentUserId(), options.ids[0])
                         : null);
                 const isVideoLike = initialItem && (
                     initialItem.MediaType === 'Video'
