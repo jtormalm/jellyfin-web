@@ -2124,14 +2124,19 @@ export class PlaybackManager {
                 }
             }
 
+            let earlyPlayer = null;
             if (options.fullscreen !== false) {
                 const apiClientForPoster = options.serverId
                     ? ServerConnections.getApiClient(options.serverId)
-                    : (options.items?.[0]?.ServerId ? ServerConnections.getApiClient(options.items[0].ServerId) : null);
+                    : (options.items?.[0]?.ServerId
+                        ? ServerConnections.getApiClient(options.items[0].ServerId)
+                        : (options.posterHint?.ServerId ? ServerConnections.getApiClient(options.posterHint.ServerId) : null));
                 const initialItem = options.items?.[0]
                     || (apiClientForPoster && options.ids?.length
                         ? getCachedPosterItem(apiClientForPoster.getCurrentUserId(), options.ids[0])
-                        : null);
+                        : null)
+                    || options.posterHint
+                    || null;
                 const isVideoLike = initialItem && (
                     initialItem.MediaType === 'Video'
                     || initialItem.Type === 'Movie'
@@ -2145,6 +2150,7 @@ export class PlaybackManager {
 
                 if (targetPlayer && typeof targetPlayer.createMediaElement === 'function' && apiClientForPoster) {
                     const backdropUrl = getPosterBackdropUrl(apiClientForPoster, initialItem);
+                    earlyPlayer = targetPlayer;
                     void targetPlayer.createMediaElement({ fullscreen: true, backdropUrl });
                 } else {
                     loading.show();
@@ -2152,21 +2158,33 @@ export class PlaybackManager {
             }
 
             let { items } = options;
-            // If items were not passed directly, fetch them by ID
-            if (!items) {
-                if (!options.serverId) {
-                    throw new Error('serverId required!');
+            try {
+                // If items were not passed directly, fetch them by ID
+                if (!items) {
+                    if (!options.serverId) {
+                        throw new Error('serverId required!');
+                    }
+
+                    items = (await getItemsForPlayback(options.serverId, {
+                        Ids: options.ids.join(',')
+                    })).Items;
                 }
 
-                items = (await getItemsForPlayback(options.serverId, {
-                    Ids: options.ids.join(',')
-                })).Items;
+                // Prepare the list of items
+                items = await translateItemsForPlayback(items, options);
+                // Add any additional parts for movies or episodes
+                items = await getAdditionalParts(items, options.mediaSourceId, options.startIndex || 0);
+            } catch (err) {
+                loading.hide();
+                if (earlyPlayer && earlyPlayer !== self._currentPlayer) {
+                    earlyPlayer.destroy?.();
+                }
+                throw err;
             }
 
-            // Prepare the list of items
-            items = await translateItemsForPlayback(items, options);
-            // Add any additional parts for movies or episodes
-            items = await getAdditionalParts(items, options.mediaSourceId, options.startIndex || 0);
+            if (!items?.length && earlyPlayer && earlyPlayer !== self._currentPlayer) {
+                earlyPlayer.destroy?.();
+            }
             // Adjust the start index for additional parts added to the queue
             if (options.startIndex) {
                 let adjustedStartIndex = 0;
@@ -2425,8 +2443,9 @@ export class PlaybackManager {
                     if (playOptions.fullscreen) {
                         const targetPlayer = getPlayer(item, playOptions);
                         if (mediaType === 'Video' && targetPlayer && typeof targetPlayer.createMediaElement === 'function') {
+                            loading.hide();
                             const apiClient = ServerConnections.getApiClient(item.ServerId);
-                            const backdropUrl = apiClient ? getPosterBackdropUrl(apiClient, item, targetPlayer) : null;
+                            const backdropUrl = apiClient ? getPosterBackdropUrl(apiClient, item) : null;
                             void targetPlayer.createMediaElement({ fullscreen: true, backdropUrl });
                         } else {
                             loading.show();

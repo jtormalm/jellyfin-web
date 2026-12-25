@@ -108,12 +108,13 @@ export function fetchSharedTrendingItems(apiClient: ApiClient): Promise<BaseItem
                 }
             }
 
-            const ordered = allIds
+            return allIds
                 .map(id => itemsById.get(id))
                 .filter((item): item is BaseItemDto => Boolean(item));
-            cachePlaybackItems(userId, ordered);
-            return ordered;
         }
+    }).then((ordered) => {
+        cachePlaybackItems(userId, ordered);
+        return ordered;
     });
 }
 

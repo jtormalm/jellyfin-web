@@ -267,6 +267,7 @@ function executeAction(card, target, action) {
                     ids: [playableItemId],
                     startPositionTicks: startPositionTicks,
                     serverId: serverId,
+                    posterHint: item,
                     queryOptions: {
                         SortBy: sortValues.sortBy,
                         SortOrder: sortValues.sortOrder

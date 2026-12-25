@@ -36,15 +36,16 @@ function fetchContinueWatching(apiClient: ApiClient, limit: number) {
             });
             const data = await apiClient.getJSON(url);
             if (Array.isArray(data)) {
-                cachePlaybackItems(userId, data);
                 return { Items: data, TotalRecordCount: data.length };
             }
             if (data && Array.isArray(data.Items)) {
-                cachePlaybackItems(userId, data.Items);
                 return data;
             }
             throw new Error('Unexpected ContinueWatching response');
         }
+    }).then((result) => {
+        cachePlaybackItems(userId, result.Items);
+        return result;
     });
 }
 
