@@ -1893,8 +1893,8 @@ export class HtmlVideoPlayer {
             }
 
             const videoElement = dlg.querySelector('video');
-            if (options.backdropUrl && videoElement.poster !== options.backdropUrl) {
-                // update backdrop image
+            if (options.backdropUrl && !videoElement.poster) {
+                // keep the initial poster during startup to avoid a flash
                 videoElement.poster = options.backdropUrl;
             }
 

@@ -2903,7 +2903,7 @@ export class PlaybackManager {
 
         function getPosterBackdropUrl(apiClient, item) {
             const dpr = window.devicePixelRatio || 1;
-            return getItemBackdropImageUrl(apiClient, item, { maxWidth: Math.round(1280 / dpr), quality: 65 }, true);
+            return getItemBackdropImageUrl(apiClient, item, { maxWidth: Math.round(1280 / dpr), quality: 65 }, false);
         }
 
         function createStreamInfo(apiClient, type, item, mediaSource, startPosition, player) {
