@@ -2017,7 +2017,7 @@ export class PlaybackManager {
                 limit: seasonId ? undefined : 100,
                 SortBy: options.shuffle ? 'Random' : undefined,
                 UserId,
-                Fields: [ItemFields.Chapters, ItemFields.MediaSources, ItemFields.Trickplay],
+                Fields: [ItemFields.Chapters, ItemFields.MediaSources, ItemFields.MediaStreams, ItemFields.Trickplay],
                 startItemId
             });
 
@@ -2074,7 +2074,7 @@ export class PlaybackManager {
                     IsVirtualUnaired: false,
                     IsMissing: false,
                     UserId: apiClient.getCurrentUserId(),
-                    Fields: [ItemFields.Chapters, ItemFields.MediaSources, ItemFields.Trickplay],
+                    Fields: [ItemFields.Chapters, ItemFields.MediaSources, ItemFields.MediaStreams, ItemFields.Trickplay],
                     // limit to loading 100 episodes to avoid loading too large payload
                     limit: 100,
                     startItemId: Id
@@ -2611,6 +2611,21 @@ export class PlaybackManager {
             }
         }
 
+        const endpointInfoCache = new Map();
+
+        function getCachedEndpointInfo(apiClient) {
+            const serverId = apiClient.serverId();
+            if (endpointInfoCache.has(serverId)) {
+                return endpointInfoCache.get(serverId);
+            }
+            const promise = apiClient.getEndpointInfo().catch((err) => {
+                endpointInfoCache.delete(serverId);
+                throw err;
+            });
+            endpointInfoCache.set(serverId, promise);
+            return promise;
+        }
+
         function detectBitrate(item, mediaType) {
             const api = ServerConnections.getApi(item.ServerId);
             const apiClient = ServerConnections.getApiClient(item.ServerId);
@@ -2622,7 +2637,7 @@ export class PlaybackManager {
                         return Promise.reject(new Error('skip bitrate detection'));
                     }
 
-                    return apiClient.getEndpointInfo()
+                    return getCachedEndpointInfo(apiClient)
                         .then((endpointInfo) => {
                             if ((mediaType === 'Video' || mediaType === 'Audio') && appSettings.enableAutomaticBitrateDetection(endpointInfo.IsInNetwork, mediaType)) {
                                 return bitrateTest.detectBitrate(api)
