@@ -2124,7 +2124,7 @@ export class PlaybackManager {
                 }
             }
 
-            if (options.fullscreen) {
+            if (options.fullscreen !== false) {
                 const apiClientForPoster = options.serverId
                     ? ServerConnections.getApiClient(options.serverId)
                     : (options.items?.[0]?.ServerId ? ServerConnections.getApiClient(options.items[0].ServerId) : null);
