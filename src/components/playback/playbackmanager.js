@@ -2140,7 +2140,7 @@ export class PlaybackManager {
                     || initialItem.Type === 'Season'
                 );
                 const targetPlayer = isVideoLike
-                    ? getPlayer({ ...initialItem, MediaType: 'Video' }, options)
+                    ? getPlayer({ ...initialItem, MediaType: 'Video', ServerId: initialItem.ServerId || options.serverId }, options)
                     : null;
 
                 if (targetPlayer && typeof targetPlayer.createMediaElement === 'function' && apiClientForPoster) {
