@@ -1804,10 +1804,18 @@ export class HtmlVideoPlayer {
      * @private
      */
     createMediaElement(options) {
+        if (this._creatingMediaElement) {
+            return this._creatingMediaElement;
+        }
+
         const dlg = document.querySelector('.videoPlayerContainer');
 
         if (!dlg) {
-            return import('./style.scss').then(() => {
+            this._creatingMediaElement = import('./style.scss').then(() => {
+                const existingDlg = document.querySelector('.videoPlayerContainer');
+                if (existingDlg) {
+                    return existingDlg.querySelector('video');
+                }
                 const playerDlg = document.createElement('div');
                 playerDlg.setAttribute('dir', 'ltr');
                 playerDlg.classList.add('videoPlayerContainer');
@@ -1878,7 +1886,10 @@ export class HtmlVideoPlayer {
                 }
 
                 return videoElement;
+            }).finally(() => {
+                this._creatingMediaElement = null;
             });
+            return this._creatingMediaElement;
         } else {
             if (options.fullscreen) {
                 // we need to hide scrollbar when starting playback from page with animated background
