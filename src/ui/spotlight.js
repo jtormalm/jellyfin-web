@@ -647,9 +647,16 @@ export class NativeSpotlight {
         this.paused = false;
         const stale = !this.items.length || Date.now() - this.lastRefresh > REFRESH_INTERVAL;
         if (wasPaused && this.items.length) {
-            this.renderedId = null;
-            const rendering = this.renderItem(this.currentIndex);
-            if (!stale) await rendering;
+            const currentItem = this.items[this.currentIndex];
+            if (this.renderedId === currentItem?.Id && this.backdropImg) {
+                if (!this.zoomAnimation && !this.reducedMotion.matches) {
+                    this.startZoom(this.backdropImg);
+                }
+            } else {
+                this.renderedId = null;
+                const rendering = this.renderItem(this.currentIndex);
+                if (!stale) await rendering;
+            }
         }
         if (stale) await this.refreshItems();
         this.startAuto();
