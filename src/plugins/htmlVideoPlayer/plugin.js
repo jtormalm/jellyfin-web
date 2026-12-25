@@ -1891,6 +1891,7 @@ export class HtmlVideoPlayer {
                     // don't animate on smart tv's, too slow
                     if (!browser.slow && browser.supportsCssAnimation()) {
                         // Start the zoom animation without blocking setCurrentSrc / video loading.
+                        this._posterShownAt = Date.now() + 240;
                         void zoomIn(playerDlg);
                     }
                 }
