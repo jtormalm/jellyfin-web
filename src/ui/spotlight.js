@@ -23,6 +23,8 @@ const SVG_INFO = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox=
 const SVG_RATING = `<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#e3e3e3"><path d="M168-144q-29 0-50.5-21.5T96-216v-528q0-29.7 21.5-50.85Q139-816 168-816h624q29 0 50.5 21.15T864-744v528q0 29-21.5 50.5T792-144H168Zm337.5-154.35Q516-308.7 516-324v-168q0-15.3-10.29-25.65Q495.42-528 480.21-528t-25.71 10.35Q444-507.3 444-492v168q0 15.3 10.29 25.65Q464.58-288 479.79-288t25.71-10.35ZM480-600q14 0 25-11t11-25.5q0-14.5-11-25T479.5-672q-14.5 0-25 10.35T444-636q0 14 10.35 25T480-600ZM168-228h72v-72h-72v72Zm552 0h72v-72h-72v72ZM168-372h72v-72h-72v72Zm552 0h72v-72h-72v72Zm552 0h72v-72h-72v72ZM168-516h72v-72h-72v72Zm552 0h72v-72h-72v72ZM168-660h72v-72h-72v72Zm552 0h72v-72h-72v72Z"/></svg>`;
 const SVG_CLOCK = `<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#e3e3e3"><path d="M516-510v-174q0-15.3-10.29-25.65Q495.42-720 480.21-720t-25.71 10.35Q444-699.3 444-684v189q0 8 3 14.5t8 11.5l133.85 133.85Q600-324 614.5-324.5 629-325 640-336t11-25.5q0-14.5-11.34-25.75L516-510ZM480-96q-79.38 0-149.19-30T208.5-208.5Q156-261 126-330.96t-30-149.5Q96-560 126-630q30-70 82.5-122t122.46-82q69.96-30 149.5-30t149.55 30.24q70 30.24 121.79 82.08 51.78 51.84 81.99 121.92Q864-559.68 864-480q0 79.38-30 149.19T752-208.5Q700-156 629.87-126T480-96Z"/></svg>`;
 const SVG_STAR = `<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#e3e3e3"><path d="m480-285-164 98q-11 6-21.5 5t-18.5-7q-8-6-12-16.5t-1-21.5l43-183-145-123q-9-8-11-18.5t1-20.5q3-10 11-16.5t20-7.5l190-17 75-174q5-11 14-16.5t19-5.5q10 0 19 5.5t14 16.5l75 175 190 16q12 1 20 8t11 17q3 10 .5 20T798-533L654-410l43 183q3 11-1 21.5T684-189q-8 6-18.5 7t-21.5-5l-164-98Z"/></svg>`;
+const SVG_CHEVRON_LEFT = `<svg xmlns="http://www.w3.org/2000/svg" height="32px" viewBox="0 -960 960 960" width="32px" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg>`;
+const SVG_CHEVRON_RIGHT = `<svg xmlns="http://www.w3.org/2000/svg" height="32px" viewBox="0 -960 960 960" width="32px" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg>`;
 
 export class NativeSpotlight {
     constructor(parentContainer) {
@@ -78,6 +80,8 @@ export class NativeSpotlight {
                 <div class="spotlight-buttons"></div>
             </div>
             <div class="spotlight-carousel-dots"></div>
+            <div class="spotlight-nav-hint spotlight-nav-prev" aria-hidden="true">${SVG_CHEVRON_LEFT}</div>
+            <div class="spotlight-nav-hint spotlight-nav-next" aria-hidden="true">${SVG_CHEVRON_RIGHT}</div>
             <button class="spotlight-clickzone" type="button" aria-label="View item details"></button>
             <div class="spotlight-empty" style="display:none">Nothing to show</div>
         `;
@@ -480,9 +484,19 @@ export class NativeSpotlight {
             appRouter.showItem(item.Id);
         });
 
+        const activeBtnClass = this.buttons?.contains(document.activeElement)
+            ? (document.activeElement.classList.contains('spotlight-btn-info')
+                ? '.spotlight-btn-info'
+                : (document.activeElement.classList.contains('spotlight-btn-play') ? '.spotlight-btn-play' : null))
+            : null;
+
         while (this.buttons.firstChild) this.buttons.removeChild(this.buttons.firstChild);
         this.buttons.appendChild(playButton);
         this.buttons.appendChild(infoButton);
+
+        if (activeBtnClass) {
+            this.buttons.querySelector(activeBtnClass)?.focus({ preventScroll: true });
+        }
 
         while (this.meta.firstChild) this.meta.removeChild(this.meta.firstChild);
         if (item.OfficialRating) this.meta.appendChild(this.metaPillWithIcon(SVG_RATING, item.OfficialRating));
@@ -673,6 +687,7 @@ export class NativeSpotlight {
 
     onFocusIn() {
         this.focused = true;
+        this.container?.classList.add('spotlight-focused');
         this.stopAuto();
         if (layoutManager.tv) {
             setTimeout(() => {
@@ -693,14 +708,34 @@ export class NativeSpotlight {
     onFocusOut(event) {
         if (this.container && event.relatedTarget && this.container.contains(event.relatedTarget)) return;
         this.focused = false;
+        this.container?.classList.remove('spotlight-focused');
         this.startAuto();
     }
 
     onKeyDown(event) {
         if (!layoutManager.tv || this.paused || this.disposed) return;
-        if (event.key !== 'ArrowDown' && event.key !== 'Down' && event.keyCode !== 40) return;
         const active = document.activeElement;
-        if (!active || !active.closest('.skinHeader, .MuiAppBar-root')) return;
+        if (!active) return;
+
+        const isLeft = event.key === 'ArrowLeft' || event.key === 'Left' || event.keyCode === 37;
+        const isRight = event.key === 'ArrowRight' || event.key === 'Right' || event.keyCode === 39;
+        if ((isLeft || isRight) && this.items.length > 1 && this.container?.contains(active)) {
+            if (isLeft && active.classList.contains('spotlight-btn-play')) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.selectItem(this.currentIndex - 1);
+                return;
+            }
+            if (isRight && active.classList.contains('spotlight-btn-info')) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.selectItem(this.currentIndex + 1);
+                return;
+            }
+        }
+
+        if (event.key !== 'ArrowDown' && event.key !== 'Down' && event.keyCode !== 40) return;
+        if (!active.closest('.skinHeader, .MuiAppBar-root')) return;
         const playButton = this.buttons?.querySelector('.spotlight-btn-play');
         if (!playButton || playButton.offsetParent === null) return;
         event.preventDefault();
