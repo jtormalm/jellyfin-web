@@ -262,19 +262,9 @@ function enableIntros(item) {
     return isServerItem(item);
 }
 
-function getIntros(firstItem, apiClient, options) {
-    if (options.startPositionTicks || options.startIndex || options.fullscreen === false || !enableIntros(firstItem) || !userSettings.enableCinemaMode()) {
-        return Promise.resolve({
-            Items: []
-        });
-    }
-
-    return apiClient.getIntros(firstItem.Id).then(function (result) {
-        return result;
-    }, function () {
-        return Promise.resolve({
-            Items: []
-        });
+function getIntros() {
+    return Promise.resolve({
+        Items: []
     });
 }
 
@@ -2678,7 +2668,14 @@ export class PlaybackManager {
 
             const apiClient = ServerConnections.getApiClient(item.ServerId);
             const isLiveTv = [BaseItemKind.TvChannel, BaseItemKind.LiveTvChannel].includes(item.Type);
-            const getSourceItem = isLiveTv ? Promise.resolve(null) : apiClient.getItem(apiClient.getCurrentUserId(), mediaSourceId || item.Id);
+            const hasFullSourceItem = (!mediaSourceId || mediaSourceId === item.Id)
+                && Array.isArray(item.MediaSources) && item.MediaSources.length > 0
+                && Array.isArray(item.MediaStreams);
+            const getSourceItem = isLiveTv
+                ? Promise.resolve(null)
+                : hasFullSourceItem
+                    ? Promise.resolve(item)
+                    : apiClient.getItem(apiClient.getCurrentUserId(), mediaSourceId || item.Id);
 
             return Promise.all([promise, player.getDeviceProfile(item), apiClient.getCurrentUser(), getSourceItem]).then(function (responses) {
                 const deviceProfile = responses[1];
