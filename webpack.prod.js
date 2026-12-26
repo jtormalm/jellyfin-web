@@ -1,3 +1,4 @@
+const CopyPlugin = require('copy-webpack-plugin');
 const { merge } = require('webpack-merge');
 
 const common = require('./webpack.common');
@@ -10,8 +11,11 @@ module.exports = merge(common, {
             config: [__filename]
         }
     },
-    entry: {
-        ...common.entry,
-        'serviceworker': './serviceworker.js'
-    }
+    plugins: [
+        new CopyPlugin({
+            patterns: [
+                { from: 'serviceworker.js', to: 'serviceworker.js' }
+            ]
+        })
+    ]
 });

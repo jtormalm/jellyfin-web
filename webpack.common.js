@@ -69,17 +69,40 @@ const config = {
         new HtmlWebpackPlugin({
             filename: 'index.html',
             template: 'index.html',
+            inject: false,
             // Append file hashes to bundle urls for cache busting
             hash: true,
             chunks: [
-                'main.jellyfin',
-                'serviceworker'
+                'main.jellyfin'
             ],
             minify: {
                 removeComments: false,
                 collapseWhitespace: true
             }
         }),
+        {
+            apply(compiler) {
+                const renderTag = tag => {
+                    const attrs = Object.entries(tag.attributes || {})
+                        .filter(([, v]) => v !== false && v != null)
+                        .map(([k, v]) => (v === true ? k : `${k}="${v}"`))
+                        .join(' ');
+                    const open = attrs ? `<${tag.tagName} ${attrs}>` : `<${tag.tagName}>`;
+                    return tag.voidTag ? open : `${open}${tag.innerHTML || ''}</${tag.tagName}>`;
+                };
+                compiler.hooks.compilation.tap('InjectAfterSplashMarker', compilation => {
+                    HtmlWebpackPlugin.getHooks(compilation).afterTemplateExecution.tap('InjectAfterSplashMarker', data => {
+                        const marker = '<!--SPLASH_END-->';
+                        const idx = data.html.indexOf(marker);
+                        if (idx !== -1) {
+                            const tags = [...data.headTags, ...data.bodyTags].map(renderTag).join('');
+                            data.html = data.html.slice(0, idx + marker.length) + tags + data.html.slice(idx + marker.length);
+                        }
+                        return data;
+                    });
+                });
+            }
+        },
         new CopyPlugin({
             patterns: [
                 {
@@ -127,9 +150,7 @@ const config = {
         })
     ],
     output: {
-        filename: pathData => (
-            pathData.chunk.name === 'serviceworker' ? '[name].js' : '[name].bundle.js'
-        ),
+        filename: '[name].bundle.js',
         chunkFilename: '[name].[contenthash].chunk.js',
         assetModuleFilename: pathData => {
             if (pathData.filename === 'manifest.json') {
@@ -169,7 +190,12 @@ const config = {
                     path.resolve(__dirname, 'src/ui')
                 ],
                 use: {
-                    loader: 'html-loader'
+                    loader: 'html-loader',
+                    options: {
+                        minimize: {
+                            removeComments: false
+                        }
+                    }
                 }
             },
             {

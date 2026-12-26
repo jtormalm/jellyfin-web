@@ -2,6 +2,7 @@
 <html dir="ltr">
 <head>
     <meta charset="utf-8">
+    <meta name="color-scheme" content="dark">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <link rel="manifest" href="manifest.json">
     <meta name="format-detection" content="telephone=no">
@@ -19,9 +20,6 @@
     <link rel="shortcut icon" href="../node_modules/@jellyfin/ux-web/favicons/favicon.ico">
     <meta name="msapplication-TileImage" content="../node_modules/@jellyfin/ux-web/favicons/touchicon144.png">
     <meta name="msapplication-TileColor" content="#333333">
-
-    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/material-icons-round.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/google-sans-latin-normal.woff2" crossorigin>
 
     <title>Jellyfin</title>
 
@@ -128,6 +126,8 @@
 </head>
 <body dir="ltr">
     <div id="appSplash" aria-hidden="true">
+        <!-- Safari draws nothing until the page has 200+ characters of text; the inline SVG doesn't count -->
+        <div style="position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;color:transparent">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
         <svg class="appSplashLogo" viewBox="0 0 251 72" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g clip-path="url(#clip0_2138_3705)">
                 <path d="M24.2116 49.1581C22.6599 46.0424 32.8378 27.5879 35.9999 27.5879C39.1666 27.5895 49.3228 46.0764 47.7882 49.1581C46.2536 52.2398 25.7632 52.2738 24.2116 49.1581Z" fill="url(#paint0_linear_2138_3705)"/>
@@ -156,6 +156,9 @@
             </defs>
         </svg>
     </div>
+    <!--SPLASH_END-->
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/material-icons-round.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/google-sans-latin-normal.woff2" crossorigin>
     <script>
         window.__appSplash = (function () {
             var parts = {};
