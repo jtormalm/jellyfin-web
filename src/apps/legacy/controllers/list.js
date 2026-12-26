@@ -6,6 +6,7 @@ import cardBuilder from 'components/cardbuilder/cardBuilder';
 import loading from 'components/loading/loading';
 import AlphaNumericShortcuts from 'scripts/alphanumericshortcuts';
 import libraryBrowser from 'scripts/libraryBrowser';
+import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import { playbackManager } from 'components/playback/playbackmanager';
 import AlphaPicker from 'components/alphaPicker/alphaPicker';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -255,7 +256,8 @@ function getItems(instance, params, item, sortBy, startIndex, limit) {
     if (params.type === 'nextup') {
         return apiClient.getNextUpEpisodes(modifyQueryWithFilters(instance, {
             Limit: limit,
-            Fields: 'PrimaryImageAspectRatio,DateCreated,MediaSourceCount,Chapters,Trickplay',
+            Fields: 'PrimaryImageAspectRatio,DateCreated,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+            EnableImageTypes: HOME_IMAGE_TYPES_CSV,
             UserId: apiClient.getCurrentUserId(),
             ImageTypeLimit: 1,
             EnableImageTypes: 'Primary,Backdrop,Thumb',
@@ -278,7 +280,8 @@ function getItems(instance, params, item, sortBy, startIndex, limit) {
         return apiClient[method](apiClient.getCurrentUserId(), modifyQueryWithFilters(instance, {
             StartIndex: startIndex,
             Limit: limit,
-            Fields: 'PrimaryImageAspectRatio,SortName,Chapters,Trickplay',
+            Fields: 'PrimaryImageAspectRatio,SortName,' + HOME_PREVIEW_FIELDS_CSV,
+            EnableImageTypes: HOME_IMAGE_TYPES_CSV,
             ImageTypeLimit: 1,
             IncludeItemTypes: params.type === 'MusicArtist' || params.type === 'Person' ? null : params.type,
             Recursive: true,
@@ -294,7 +297,8 @@ function getItems(instance, params, item, sortBy, startIndex, limit) {
         const query = {
             StartIndex: startIndex,
             Limit: limit,
-            Fields: 'PrimaryImageAspectRatio,SortName',
+            Fields: 'PrimaryImageAspectRatio,SortName,' + HOME_PREVIEW_FIELDS_CSV,
+            EnableImageTypes: HOME_IMAGE_TYPES_CSV,
             Recursive: true,
             parentId: params.parentId,
             SortBy: sortBy
@@ -326,7 +330,8 @@ function getItems(instance, params, item, sortBy, startIndex, limit) {
     const query = {
         StartIndex: startIndex,
         Limit: limit,
-        Fields: 'PrimaryImageAspectRatio,SortName,Path,ChildCount,MediaSourceCount',
+        Fields: 'PrimaryImageAspectRatio,SortName,Path,ChildCount,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+        EnableImageTypes: HOME_IMAGE_TYPES_CSV,
         ImageTypeLimit: 1,
         ParentId: item.Id,
         SortBy: sortBy

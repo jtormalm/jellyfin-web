@@ -6,6 +6,7 @@ import listView from 'components/listview/listview';
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import * as userSettings from 'scripts/settings/userSettings';
 import globalize from 'lib/globalize';
+import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 
 export default function (view, params, tabContent) {
@@ -20,7 +21,8 @@ export default function (view, params, tabContent) {
                     SortOrder: 'Ascending',
                     IncludeItemTypes: 'BoxSet',
                     Recursive: true,
-                    Fields: 'PrimaryImageAspectRatio,SortName',
+                    Fields: 'PrimaryImageAspectRatio,SortName,' + HOME_PREVIEW_FIELDS_CSV,
+                    EnableImageTypes: HOME_IMAGE_TYPES_CSV,
                     ImageTypeLimit: 1,
                     EnableImageTypes: 'Primary,Backdrop,Banner,Thumb',
                     StartIndex: 0

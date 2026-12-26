@@ -43,6 +43,7 @@ import {
 import { getBackdropShape, getPortraitShape, getSquareShape } from './utils/shape';
 import { getCardImageUrl } from './utils/url';
 import { isLowPerf } from 'utils/lowPerf';
+import { cachePlaybackItems } from 'utils/playbackItemCache';
 
 const enableFocusTransform = !isLowPerf() && !browser.edge;
 
@@ -147,6 +148,15 @@ function buildCardsHtmlInternal(items, options) {
     }
 
     setCardData(items, options);
+
+    if (items?.length) {
+        const cacheServerId = items[0]?.ServerId || options.serverId;
+        const cacheApiClient = cacheServerId ? ServerConnections.getApiClient(cacheServerId) : ServerConnections.currentApiClient();
+        const cacheUserId = cacheApiClient?.getCurrentUserId?.();
+        if (cacheUserId) {
+            cachePlaybackItems(cacheUserId, items);
+        }
+    }
 
     let html = '';
     let itemsInRow = 0;

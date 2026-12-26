@@ -5,6 +5,7 @@ import cardBuilder from 'components/cardbuilder/cardBuilder';
 import imageLoader from 'components/images/imageLoader';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-button/emby-button';
@@ -399,7 +400,8 @@ function getQuery(options, item) {
         SortOrder: 'Ascending',
         IncludeItemTypes: '',
         Recursive: true,
-        Fields: 'ParentId,PrimaryImageAspectRatio',
+        Fields: 'ParentId,PrimaryImageAspectRatio,' + HOME_PREVIEW_FIELDS_CSV,
+        EnableImageTypes: HOME_IMAGE_TYPES_CSV,
         Limit: 100,
         StartIndex: 0,
         CollapseBoxSetItems: false

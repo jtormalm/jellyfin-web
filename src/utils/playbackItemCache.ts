@@ -16,13 +16,23 @@ export function cachePlaybackItems(
     }
     for (const item of items) {
         if (!item?.Id) continue;
-        posterItemsById.set(item.Id, item);
+        const existingPoster = posterItemsById.get(item.Id);
+        const mergedPoster: BaseItemDto = existingPoster ?
+            {
+                ...existingPoster,
+                ...item,
+                ImageTags: existingPoster.ImageTags || item.ImageTags ?
+                    { ...existingPoster.ImageTags, ...item.ImageTags } :
+                    undefined
+            } :
+            item;
+        posterItemsById.set(item.Id, mergedPoster);
         if (
-            Array.isArray(item.MediaSources)
-            && item.MediaSources.length > 0
-            && Array.isArray(item.MediaStreams)
+            Array.isArray(mergedPoster.MediaSources)
+            && mergedPoster.MediaSources.length > 0
+            && Array.isArray(mergedPoster.MediaStreams)
         ) {
-            itemsById.set(item.Id, item);
+            itemsById.set(item.Id, mergedPoster);
         }
     }
 }

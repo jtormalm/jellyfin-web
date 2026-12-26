@@ -6,6 +6,7 @@ import loading from 'components/loading/loading';
 import * as mainTabsManager from 'components/maintabsmanager';
 import { playbackManager } from 'components/playback/playbackmanager';
 import dom from 'utils/dom';
+import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import globalize from 'lib/globalize';
 import inputManager from 'scripts/inputManager';
 import libraryMenu from 'scripts/libraryMenu';
@@ -103,7 +104,8 @@ function loadResume(view, userId, parentId) {
         Filters: 'IsResumable',
         Limit: screenWidth >= 1600 ? 5 : 3,
         Recursive: true,
-        Fields: 'PrimaryImageAspectRatio,MediaSourceCount',
+        Fields: 'PrimaryImageAspectRatio,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+        EnableImageTypes: HOME_IMAGE_TYPES_CSV,
         CollapseBoxSetItems: false,
         ParentId: parentId,
         ImageTypeLimit: 1,
@@ -143,7 +145,8 @@ function loadLatest(view, userId, parentId) {
         userId: userId,
         IncludeItemTypes: 'Episode',
         Limit: 30,
-        Fields: 'PrimaryImageAspectRatio',
+        Fields: 'PrimaryImageAspectRatio,' + HOME_PREVIEW_FIELDS_CSV,
+        EnableImageTypes: HOME_IMAGE_TYPES_CSV,
         ParentId: parentId,
         ImageTypeLimit: 1,
         EnableImageTypes: 'Primary,Backdrop,Thumb'
@@ -181,7 +184,8 @@ function loadNextUp(view, userId, parentId) {
     const query = {
         userId: userId,
         Limit: 24,
-        Fields: 'PrimaryImageAspectRatio,DateCreated,MediaSourceCount',
+        Fields: 'PrimaryImageAspectRatio,DateCreated,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+        EnableImageTypes: HOME_IMAGE_TYPES_CSV,
         ParentId: parentId,
         ImageTypeLimit: 1,
         EnableImageTypes: 'Primary,Backdrop,Thumb',

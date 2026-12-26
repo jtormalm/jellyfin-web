@@ -6,6 +6,7 @@ import cardBuilder from 'components/cardbuilder/cardBuilder';
 import AlphaPicker from 'components/alphaPicker/alphaPicker';
 import * as userSettings from 'scripts/settings/userSettings';
 import globalize from 'lib/globalize';
+import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import Events from 'utils/events';
 import { setFilterStatus } from 'components/filterdialog/filterIndicator';
 
@@ -23,7 +24,8 @@ export default function (view, params, tabContent) {
                     SortOrder: 'Ascending',
                     IncludeItemTypes: 'Series',
                     Recursive: true,
-                    Fields: 'PrimaryImageAspectRatio',
+                    Fields: 'PrimaryImageAspectRatio,' + HOME_PREVIEW_FIELDS_CSV,
+                    EnableImageTypes: HOME_IMAGE_TYPES_CSV,
                     ImageTypeLimit: 1,
                     EnableImageTypes: 'Primary,Backdrop,Banner,Thumb',
                     StartIndex: 0

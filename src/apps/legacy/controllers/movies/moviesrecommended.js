@@ -6,6 +6,7 @@ import imageLoader from 'components/images/imageLoader';
 import layoutManager from 'components/layoutManager';
 import * as mainTabsManager from 'components/maintabsmanager';
 import { playbackManager } from 'components/playback/playbackmanager';
+import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import dom from 'utils/dom';
 import globalize from 'lib/globalize';
 import inputManager from 'scripts/inputManager';
@@ -28,7 +29,8 @@ function loadLatest(page, userId, parentId) {
     const options = {
         IncludeItemTypes: 'Movie',
         Limit: 18,
-        Fields: 'PrimaryImageAspectRatio,MediaSourceCount',
+        Fields: 'PrimaryImageAspectRatio,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+        EnableImageTypes: HOME_IMAGE_TYPES_CSV,
         ParentId: parentId,
         ImageTypeLimit: 1,
         EnableImageTypes: 'Primary,Backdrop,Banner,Thumb',
@@ -62,7 +64,8 @@ function loadResume(page, userId, parentId) {
         Filters: 'IsResumable',
         Limit: screenWidth >= 1600 ? 5 : 3,
         Recursive: true,
-        Fields: 'PrimaryImageAspectRatio,MediaSourceCount',
+        Fields: 'PrimaryImageAspectRatio,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+        EnableImageTypes: HOME_IMAGE_TYPES_CSV,
         CollapseBoxSetItems: false,
         ParentId: parentId,
         ImageTypeLimit: 1,
@@ -163,7 +166,8 @@ function loadSuggestions(page, userId, parentId) {
         ParentId: parentId,
         categoryLimit: 6,
         ItemLimit: itemLimit,
-        Fields: 'PrimaryImageAspectRatio,MediaSourceCount',
+        Fields: 'PrimaryImageAspectRatio,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+        EnableImageTypes: HOME_IMAGE_TYPES_CSV,
         ImageTypeLimit: 1,
         EnableImageTypes: 'Primary,Backdrop,Banner,Thumb'
     });

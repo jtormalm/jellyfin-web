@@ -6,6 +6,7 @@ import layoutManager from 'components/layoutManager';
 import lazyLoader from 'components/lazyLoader/lazyLoaderIntersectionObserver';
 import loading from 'components/loading/loading';
 import { appRouter } from 'components/router/appRouter';
+import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import globalize from 'lib/globalize';
 import * as userSettings from 'scripts/settings/userSettings';
 
@@ -74,7 +75,8 @@ export default function (view, params, tabContent) {
             SortOrder: 'Ascending',
             IncludeItemTypes: 'Movie',
             Recursive: true,
-            Fields: 'PrimaryImageAspectRatio,MediaSourceCount',
+            Fields: 'PrimaryImageAspectRatio,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+            EnableImageTypes: HOME_IMAGE_TYPES_CSV,
             ImageTypeLimit: 1,
             EnableImageTypes: enableImageTypes,
             Limit: limit,

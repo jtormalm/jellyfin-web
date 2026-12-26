@@ -6,6 +6,7 @@ import cardBuilder from 'components/cardbuilder/cardBuilder';
 import * as userSettings from 'scripts/settings/userSettings';
 import globalize from 'lib/globalize';
 import Dashboard from 'utils/dashboard';
+import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import Events from 'utils/events';
 import { setFilterStatus } from 'components/filterdialog/filterIndicator';
 
@@ -23,7 +24,8 @@ export default function (view, params, tabContent) {
                     SortOrder: 'Ascending',
                     IncludeItemTypes: 'Episode',
                     Recursive: true,
-                    Fields: 'PrimaryImageAspectRatio,MediaSourceCount',
+                    Fields: 'PrimaryImageAspectRatio,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+                    EnableImageTypes: HOME_IMAGE_TYPES_CSV,
                     IsMissing: false,
                     ImageTypeLimit: 1,
                     EnableImageTypes: 'Primary,Backdrop,Thumb',

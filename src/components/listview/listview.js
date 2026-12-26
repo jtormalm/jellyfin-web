@@ -17,6 +17,7 @@ import indicators from '../indicators/indicators';
 import layoutManager from '../layoutManager';
 import globalize from '../../lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { cachePlaybackItems } from 'utils/playbackItemCache';
 import datetime from '../../scripts/datetime';
 import cardBuilder from '../cardbuilder/cardBuilder';
 
@@ -177,6 +178,15 @@ function getRightButtonsHtml(options) {
 
 export function getListViewHtml(options) {
     const items = options.items;
+
+    if (items?.length) {
+        const cacheServerId = items[0]?.ServerId;
+        const cacheApiClient = cacheServerId ? ServerConnections.getApiClient(cacheServerId) : ServerConnections.currentApiClient();
+        const cacheUserId = cacheApiClient?.getCurrentUserId?.();
+        if (cacheUserId) {
+            cachePlaybackItems(cacheUserId, items);
+        }
+    }
 
     let groupTitle = '';
     const action = options.action || ItemAction.Link;

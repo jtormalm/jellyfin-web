@@ -21,6 +21,7 @@ import mediaInfo from 'components/mediainfo/mediainfo';
 import layoutManager from 'components/layoutManager';
 import { isLowPerf } from 'utils/lowPerf';
 import { getCachedPosterItem, updateCachedUserData } from 'utils/playbackItemCache';
+import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import listView from 'components/listview/listview';
 import loading from 'components/loading/loading';
 import ItemDetailsMetadataList from 'components/itemDetails/ItemDetailsMetadataList';
@@ -816,7 +817,8 @@ function renderNextUp(page, item, user) {
     ServerConnections.getApiClient(item.ServerId).getNextUpEpisodes({
         SeriesId: item.Id,
         UserId: user.Id,
-        Fields: 'MediaSourceCount'
+        Fields: 'MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+        EnableImageTypes: HOME_IMAGE_TYPES_CSV
     }).then(function (result) {
         if (result.Items.length) {
             section.classList.remove('hide');
@@ -1114,7 +1116,8 @@ function renderMoreFromSeason(view, item, apiClient) {
         apiClient.getEpisodes(item.SeriesId, {
             SeasonId: item.SeasonId,
             UserId: userId,
-            Fields: 'ItemCounts,PrimaryImageAspectRatio,CanDelete,MediaSourceCount'
+            Fields: 'ItemCounts,PrimaryImageAspectRatio,CanDelete,MediaSourceCount,' + HOME_PREVIEW_FIELDS_CSV,
+            EnableImageTypes: HOME_IMAGE_TYPES_CSV
         }).then(function (result) {
             if (result.Items.length < 2) {
                 section.classList.add('hide');
@@ -1267,7 +1270,8 @@ function renderSimilarItems(page, item, context) {
         const options = {
             userId: apiClient.getCurrentUserId(),
             limit: isLowPerf() ? 8 : 12,
-            fields: 'PrimaryImageAspectRatio,CanDelete'
+            fields: 'PrimaryImageAspectRatio,CanDelete,' + HOME_PREVIEW_FIELDS_CSV,
+            enableImageTypes: HOME_IMAGE_TYPES_CSV
         };
 
         if (item.Type == 'MusicAlbum' && item.AlbumArtists && item.AlbumArtists.length) {
@@ -1384,14 +1388,15 @@ function renderChildren(page, item) {
     if (item.Type == 'Series') {
         promise = apiClient.getSeasons(item.Id, {
             userId: userId,
-            Fields: fields
+            Fields: fields + ',' + HOME_PREVIEW_FIELDS_CSV,
+            EnableImageTypes: HOME_IMAGE_TYPES_CSV
         });
     } else if (item.Type == 'Season') {
-        fields += ',Overview';
         promise = apiClient.getEpisodes(item.SeriesId, {
             seasonId: item.Id,
             userId: userId,
-            Fields: fields
+            Fields: fields + ',' + HOME_PREVIEW_FIELDS_CSV,
+            EnableImageTypes: HOME_IMAGE_TYPES_CSV
         });
     } else if (item.Type == 'MusicArtist') {
         query.SortBy = 'PremiereDate,ProductionYear,SortName';
