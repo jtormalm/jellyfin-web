@@ -28,6 +28,10 @@ export function getMultiServer() {
 }
 
 export function getServers() {
+    if (__WEBPACK_SERVE__) {
+        return Promise.resolve(['https://jellyfin.nu']);
+    }
+
     return getConfig().then(config => {
         return config.servers || [];
     }).catch(error => {

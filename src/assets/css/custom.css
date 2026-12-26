@@ -3644,20 +3644,6 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
     box-shadow: none !important;
 }
 
-/* Smooth 130ms page fade-in on non-low-perf devices */
-@keyframes abyssPageFadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-html:not(.low-perf) .page:not(.hide) {
-    animation: abyssPageFadeIn 130ms ease-out;
-}
-
 .low-perf .card,
 .low-perf .cardBox,
 .low-perf .cardScalable,
@@ -3755,20 +3741,6 @@ button[class*="SkipIntro"]:active {
     text-align: start;
 }
 
-/* Smooth 130ms page fade-in on non-low-perf devices */
-@keyframes abyssPageFadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-html:not(.low-perf) .page:not(.hide) {
-    animation: abyssPageFadeIn 130ms ease-out;
-}
-
 .low-perf .card,
 .low-perf .cardBox,
 .low-perf .cardScalable,
@@ -3776,6 +3748,16 @@ html:not(.low-perf) .page:not(.hide) {
 .low-perf .spotlight-backdrop,
 .low-perf .spotlight-backdrop-img {
     will-change: auto !important;
+}
+
+/* Reserve vertical scrollbar space on classic-scrollbar platforms to prevent horizontal layout shift */
+html {
+    scrollbar-gutter: stable;
+}
+
+html.hide-scroll,
+html:has(body.hide-scroll) {
+    scrollbar-gutter: auto;
 }
 
 

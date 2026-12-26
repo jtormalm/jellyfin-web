@@ -164,9 +164,7 @@ export class NativeSpotlight {
         const params = { quality: lowPerf ? TV_IMAGE_QUALITY : IMAGE_QUALITY };
         if (lowPerf) {
             params.maxWidth = type === 'Logo' ? TV_LOGO_MAX_WIDTH : TV_BACKDROP_MAX_WIDTH;
-        } else if (type === 'Logo') {
-            params.maxWidth = Math.round(720 * Math.min(window.devicePixelRatio || 1, 2));
-        } else if (browser.mobile) {
+        } else if (browser.mobile && type !== 'Logo') {
             params.maxWidth = 1920;
         }
         if (tag) params.tag = tag;
