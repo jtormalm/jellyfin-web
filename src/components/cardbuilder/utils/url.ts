@@ -1,6 +1,5 @@
 import { Api } from '@jellyfin/sdk';
 import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
-import { getImageApi } from '@jellyfin/sdk/lib/utils/api/image-api';
 
 import layoutManager from 'components/layoutManager';
 import { isLowPerf } from 'utils/lowPerf';
@@ -159,17 +158,13 @@ export function getCardImageUrl({
 
         const dpr = isLowPerf() ? 1 : (window?.devicePixelRatio || 1);
 
-        imgUrl = getImageApi(api).getItemImageUrlById(
-            itemId,
-            imgType,
-            {
-                // Dimensions must be rounded or the API will reject the request
-                fillHeight: height ? Math.ceil(height * dpr) : undefined,
-                fillWidth: width ? Math.ceil(width * dpr) : undefined,
-                quality: isLowPerf() ? 65 : 96,
-                tag: imgTag
-            }
-        );
+        // Built by hand since the SDK goes through axios, which is slow enough to notice with many cards on old TVs
+        const params = [];
+        // Dimensions must be rounded or the API will reject the request
+        if (height) params.push(`fillHeight=${Math.ceil(height * dpr)}`);
+        if (width) params.push(`fillWidth=${Math.ceil(width * dpr)}`);
+        params.push(`quality=${isLowPerf() ? 65 : 96}`, `tag=${encodeURIComponent(imgTag)}`);
+        imgUrl = `${api.basePath}/Items/${itemId}/Images/${imgType}?${params.join('&')}`;
     }
 
     const blurHashes = options.imageBlurhashes || item.ImageBlurHashes || {};

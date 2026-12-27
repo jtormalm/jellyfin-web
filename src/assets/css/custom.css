@@ -3434,6 +3434,11 @@ body.home-page-active .headerTabs.sectionTabs {
     --abyss-glass-blur: 0px;
 }
 
+/* Drawing this faint inner glow on every rounded card costs over half of the paint time when moving on old TVs */
+.low-perf .cardContent.cardImageContainer {
+    box-shadow: none;
+}
+
 /* Disable all backdrop-filter blurs on TV and use solid dark surfaces instead */
 .low-perf .MuiAppBar-root,
 .low-perf .MuiDrawer-paper,

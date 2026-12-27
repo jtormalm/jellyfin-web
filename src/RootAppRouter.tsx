@@ -41,14 +41,21 @@ export default function RootAppRouter() {
 }
 
 /**
- * Layout component that renders legacy components required on all pages.
- * NOTE: The app will crash if these get removed from the DOM.
+ * Reads the location here instead of in RootAppLayout, so the theme isn't rebuilt on every navigation.
  */
-function RootAppLayout() {
+function RootAppHeader() {
     const location = useLocation();
     const isNewLayoutPath = Object.values(DASHBOARD_APP_PATHS)
         .some(path => location.pathname.startsWith(`/${path}`));
 
+    return <AppHeader isHidden={layoutManager.modern || isNewLayoutPath} />;
+}
+
+/**
+ * Layout component that renders legacy components required on all pages.
+ * NOTE: The app will crash if these get removed from the DOM.
+ */
+function RootAppLayout() {
     return (
         <ThemeProvider
             theme={appTheme}
@@ -56,7 +63,7 @@ function RootAppLayout() {
             storageManager={ThemeStorageManager}
         >
             <Backdrop />
-            <AppHeader isHidden={layoutManager.modern || isNewLayoutPath} />
+            <RootAppHeader />
 
             <Outlet />
         </ThemeProvider>

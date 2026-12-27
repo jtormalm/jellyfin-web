@@ -78,6 +78,12 @@ const excludeTypes = [
 ];
 
 async function loadThemeMedia(serverId, itemId) {
+    // Nothing can play, so don't request the item and its theme media
+    if (!userSettings.enableThemeSongs() && !userSettings.enableThemeVideos()) {
+        stopIfPlaying();
+        return;
+    }
+
     const api = ServerConnections.getApi(serverId);
     const apiClient = ServerConnections.getApiClient(serverId);
     const userId = apiClient?.getCurrentUserId();

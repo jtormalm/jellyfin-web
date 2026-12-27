@@ -5,7 +5,7 @@ const CopyPlugin = require('copy-webpack-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const { DefinePlugin, IgnorePlugin } = require('webpack');
+const { DefinePlugin, IgnorePlugin, NormalModuleReplacementPlugin } = require('webpack');
 const packageJson = require('./package.json');
 
 const Assets = [
@@ -43,7 +43,7 @@ const config = {
     context: path.resolve(__dirname, 'src'),
     target: 'browserslist',
     entry: {
-        'main.jellyfin': './index.jsx',
+        'main.jellyfin': [ './lib/legacy/nativeBuiltins.js', './index.jsx' ],
         ...THEMES_BY_ID
     },
     resolve: {
@@ -65,6 +65,12 @@ const config = {
             __USE_SYSTEM_FONTS__: !!JSON.parse(process.env.USE_SYSTEM_FONTS || '0'),
             __WEBPACK_SERVE__: !!JSON.parse(process.env.WEBPACK_SERVE || '0')
         }),
+        // core-js replaces the native JSON.parse with a far slower JavaScript one just to add source text access,
+        // which nothing here uses
+        new NormalModuleReplacementPlugin(
+            /[\\/]modules[\\/]es\.json\.parse(\.js)?$/,
+            path.resolve(__dirname, 'src/lib/legacy/noop.js')
+        ),
         new CleanWebpackPlugin(),
         new HtmlWebpackPlugin({
             filename: 'index.html',
@@ -184,6 +190,11 @@ const config = {
     },
     module: {
         rules: [
+            {
+                enforce: 'pre',
+                test: /[\\/]@remix-run[\\/]router[\\/]dist[\\/]router\.js$/,
+                use: [ path.resolve(__dirname, 'webpack.routerCacheLoader.js') ]
+            },
             {
                 test: /\.(html)$/,
                 exclude: [

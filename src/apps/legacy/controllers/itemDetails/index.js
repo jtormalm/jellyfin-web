@@ -20,6 +20,7 @@ import itemHelper from 'components/itemHelper';
 import mediaInfo from 'components/mediainfo/mediainfo';
 import layoutManager from 'components/layoutManager';
 import { isLowPerf } from 'utils/lowPerf';
+import { afterPaint, runInSteps } from 'utils/scheduling';
 import { getCachedPosterItem, updateCachedUserData } from 'utils/playbackItemCache';
 import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import listView from 'components/listview/listview';
@@ -578,12 +579,19 @@ function reloadFromItem(instance, page, params, item, user) {
 
     // Render the main information for the item
     renderName(item, page.querySelector('.nameContainer'), params.context);
-    renderDetails(page, instance, item, apiClient, params.context);
+    renderDetails(page, instance, item, apiClient);
     renderTrackSelections(page, instance, item, !instance._userChangedTrack);
 
     renderSeriesTimerEditor(page, item, apiClient, user);
     renderTimerEditor(page, item, apiClient, user);
-    setInitialCollapsibleState(page, item, apiClient, params.context, user);
+    const reloadId = instance._reloadSeq;
+    runInSteps([
+        () => setInitialCollapsibleState(page, item, apiClient, user),
+        () => renderMoreFromSeason(page, item, apiClient),
+        () => renderMoreFromArtist(page, item, apiClient),
+        () => renderItemCollections(page, item, apiClient, params.context),
+        () => renderSimilarItems(page, item, params.context)
+    ], () => instance._reloadSeq === reloadId);
     const canPlay = reloadPlayButtons(page, item);
 
     setTrailerButtonVisibility(page, item);
@@ -850,7 +858,7 @@ function renderNextUp(page, item, user) {
     });
 }
 
-function setInitialCollapsibleState(page, item, apiClient, context, user) {
+function setInitialCollapsibleState(page, item, apiClient, user) {
     page.querySelector('.collectionItems').innerHTML = '';
 
     if (item.Type == 'Playlist') {
@@ -951,6 +959,8 @@ function toggleLineClamp(clampTarget, e) {
 
 // eslint-disable-next-line sonarjs/disabled-auto-escaping
 const markdownRenderer = markdownIt({ html: true });
+/** A single paragraph without anything markdown or HTML could treat as formatting. */
+const PLAIN_TEXT_REGEX = /^(?![\s+\-=~]|\d+[.)])[^<>&*_`#[\]\\|\r\n]+$/;
 
 function renderOverview(page, item) {
     const rawOverview = item.Overview || '';
@@ -962,7 +972,13 @@ function renderOverview(page, item) {
     const overviewElements = page.querySelectorAll('.overview');
 
     if (overviewElements.length > 0) {
-        const overview = rawOverview ? DOMPurify.sanitize(markdownRenderer.render(rawOverview)) : '';
+        let overview = '';
+        if (PLAIN_TEXT_REGEX.test(rawOverview)) {
+            // Most overviews are plain text, so skip the slow markdown parser and sanitizer
+            overview = `<p>${escapeHtml(rawOverview)}</p>`;
+        } else if (rawOverview) {
+            overview = DOMPurify.sanitize(markdownRenderer.render(rawOverview));
+        }
 
         if (overview) {
             for (const overviewElemnt of overviewElements) {
@@ -1152,7 +1168,7 @@ function renderMetadataRows(page, item, metadataTypes) {
     }
 }
 
-function renderDetails(page, instance, item, apiClient, context) {
+function renderDetails(page, instance, item, apiClient) {
     const metadataTypes = [
         BaseItemKind.Genre,
         BaseItemKind.Studio,
@@ -1163,10 +1179,6 @@ function renderDetails(page, instance, item, apiClient, context) {
     ];
     renderMetadataRows(page, item, metadataTypes);
 
-    renderItemCollections(page, item, apiClient, context);
-    renderSimilarItems(page, item, context);
-    renderMoreFromSeason(page, item, apiClient);
-    renderMoreFromArtist(page, item, apiClient);
     renderChannelGuide(page, apiClient, item);
     renderTagline(page, item);
     renderOverview(page, item);
@@ -2115,7 +2127,9 @@ export default function (view, params) {
             loading.show();
         }
 
-        instance._itemReady = Promise.all([getPromise(apiClient, pageParams), apiClient.getCurrentUser()]).then(([item, user]) => {
+        const loadItem = () => Promise.all([getPromise(apiClient, pageParams), apiClient.getCurrentUser()]);
+        // On slow devices, draw the preview before spending time on the full item
+        instance._itemReady = (cachedPreview && isLowPerf() ? afterPaint().then(loadItem) : loadItem()).then(([item, user]) => {
             if (!instance._isActive || reloadId !== instance._reloadSeq) {
                 return null;
             }

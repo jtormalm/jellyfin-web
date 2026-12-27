@@ -1,4 +1,5 @@
 import 'core-js/stable';
+import './restoreBuiltins';
 import 'regenerator-runtime/runtime';
 import 'jquery';
 import 'element-closest-polyfill';
