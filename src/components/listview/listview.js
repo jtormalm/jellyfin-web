@@ -4,9 +4,7 @@
  * @module components/listview/listview
  */
 
-import DOMPurify from 'dompurify';
 import escapeHtml from 'escape-html';
-import markdownIt from 'markdown-it';
 
 import { ItemAction } from 'constants/itemAction';
 
@@ -17,6 +15,7 @@ import indicators from '../indicators/indicators';
 import layoutManager from '../layoutManager';
 import globalize from '../../lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { renderMarkdown } from 'utils/markdown';
 import { cachePlaybackItems } from 'utils/playbackItemCache';
 import datetime from '../../scripts/datetime';
 import cardBuilder from '../cardbuilder/cardBuilder';
@@ -205,10 +204,7 @@ export function getListViewHtml(options) {
     for (let i = 0, length = items.length; i < length; i++) {
         const item = items[i];
 
-        const safeOverviewHtml = item.Overview ?
-            // eslint-disable-next-line sonarjs/disabled-auto-escaping
-            DOMPurify.sanitize(markdownIt({ html: true }).render(item.Overview)) :
-            '';
+        const safeOverviewHtml = enableOverview ? renderMarkdown(item.Overview) : '';
 
         let html = '';
 
