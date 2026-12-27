@@ -3,6 +3,7 @@ import type { PersistedClient, Persister } from '@tanstack/react-query-persist-c
 import { get, set, del } from 'idb-keyval';
 
 import { isLowPerf } from 'utils/lowPerf';
+import { getTimeSinceInput } from 'utils/scheduling';
 
 // TODO: Move this file to lib/query
 
@@ -62,7 +63,9 @@ queryClient = new QueryClient({
     }
 });
 
-const LOW_PERF_PERSIST_INTERVAL = 10 * 1000;
+const LOW_PERF_PERSIST_INTERVAL = 30 * 1000;
+/** Saving blocks the page for a moment, so wait until the user has stopped pressing keys. */
+const LOW_PERF_IDLE_TIME = 5 * 1000;
 
 /** Create an IndexedDB persister for react-query-persist-client. Uses idb-keyval for simplicity. */
 const createIDBPersister = (idbValidKey: IDBValidKey = 'query-cache') => {
@@ -84,6 +87,12 @@ const createIDBPersister = (idbValidKey: IDBValidKey = 'query-cache') => {
     };
 
     const scheduleIdleFlush = () => {
+        const idleTime = getTimeSinceInput();
+        if (idleTime < LOW_PERF_IDLE_TIME) {
+            persistTimer = setTimeout(scheduleIdleFlush, LOW_PERF_IDLE_TIME - idleTime);
+            return;
+        }
+
         persistTimer = null;
         if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
             window.requestIdleCallback(() => flush(), { timeout: 5000 });

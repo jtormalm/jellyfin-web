@@ -70,6 +70,28 @@ function itemBlurhashing(target, hash) {
     }
 }
 
+const FILL_WIDTH_REGEX = /([?&]fillWidth=)\d+/;
+const FILL_HEIGHT_REGEX = /([?&]fillHeight=)\d+/;
+
+/**
+ * Requests the image in the exact size it is shown in, so it doesn't need to be scaled. Old TVs scale it again every time
+ * it is drawn, which makes up about a third of the drawing time when moving between rows.
+ * Returns null if the size isn't known.
+ */
+function getExactSize(url, rect) {
+    if (!rect?.width || !rect.height || !FILL_WIDTH_REGEX.test(url) || !FILL_HEIGHT_REGEX.test(url)) {
+        return null;
+    }
+
+    const width = Math.ceil(rect.width);
+    const height = Math.ceil(rect.height);
+    return {
+        width,
+        height,
+        url: url.replace(FILL_WIDTH_REGEX, `$1${width}`).replace(FILL_HEIGHT_REGEX, `$1${height}`)
+    };
+}
+
 export function fillImage(entry) {
     if (!entry) {
         throw new Error('entry cannot be null');
@@ -85,7 +107,8 @@ export function fillImage(entry) {
 
     if (entry.isIntersecting) {
         if (source) {
-            fillImageElement(target, source);
+            const exactSize = isLowPerf() && target.tagName !== 'IMG' ? getExactSize(source, entry.boundingClientRect) : null;
+            fillImageElement(target, exactSize?.url || source, exactSize);
         }
     } else if (!source) {
         emptyImageElement(target);
@@ -106,7 +129,7 @@ function onAnimationEnd(event) {
     elem.removeEventListener('animationend', onAnimationEnd);
 }
 
-function fillImageElement(elem, url) {
+function fillImageElement(elem, url, exactSize) {
     if (url === undefined) {
         throw new TypeError('url cannot be undefined');
     }
@@ -120,6 +143,11 @@ function fillImageElement(elem, url) {
     preloaderImg.addEventListener('load', () => {
         requestAnimationFrame(() => {
             if (elem.tagName !== 'IMG') {
+                // Smaller images still need to be scaled up to cover the card
+                if (exactSize && preloaderImg.naturalWidth >= exactSize.width && preloaderImg.naturalHeight >= exactSize.height
+                    && (preloaderImg.naturalWidth === exactSize.width || preloaderImg.naturalHeight === exactSize.height)) {
+                    elem.classList.add('exactSizeImage');
+                }
                 elem.style.backgroundImage = "url('" + url + "')";
             } else {
                 elem.setAttribute('src', url);

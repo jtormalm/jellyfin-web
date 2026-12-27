@@ -3434,6 +3434,12 @@ body.home-page-active .headerTabs.sectionTabs {
     --abyss-glass-blur: 0px;
 }
 
+/* See getExactSize in imageLoader.js */
+.low-perf .cardImageContainer.exactSizeImage {
+    background-size: auto;
+    background-position: center center;
+}
+
 /* Drawing this faint inner glow on every rounded card costs over half of the paint time when moving on old TVs */
 .low-perf .cardContent.cardImageContainer {
     box-shadow: none;

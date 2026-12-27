@@ -144,7 +144,11 @@ ScrollerPrototype.attachedCallback = function () {
     // If just inserted it might not have any height yet - yes this is a hack
     this.scroller = new ScrollerFactory(scrollFrame, options);
     this.scroller.init();
-    this.scroller.reload();
+    // Measuring here makes the browser style the whole page before it is even shown. The scroller also measures on first
+    // use, so leave it to that on slow devices.
+    if (!isLowPerf()) {
+        this.scroller.reload();
+    }
 
     if (layoutManager.tv && this.getAttribute('data-centerfocus')) {
         initCenterFocus(this, this.scroller);

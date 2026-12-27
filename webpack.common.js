@@ -192,6 +192,11 @@ const config = {
         rules: [
             {
                 enforce: 'pre',
+                test: /[\\/]core-js[\\/](internals[\\/]to-(string|property-key)|modules[\\/]es\.symbol\.constructor)\.js$/,
+                use: [ path.resolve(__dirname, 'webpack.coreJsFastPathLoader.js') ]
+            },
+            {
+                enforce: 'pre',
                 test: /[\\/]@remix-run[\\/]router[\\/]dist[\\/]router\.js$/,
                 use: [ path.resolve(__dirname, 'webpack.routerCacheLoader.js') ]
             },

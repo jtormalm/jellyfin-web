@@ -3,6 +3,22 @@ import { isLowPerf } from 'utils/lowPerf';
 /** Pause between steps, so key presses are handled while a page is still being filled in. */
 const STEP_DELAY = 40;
 
+/** Time without key presses before the user counts as idle. */
+const INPUT_PAUSE = 250;
+/** Longest time the steps are held back by key presses. */
+const MAX_INPUT_WAIT = 1000;
+
+let lastInputTime = 0;
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('keydown', () => {
+        lastInputTime = Date.now();
+    }, true);
+}
+
+/** Time in milliseconds since the last key press. */
+export const getTimeSinceInput = () => Date.now() - lastInputTime;
+
 /** Resolves once the browser has had a chance to draw what was just rendered. */
 export const afterPaint = () => new Promise<void>(resolve => {
     requestAnimationFrame(() => {
@@ -24,7 +40,15 @@ export function runInSteps(steps: (() => void)[], isCurrent: () => boolean) {
     }
 
     const queue = steps.slice();
+    let waited = 0;
     const next = () => {
+        // Don't get in the way while the user is moving around
+        if (waited < MAX_INPUT_WAIT && getTimeSinceInput() < INPUT_PAUSE) {
+            waited += STEP_DELAY;
+            setTimeout(next, STEP_DELAY);
+            return;
+        }
+
         const step = queue.shift();
         if (!step || !isCurrent()) return;
         try {

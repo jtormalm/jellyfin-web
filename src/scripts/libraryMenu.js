@@ -216,12 +216,13 @@ function updateHeaderUserButton(src) {
 function updateClock() {
     if (layoutManager.tv) {
         currentTimeText.classList.remove('hide');
-        let lastTime = '';
+        let lastMinute;
         const tick = function() {
-            const now = datetime.getDisplayTime(new Date());
-            if (now !== lastTime) {
-                lastTime = now;
-                currentTimeText.innerText = now;
+            // Formatting the time is slow on old TVs, so only do it when the minute changes
+            const minute = Math.floor(Date.now() / 60000);
+            if (minute !== lastMinute) {
+                lastMinute = minute;
+                currentTimeText.innerText = datetime.getDisplayTime(new Date());
             }
         };
         tick();
