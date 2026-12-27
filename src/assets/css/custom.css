@@ -1588,6 +1588,15 @@ input[type="checkbox"]:focus+.checkboxOutline {
     overflow: hidden;
 }
 
+.layout-tv #castCollapsible .itemsContainer,
+.layout-tv #scenesCollapsible .itemsContainer,
+.layout-tv #similarCollapsible .itemsContainer,
+.layout-tv .moreFromSeasonSection .itemsContainer {
+    padding-bottom: 1.5em;
+    padding-left: 1.2em;
+    padding-right: 1.2em;
+}
+
 .playstatebutton-icon-played::before {
     background-color: rgba(var(--abyss-accent), 0.8);
     border-radius: 8px;
@@ -3027,7 +3036,7 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 }
 
 .spotlight-logo {
-    max-width: 55vw;
+    max-width: min(55vw, 800px);
     max-height: 120px;
     object-fit: contain;
     object-position: left bottom;

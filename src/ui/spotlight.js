@@ -164,7 +164,9 @@ export class NativeSpotlight {
         const params = { quality: lowPerf ? TV_IMAGE_QUALITY : IMAGE_QUALITY };
         if (lowPerf) {
             params.maxWidth = type === 'Logo' ? TV_LOGO_MAX_WIDTH : TV_BACKDROP_MAX_WIDTH;
-        } else if (browser.mobile && type !== 'Logo') {
+        } else if (type === 'Logo') {
+            params.maxWidth = 1200;
+        } else if (browser.mobile) {
             params.maxWidth = 1920;
         }
         if (tag) params.tag = tag;
@@ -386,7 +388,7 @@ export class NativeSpotlight {
         return {
             primary: isEpisode ? this.imageUrl(item.Id, 'Primary', { tag: item.ImageTags?.Primary }) : null,
             backdrop: this.imageUrl(artworkId, 'Backdrop', { index: 0, tag: backdropTag }),
-            logo: this.imageUrl(artworkId, 'Logo', { tag: logoTag })
+            logo: isLowPerf() ? null : this.imageUrl(artworkId, 'Logo', { tag: logoTag })
         };
     }
 

@@ -679,18 +679,20 @@ function reloadFromItem(instance, page, params, item, user) {
     autoFocus(page);
 }
 
-function logoImageUrl(item, apiClient, options) {
-    options = options || {};
-    options.type = 'Logo';
+function logoImageUrl(item, apiClient) {
+    const params = {
+        quality: 80,
+        maxWidth: 1200
+    };
 
     if (item.ImageTags?.Logo) {
-        options.tag = item.ImageTags.Logo;
-        return apiClient.getScaledImageUrl(item.Id, options);
+        params.tag = item.ImageTags.Logo;
+        return apiClient.getUrl(`Items/${item.Id}/Images/Logo`, params);
     }
 
     if (item.ParentLogoImageTag) {
-        options.tag = item.ParentLogoImageTag;
-        return apiClient.getScaledImageUrl(item.ParentLogoItemId, options);
+        params.tag = item.ParentLogoImageTag;
+        return apiClient.getUrl(`Items/${item.ParentLogoItemId}/Images/Logo`, params);
     }
 
     return null;
@@ -699,7 +701,13 @@ function logoImageUrl(item, apiClient, options) {
 function renderLogo(page, item, apiClient) {
     const detailLogo = page.querySelector('.detailLogo');
 
-    const url = logoImageUrl(item, apiClient, {});
+    if (isLowPerf()) {
+        detailLogo._lastLogoUrl = null;
+        detailLogo.classList.add('hide');
+        return;
+    }
+
+    const url = logoImageUrl(item, apiClient);
 
     if (url) {
         detailLogo.classList.remove('hide');
