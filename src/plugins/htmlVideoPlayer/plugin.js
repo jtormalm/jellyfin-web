@@ -651,9 +651,9 @@ export class HtmlVideoPlayer {
         } else if (options.playMethod !== 'Transcode' && options.mediaSource.Container?.toUpperCase() === 'FLV') {
             return this.setSrcWithFlvJs(elem, options, val);
         } else {
-            const minPosterDelay = this._posterShownAt
-                ? Math.max(0, 500 - (Date.now() - this._posterShownAt))
-                : 0;
+            const minPosterDelay = !isLowPerf() && this._posterShownAt ?
+                Math.max(0, 500 - (Date.now() - this._posterShownAt)) :
+                0;
             this._posterShownAt = 0;
 
             elem.autoplay = minPosterDelay === 0;
@@ -979,6 +979,7 @@ export class HtmlVideoPlayer {
 
         setBackdropTransparency(TRANSPARENCY_LEVEL.None);
         document.body.classList.remove('hide-scroll');
+        document.documentElement.classList.remove('hide-scroll');
 
         const videoElement = this.#mediaElement;
 
@@ -1872,6 +1873,7 @@ export class HtmlVideoPlayer {
             if (options.fullscreen) {
                 // At this point, we must hide the scrollbar placeholder, so it's not being displayed while the item is being loaded
                 document.body.classList.add('hide-scroll');
+                document.documentElement.classList.add('hide-scroll');
 
                 // Enter fullscreen in the webOS browser to hide the top bar
                 if (!window.NativeShell && browser.web0s && Screenfull.isEnabled) {
@@ -1894,6 +1896,7 @@ export class HtmlVideoPlayer {
             if (options.fullscreen) {
                 // we need to hide scrollbar when starting playback from page with animated background
                 document.body.classList.add('hide-scroll');
+                document.documentElement.classList.add('hide-scroll');
 
                 // Enter fullscreen in the webOS browser to hide the top bar
                 if (!this.forcedFullscreen && !window.NativeShell && browser.web0s && Screenfull.isEnabled) {

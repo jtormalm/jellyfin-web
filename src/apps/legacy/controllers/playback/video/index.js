@@ -270,6 +270,11 @@ export default function (view) {
     let mouseIsDown = false;
 
     function showOsd(focusElement) {
+        if (!currentVisibleMenu && currentPlayer && currentItem) {
+            currentRuntimeTicks = playbackManager.duration(currentPlayer);
+            const currentTime = playbackManager.currentTime(currentPlayer) * 10000;
+            updateTimeDisplay(currentTime, currentRuntimeTicks, playbackManager.playbackStartTime(currentPlayer), playbackManager.getPlaybackRate(currentPlayer), playbackManager.getBufferedRanges(currentPlayer));
+        }
         Events.trigger(document, EventType.SHOW_VIDEO_OSD, [ true ]);
         slideDownToShow(headerElement);
         showMainOsdControls(focusElement);
@@ -704,7 +709,9 @@ export default function (view) {
                 const player = this;
                 currentRuntimeTicks = playbackManager.duration(player);
                 const currentTime = playbackManager.currentTime(player) * 10000;
-                updateTimeDisplay(currentTime, currentRuntimeTicks, playbackManager.playbackStartTime(player), playbackManager.getPlaybackRate(player), playbackManager.getBufferedRanges(player));
+                if (currentVisibleMenu) {
+                    updateTimeDisplay(currentTime, currentRuntimeTicks, playbackManager.playbackStartTime(player), playbackManager.getPlaybackRate(player), playbackManager.getBufferedRanges(player));
+                }
                 const item = currentItem;
                 refreshProgramInfoIfNeeded(player, item);
                 showComingUpNextIfNeeded(player, item, currentTime, currentRuntimeTicks);
@@ -2133,5 +2140,15 @@ export default function (view) {
                 showIcon('wait-unpause');
             }
         });
+    }
+
+    // Preload player settings menu chunk when idle so opening settings is instant
+    const preloadSettingsMenu = () => {
+        void import('components/playback/playersettingsmenu');
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(preloadSettingsMenu, { timeout: 3000 });
+    } else {
+        setTimeout(preloadSettingsMenu, 1500);
     }
 }

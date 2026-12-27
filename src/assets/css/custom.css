@@ -1935,7 +1935,7 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     transform: scale(1.05);
 }
 
-#itemDetailPage:has(.btnReplay.hide) .btnPlayTrailer {
+#itemDetailPage:not(.has-replay) .btnPlayTrailer {
     background: rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -1943,7 +1943,7 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     color: rgba(255, 255, 255, 0.9);
 }
 
-#itemDetailPage:has(.btnReplay.hide) #itemDetailPage .btnPlayTrailer:hover {
+#itemDetailPage:not(.has-replay) .btnPlayTrailer:hover {
     background: rgba(255, 255, 255, 1);
     color: rgba(0, 0, 0, 0.9) !important;
     transform: scale(1.05);
@@ -2353,8 +2353,8 @@ html.layout-tv .headerUserButton.show-focus:focus {
     font-size: 0.9em;
 }
 
-.layout-desktop #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after,
-.layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after {
+.layout-desktop #itemDetailPage.has-replay .btnPlay .detailButton-content::after,
+.layout-tv #itemDetailPage.has-replay .btnPlay .detailButton-content::after {
     content: "Resume";
 }
 
@@ -2482,7 +2482,7 @@ html.layout-tv .headerUserButton.show-focus:focus {
         border-radius: 20px !important;
     }
 
-    body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
+    body.home-page-active .headerTabs.sectionTabs {
         margin-top: -4.9em !important;
     }
 }
@@ -2616,7 +2616,7 @@ html.layout-tv .headerUserButton.show-focus:focus {
         background: rgba(0, 0, 0, 0.35) !important;
     }
 
-    body:has(.nowPlayingBar:not(.hide)) .backgroundContainer.withBackdrop {
+    body.now-playing-bar-visible .backgroundContainer.withBackdrop {
         -webkit-backdrop-filter: blur(var(--abyss-glass-blur));
         backdrop-filter: blur(var(--abyss-glass-blur));
     }
@@ -2734,7 +2734,7 @@ html.layout-tv .headerUserButton.show-focus:focus {
 
 /* Hide Home / Favorites tab bar on the home screen (Favorites lives in the sidebar / TV header heart button) */
 .skinHeader.noHomeButtonHeader .headerTabs.sectionTabs,
-body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
+body.home-page-active .headerTabs.sectionTabs {
     display: none !important;
 }
 
@@ -3455,7 +3455,9 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 .low-perf .spotlight-meta-pill,
 .low-perf .spotlight-btn-info,
 .low-perf .spotlight-carousel-dots,
-.low-perf .btnPlayTrailer {
+.low-perf .btnPlayTrailer,
+.low-perf .btnReplay,
+.low-perf .detailTrackSelect {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
 }
@@ -3768,8 +3770,7 @@ html {
     scrollbar-gutter: stable;
 }
 
-html.hide-scroll,
-html:has(body.hide-scroll) {
+html.hide-scroll {
     scrollbar-gutter: auto;
 }
 

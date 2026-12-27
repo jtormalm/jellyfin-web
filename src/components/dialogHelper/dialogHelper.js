@@ -206,7 +206,9 @@ function addBackdropOverlay(dlg) {
     dlg.backdrop = backdrop;
 
     // trigger reflow or the backdrop will not animate
-    void backdrop.offsetWidth;
+    if (enableAnimation()) {
+        void backdrop.offsetWidth;
+    }
     backdrop.classList.add('dialogBackdropOpened');
 
     let clickedElement;

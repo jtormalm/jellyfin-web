@@ -24,7 +24,6 @@ import { getCachedPosterItem, updateCachedUserData } from 'utils/playbackItemCac
 import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
 import listView from 'components/listview/listview';
 import loading from 'components/loading/loading';
-import ItemDetailsMetadataList from 'components/itemDetails/ItemDetailsMetadataList';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { appRouter } from 'components/router/appRouter';
 import itemShortcuts from 'components/shortcuts';
@@ -36,7 +35,6 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import browser from 'scripts/browser';
 import datetime from 'scripts/datetime';
 import dom from 'utils/dom';
-import { renderComponent } from 'utils/reactUtils';
 import { download } from 'scripts/fileDownloader';
 import libraryMenu from 'scripts/libraryMenu';
 import * as userSettings from 'scripts/settings/userSettings';
@@ -342,6 +340,7 @@ function reloadPlayButtons(page, item) {
         }
 
         hideAll(page, 'btnReplay');
+        page.classList.remove('has-replay');
         hideAll(page, 'btnInstantMix');
         hideAll(page, 'btnShuffle');
     } else if (playbackManager.canPlay(item)) {
@@ -354,6 +353,7 @@ function reloadPlayButtons(page, item) {
 
         const isResumable = (item.UserData?.PlaybackPositionTicks || 0) > 0;
         hideAll(page, 'btnReplay', isResumable);
+        page.classList.toggle('has-replay', isResumable);
 
         for (const btnPlay of page.querySelectorAll('.btnPlay')) {
             if (isResumable) {
@@ -365,6 +365,7 @@ function reloadPlayButtons(page, item) {
     } else {
         hideAll(page, 'btnPlay');
         hideAll(page, 'btnReplay');
+        page.classList.remove('has-replay');
         hideAll(page, 'btnInstantMix');
         hideAll(page, 'btnShuffle');
     }
@@ -948,12 +949,20 @@ function toggleLineClamp(clampTarget, e) {
     }
 }
 
+// eslint-disable-next-line sonarjs/disabled-auto-escaping
+const markdownRenderer = markdownIt({ html: true });
+
 function renderOverview(page, item) {
+    const rawOverview = item.Overview || '';
+    if (page._lastOverviewText === rawOverview) {
+        return;
+    }
+    page._lastOverviewText = rawOverview;
+
     const overviewElements = page.querySelectorAll('.overview');
 
     if (overviewElements.length > 0) {
-        // eslint-disable-next-line sonarjs/disabled-auto-escaping
-        const overview = DOMPurify.sanitize(markdownIt({ html: true }).render(item.Overview || ''));
+        const overview = rawOverview ? DOMPurify.sanitize(markdownRenderer.render(rawOverview)) : '';
 
         if (overview) {
             for (const overviewElemnt of overviewElements) {
@@ -963,25 +972,32 @@ function renderOverview(page, item) {
 
                 // Grab the sibling element to control the expand state
                 const expandButton = overviewElemnt.parentElement.querySelector('.overview-expand');
-
-                // Detect if we have overflow of text. Based on this StackOverflow answer
-                // https://stackoverflow.com/a/35157976
-                if (Math.abs(overviewElemnt.scrollHeight - overviewElemnt.offsetHeight) > 2) {
-                    expandButton.classList.remove('hide');
-                } else {
-                    expandButton.classList.add('hide');
-                }
-
                 expandButton.onclick = toggleLineClamp.bind(null, overviewElemnt);
 
                 for (const anchor of overviewElemnt.querySelectorAll('a')) {
                     anchor.setAttribute('target', '_blank');
                 }
             }
+
+            requestAnimationFrame(() => {
+                if (page._lastOverviewText !== rawOverview) return;
+                for (const overviewElemnt of overviewElements) {
+                    const expandButton = overviewElemnt.parentElement.querySelector('.overview-expand');
+                    if (!expandButton) continue;
+                    // Detect if we have overflow of text. Based on this StackOverflow answer
+                    // https://stackoverflow.com/a/35157976
+                    if (Math.abs(overviewElemnt.scrollHeight - overviewElemnt.offsetHeight) > 2) {
+                        expandButton.classList.remove('hide');
+                    } else {
+                        expandButton.classList.add('hide');
+                    }
+                }
+            });
         } else {
             for (const overviewElemnt of overviewElements) {
                 overviewElemnt.innerHTML = '';
                 overviewElemnt.classList.add('hide');
+                overviewElemnt.parentElement?.querySelector('.overview-expand')?.classList.add('hide');
             }
         }
     }
@@ -1031,29 +1047,121 @@ function renderTagline(page, item) {
     }
 }
 
-function renderDetails(page, instance, item, apiClient, context) {
-    const itemDetailsGroup = page.querySelector('.itemDetailsGroup');
-
-    if (itemDetailsGroup) {
-        itemDetailsGroup.innerHTML = '';
-
-        const metadataTypes = [
-            BaseItemKind.Genre,
-            BaseItemKind.Studio,
-            PersonKind.Author,
-            PersonKind.Creator,
-            PersonKind.Director,
-            PersonKind.Writer
-        ];
-
-        for (const type of metadataTypes) {
-            const renderTarget = document.createElement('div');
-            const unmountMethod = renderComponent(ItemDetailsMetadataList, { type, item, context: inferContext(item) }, renderTarget);
-
-            instance._unmount.push(unmountMethod);
-            itemDetailsGroup.appendChild(renderTarget);
-        }
+function getMetadataLabel(type, itemCount) {
+    switch (type) {
+        case PersonKind.Author:
+            return globalize.translate(itemCount > 1 ? 'Authors' : 'Author');
+        case PersonKind.Creator:
+            return globalize.translate(itemCount > 1 ? 'Creators' : 'Creator');
+        case PersonKind.Director:
+            return globalize.translate(itemCount > 1 ? 'Directors' : 'Director');
+        case PersonKind.Writer:
+            return globalize.translate(itemCount > 1 ? 'Writers' : 'Writer');
+        case BaseItemKind.Studio:
+            return globalize.translate(itemCount > 1 ? 'Studios' : 'Studio');
+        case BaseItemKind.Genre:
+            return globalize.translate(itemCount > 1 ? 'Genres' : 'Genre');
     }
+
+    return null;
+}
+
+function getMetadataRouteType(type, context) {
+    switch (type) {
+        case PersonKind.Author:
+        case PersonKind.Creator:
+        case PersonKind.Director:
+        case PersonKind.Writer:
+            return 'Person';
+        case BaseItemKind.Studio:
+            return 'Studio';
+        case BaseItemKind.Genre:
+            return context === 'music' ? 'MusicGenre' : 'Genre';
+    }
+
+    return null;
+}
+
+function getMetadataItems(type, item) {
+    switch (type) {
+        case PersonKind.Author:
+        case PersonKind.Creator:
+        case PersonKind.Director:
+        case PersonKind.Writer:
+            return item.People?.filter(person => person.Type === type).map(person => ({ Id: person.Id, Name: person.Name })) ?? null;
+        case BaseItemKind.Studio:
+            if (item.Type === BaseItemKind.BoxSet || item.Type === BaseItemKind.Playlist) {
+                return null;
+            }
+            return item.Studios ?? null;
+        case BaseItemKind.Genre:
+            return item.GenreItems ?? null;
+    }
+
+    return null;
+}
+
+function renderMetadataRows(page, item, metadataTypes) {
+    const itemDetailsGroup = page.querySelector('.itemDetailsGroup');
+    if (!itemDetailsGroup) return;
+
+    if (itemDetailsGroup._lastItemId !== item.Id) {
+        itemDetailsGroup._lastItemId = item.Id;
+        itemDetailsGroup.innerHTML = '';
+    }
+
+    const context = inferContext(item);
+
+    for (const type of metadataTypes) {
+        const items = getMetadataItems(type, item);
+        const key = items?.length ? items.map(m => `${m.Id || ''}:${m.Name || ''}`).join('|') : '';
+        let row = itemDetailsGroup.querySelector(`[data-metadata-type="${type}"]`);
+
+        if (row && row._metaKey === key) {
+            continue;
+        }
+
+        if (!items?.length) {
+            if (row) {
+                row.remove();
+            }
+            continue;
+        }
+
+        if (!row) {
+            row = document.createElement('div');
+            row.dataset.metadataType = type;
+            itemDetailsGroup.appendChild(row);
+        }
+
+        row._metaKey = key;
+        const label = getMetadataLabel(type, items.length) || '';
+        const routeType = getMetadataRouteType(type, context);
+        const linksHtml = items.map((metadataItem, index) => {
+            const href = appRouter.getRouteUrl({
+                Id: metadataItem.Id,
+                Name: metadataItem.Name,
+                Type: routeType,
+                ServerId: item.ServerId
+            }, { context });
+            const sep = index > 0 ? ', ' : '';
+            return `<span>${sep}<a is="emby-linkbutton" href="${escapeHtml(href)}" class="button-link" style="color: inherit;">${escapeHtml(metadataItem.Name || '')}</a></span>`;
+        }).join('');
+
+        row.innerHTML = `<div class="detailsGroupItem"><div class="label">${escapeHtml(label)}</div><div class="focuscontainer-x">${linksHtml}</div></div>`;
+    }
+}
+
+function renderDetails(page, instance, item, apiClient, context) {
+    const metadataTypes = [
+        BaseItemKind.Genre,
+        BaseItemKind.Studio,
+        PersonKind.Author,
+        PersonKind.Creator,
+        PersonKind.Director,
+        PersonKind.Writer
+    ];
+    renderMetadataRows(page, item, metadataTypes);
 
     renderItemCollections(page, item, apiClient, context);
     renderSimilarItems(page, item, context);
@@ -1977,17 +2085,7 @@ export default function (view, params) {
         }
         renderTags(page, item);
         renderSeriesAirTime(page, item);
-        const itemDetailsGroup = page.querySelector('.itemDetailsGroup');
-        if (itemDetailsGroup) {
-            unmount(self);
-            itemDetailsGroup.innerHTML = '';
-            for (const type of [BaseItemKind.Genre, BaseItemKind.Studio]) {
-                const renderTarget = document.createElement('div');
-                const unmountMethod = renderComponent(ItemDetailsMetadataList, { type, item, context: inferContext(item) }, renderTarget);
-                self._unmount.push(unmountMethod);
-                itemDetailsGroup.appendChild(renderTarget);
-            }
-        }
+        renderMetadataRows(page, item, [BaseItemKind.Genre, BaseItemKind.Studio]);
         reloadPlayButtons(page, item);
         reloadUserDataButtons(page, item);
         setTrailerButtonVisibility(page, item);

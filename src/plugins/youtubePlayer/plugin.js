@@ -51,6 +51,7 @@ function createMediaElement(instance, options) {
 
                 if (options.fullscreen) {
                     document.body.classList.add('hide-scroll');
+                    document.documentElement.classList.add('hide-scroll');
                 }
 
                 if (options.fullscreen && playerDlg.animate && !browser.mobile && !isLowPerf()) {
@@ -65,6 +66,7 @@ function createMediaElement(instance, options) {
             // we need to hide scrollbar when starting playback from page with animated background
             if (options.fullscreen) {
                 document.body.classList.add('hide-scroll');
+                document.documentElement.classList.add('hide-scroll');
             }
 
             resolve(dlg.querySelector('#player'));
@@ -233,6 +235,7 @@ class YoutubePlayer {
     destroy() {
         setBackdropTransparency(TRANSPARENCY_LEVEL.None);
         document.body.classList.remove('hide-scroll');
+        document.documentElement.classList.remove('hide-scroll');
 
         const dlg = this.videoDialog;
         if (dlg) {

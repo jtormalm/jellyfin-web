@@ -2,6 +2,8 @@ import { QueryCache, QueryClient } from '@tanstack/react-query';
 import type { PersistedClient, Persister } from '@tanstack/react-query-persist-client';
 import { get, set, del } from 'idb-keyval';
 
+import { isLowPerf } from 'utils/lowPerf';
+
 // TODO: Move this file to lib/query
 
 /** HTTP status code for unauthorized requests. */
@@ -60,17 +62,68 @@ queryClient = new QueryClient({
     }
 });
 
+const LOW_PERF_PERSIST_INTERVAL = 10 * 1000;
+
 /** Create an IndexedDB persister for react-query-persist-client. Uses idb-keyval for simplicity. */
-const createIDBPersister = (idbValidKey: IDBValidKey = 'query-cache') => ({
-    persistClient: async (client: PersistedClient) => {
-        await set(idbValidKey, client);
-    },
-    restoreClient: () => {
-        return get<PersistedClient>(idbValidKey);
-    },
-    removeClient: async () => {
-        await del(idbValidKey);
+const createIDBPersister = (idbValidKey: IDBValidKey = 'query-cache') => {
+    let pendingClient: PersistedClient | null = null;
+    let persistTimer: ReturnType<typeof setTimeout> | null = null;
+    let lastPersistTime = 0;
+
+    const flush = () => {
+        if (persistTimer) {
+            clearTimeout(persistTimer);
+            persistTimer = null;
+        }
+        const clientToSave = pendingClient;
+        pendingClient = null;
+        if (clientToSave) {
+            lastPersistTime = Date.now();
+            void set(idbValidKey, clientToSave);
+        }
+    };
+
+    const scheduleIdleFlush = () => {
+        persistTimer = null;
+        if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(() => flush(), { timeout: 5000 });
+        } else {
+            setTimeout(flush, 0);
+        }
+    };
+
+    if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && pendingClient) {
+                flush();
+            }
+        });
     }
-} satisfies Persister);
+
+    return {
+        persistClient: async (client: PersistedClient) => {
+            if (!isLowPerf()) {
+                await set(idbValidKey, client);
+                return;
+            }
+            pendingClient = client;
+            if (!persistTimer) {
+                const delay = Math.max(0, LOW_PERF_PERSIST_INTERVAL - (Date.now() - lastPersistTime));
+                persistTimer = setTimeout(scheduleIdleFlush, delay);
+            }
+        },
+        restoreClient: () => {
+            return get<PersistedClient>(idbValidKey);
+        },
+        removeClient: async () => {
+            pendingClient = null;
+            if (persistTimer) {
+                clearTimeout(persistTimer);
+                persistTimer = null;
+            }
+            await del(idbValidKey);
+        }
+    } satisfies Persister;
+};
 
 export const persister = createIDBPersister('jellyfin-query-cache');

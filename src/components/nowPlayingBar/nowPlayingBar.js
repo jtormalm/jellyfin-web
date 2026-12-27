@@ -113,6 +113,7 @@ function getNowPlayingBarHtml() {
 
 function onSlideDownComplete() {
     this.classList.add('hide');
+    document.body.classList.remove('now-playing-bar-visible');
 }
 
 function slideDown(elem) {
@@ -132,6 +133,7 @@ function slideUp(elem) {
     });
 
     elem.classList.remove('hide');
+    document.body.classList.add('now-playing-bar-visible');
 
     // trigger reflow
     void elem.offsetWidth;
