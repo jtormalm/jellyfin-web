@@ -82,8 +82,8 @@ export class NativeSpotlight {
                 <div class="spotlight-buttons"></div>
             </div>
             <div class="spotlight-carousel-dots"></div>
-            <div class="spotlight-nav-hint spotlight-nav-prev" aria-hidden="true">${SVG_CHEVRON_LEFT}</div>
-            <div class="spotlight-nav-hint spotlight-nav-next" aria-hidden="true">${SVG_CHEVRON_RIGHT}</div>
+            <button class="spotlight-nav-hint spotlight-nav-prev" type="button" aria-label="Previous slide">${SVG_CHEVRON_LEFT}</button>
+            <button class="spotlight-nav-hint spotlight-nav-next" type="button" aria-label="Next slide">${SVG_CHEVRON_RIGHT}</button>
             <button class="spotlight-clickzone" type="button" aria-label="View item details"></button>
             <div class="spotlight-empty" style="display:none">Nothing to show</div>
         `;
@@ -101,8 +101,21 @@ export class NativeSpotlight {
         this.plot = container.querySelector('.spotlight-plot');
         this.buttons = container.querySelector('.spotlight-buttons');
         this.dotsContainer = container.querySelector('.spotlight-carousel-dots');
+        this.navPrev = container.querySelector('.spotlight-nav-prev');
+        this.navNext = container.querySelector('.spotlight-nav-next');
         this.clickzone = container.querySelector('.spotlight-clickzone');
         this.emptyElem = container.querySelector('.spotlight-empty');
+
+        if (this.navPrev) {
+            this.navPrev.addEventListener('click', () => {
+                if (this.items.length > 1) this.selectItem(this.currentIndex - 1);
+            });
+        }
+        if (this.navNext) {
+            this.navNext.addEventListener('click', () => {
+                if (this.items.length > 1) this.selectItem(this.currentIndex + 1);
+            });
+        }
 
         if (layoutManager.tv && this.clickzone) {
             this.clickzone.remove();
@@ -733,22 +746,43 @@ export class NativeSpotlight {
 
         const isLeft = event.key === 'ArrowLeft' || event.key === 'Left' || event.keyCode === 37;
         const isRight = event.key === 'ArrowRight' || event.key === 'Right' || event.keyCode === 39;
-        if ((isLeft || isRight) && this.items.length > 1 && this.container?.contains(active)) {
-            if (isLeft && active.classList.contains('spotlight-btn-play')) {
+        const isDown = event.key === 'ArrowDown' || event.key === 'Down' || event.keyCode === 40;
+
+        if (active === this.navPrev && isLeft && this.items.length > 1) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.selectItem(this.currentIndex - 1);
+            return;
+        }
+        if (active === this.navPrev && isRight && this.navNext) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.navNext.focus({ preventScroll: true });
+            return;
+        }
+        if (active === this.navNext && isRight && this.items.length > 1) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.selectItem(this.currentIndex + 1);
+            return;
+        }
+        if (active === this.navNext && isLeft && this.navPrev) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.navPrev.focus({ preventScroll: true });
+            return;
+        }
+        if ((active === this.navPrev || active === this.navNext) && isDown) {
+            const playButton = this.buttons?.querySelector('.spotlight-btn-play');
+            if (playButton && playButton.offsetParent !== null) {
                 event.preventDefault();
                 event.stopPropagation();
-                this.selectItem(this.currentIndex - 1);
-                return;
-            }
-            if (isRight && active.classList.contains('spotlight-btn-info')) {
-                event.preventDefault();
-                event.stopPropagation();
-                this.selectItem(this.currentIndex + 1);
+                playButton.focus({ preventScroll: true });
                 return;
             }
         }
 
-        if (event.key !== 'ArrowDown' && event.key !== 'Down' && event.keyCode !== 40) return;
+        if (!isDown) return;
         if (!active.closest('.skinHeader, .MuiAppBar-root')) return;
         const playButton = this.buttons?.querySelector('.spotlight-btn-play');
         if (!playButton || playButton.offsetParent === null) return;

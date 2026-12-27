@@ -347,6 +347,7 @@ class FavoritesTab {
     }
 
     onResume(options) {
+        document.querySelector('.headerBackButton')?.classList.remove('hide');
         const promises = [];
         const view = this.view;
         const elems = this.sectionsContainer.querySelectorAll('.itemsContainer');
@@ -368,6 +369,7 @@ class FavoritesTab {
     }
 
     onPause() {
+        document.querySelector('.headerBackButton')?.classList.add('hide');
         if (this.sectionsContainer) {
             Array.from(this.sectionsContainer.querySelectorAll('.itemsContainer'))
                 .forEach(e => { e.pause(); });

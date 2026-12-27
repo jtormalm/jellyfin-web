@@ -3319,10 +3319,12 @@ body.home-page-active .headerTabs.sectionTabs {
     z-index: 4;
     width: 44px;
     height: 44px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
     color: rgba(255, 255, 255, 0.75);
     background: rgba(0, 0, 0, 0.35);
-    pointer-events: none;
+    cursor: pointer;
     opacity: 0;
     transition: opacity 0.25s ease;
 }
@@ -3337,6 +3339,14 @@ body.home-page-active .headerTabs.sectionTabs {
 
 .layout-tv .spotlight-container.spotlight-focused .spotlight-nav-hint {
     opacity: 1;
+}
+
+.layout-tv .spotlight-nav-hint:focus {
+    opacity: 1;
+    background: #fff !important;
+    color: #111 !important;
+    outline: 3px solid rgba(255, 255, 255, 0.9) !important;
+    outline-offset: 3px;
 }
 
 .spotlight-clickzone {

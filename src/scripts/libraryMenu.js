@@ -43,6 +43,7 @@ function renderHeader() {
     html += '<h3 class="pageTitle" aria-hidden="true"></h3>';
     html += '</div>';
     html += '<div class="headerRight">';
+    html += '<button type="button" is="paper-icon-button-light" class="headerFavoritesButton headerButton headerButtonRight hide"><span class="material-icons favorite" aria-hidden="true"></span></button>';
     html += '<button is="paper-icon-button-light" class="headerSyncButton syncButton headerButton headerButtonRight hide"><span class="material-icons groups" aria-hidden="true"></span></button>';
     html += '<span class="headerSelectedPlayer"></span>';
     html += '<button is="paper-icon-button-light" class="headerAudioPlayerButton audioPlayerButton headerButton headerButtonRight hide"><span class="material-icons music_note" aria-hidden="true"></span></button>';
@@ -68,6 +69,7 @@ function renderHeader() {
     headerCastButton = skinHeader.querySelector('.headerCastButton');
     headerAudioPlayerButton = skinHeader.querySelector('.headerAudioPlayerButton');
     headerSearchButton = skinHeader.querySelector('.headerSearchButton');
+    headerFavoritesButton = skinHeader.querySelector('.headerFavoritesButton');
     headerSyncButton = skinHeader.querySelector('.headerSyncButton');
     currentTimeText = skinHeader.querySelector('.currentTimeText');
 
@@ -107,6 +109,10 @@ function retranslateUi() {
 
     if (mainDrawerButton) {
         mainDrawerButton.title = globalize.translate('Menu');
+    }
+
+    if (headerFavoritesButton) {
+        headerFavoritesButton.title = globalize.translate('Favorites');
     }
 
     if (headerSyncButton) {
@@ -160,6 +166,10 @@ function updateUserInHeader(user) {
             headerSearchButton.classList.remove('hide');
         }
 
+        if (headerFavoritesButton) {
+            headerFavoritesButton.classList.toggle('hide', !layoutManager.tv);
+        }
+
         if (!layoutManager.tv) {
             headerCastButton.classList.remove('hide');
         }
@@ -183,6 +193,10 @@ function updateUserInHeader(user) {
 
         if (headerSearchButton) {
             headerSearchButton.classList.add('hide');
+        }
+
+        if (headerFavoritesButton) {
+            headerFavoritesButton.classList.add('hide');
         }
     }
 
@@ -244,6 +258,12 @@ function bindMenuEvents() {
 
     if (headerSearchButton) {
         headerSearchButton.addEventListener('click', showSearch);
+    }
+
+    if (headerFavoritesButton) {
+        headerFavoritesButton.addEventListener('click', () => {
+            appRouter.show('/home?tab=1');
+        });
     }
 
     headerUserButton.addEventListener('click', onHeaderUserButtonClick);
@@ -789,6 +809,7 @@ let headerUserButton;
 let currentUser;
 let headerCastButton;
 let headerSearchButton;
+let headerFavoritesButton;
 let headerAudioPlayerButton;
 let headerSyncButton;
 let currentTimeText;
