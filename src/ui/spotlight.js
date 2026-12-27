@@ -574,10 +574,11 @@ export class NativeSpotlight {
                 }
             }
 
+            window.__appSplash?.markReady('spotlight');
+
             if (progressive) backdrop = await backdropPromise;
             if (!isCurrent()) return false;
             this.updateBackdrop(backdrop);
-            window.__appSplash?.markReady('spotlight');
             this.queuePreload();
             return true;
         } catch (error) {
