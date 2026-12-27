@@ -3647,6 +3647,10 @@ body:has(#indexPage.homePage:not(.hide)) .headerTabs.sectionTabs {
 }
 
 /* Remove expensive box-shadow and transition repaints during D-pad navigation */
+.low-perf .cardPadder.lazy-hidden-children .cardImageIcon {
+    display: none;
+}
+
 .low-perf .cardBox,
 .low-perf .card:focus .cardBox,
 .low-perf .card:hover .cardBox {

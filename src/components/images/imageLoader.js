@@ -1,6 +1,7 @@
 import Worker from './blurhash.worker.ts'; // eslint-disable-line import/default
 import * as lazyLoader from '../lazyLoader/lazyLoaderIntersectionObserver';
 import * as userSettings from '../../scripts/settings/userSettings';
+import { isLowPerf } from '../../utils/lowPerf';
 import './style.scss';
 
 const worker = new Worker();
@@ -125,7 +126,9 @@ function fillImageElement(elem, url) {
             }
             elem.removeAttribute('data-src');
 
-            if (userSettings.enableFastFadein()) {
+            if (isLowPerf()) {
+                elem.parentNode?.querySelector('.cardPadder')?.classList.add('lazy-hidden-children');
+            } else if (userSettings.enableFastFadein()) {
                 elem.classList.add('lazy-image-fadein-fast');
             } else {
                 elem.classList.add('lazy-image-fadein');
@@ -161,7 +164,7 @@ function emptyImageElement(elem) {
 }
 
 export function lazyChildren(elem) {
-    if (userSettings.enableBlurhash()) {
+    if (!isLowPerf() && userSettings.enableBlurhash()) {
         for (const lazyElem of elem.querySelectorAll('.lazy')) {
             const blurhashstr = lazyElem.getAttribute('data-blurhash');
             if (!lazyElem.classList.contains('blurhashed', 'non-blurhashable') && blurhashstr) {

@@ -3,6 +3,7 @@ import { BlurhashCanvas } from 'react-blurhash';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 import * as userSettings from '../../scripts/settings/userSettings';
+import { isLowPerf } from '../../utils/lowPerf';
 
 const imageStyle: React.CSSProperties = {
     position: 'absolute',
@@ -47,7 +48,7 @@ const Image: FC<ImageProps> = ({
 
     return (
         <div>
-            {!isTransitionComplete && isLoadStarted && blurhash && userSettings.enableBlurhash() && (
+            {!isLowPerf() && !isTransitionComplete && isLoadStarted && blurhash && userSettings.enableBlurhash() && (
                 <BlurhashCanvas
                     hash={blurhash}
                     width= {20}
