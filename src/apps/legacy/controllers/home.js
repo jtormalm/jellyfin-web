@@ -12,14 +12,15 @@ class HomeView extends TabbedView {
 
     onPause() {
         super.onPause(this);
+        document.querySelector('.headerTabs.sectionTabs')?.classList.add('hide');
         document.querySelector('.skinHeader').classList.remove('noHomeButtonHeader');
         document.body.classList.remove('home-page-active');
     }
 
     onResume(options) {
-        super.onResume(this, options);
         document.querySelector('.skinHeader').classList.add('noHomeButtonHeader');
         document.body.classList.add('home-page-active');
+        super.onResume(this, options);
     }
 
     getDefaultTabIndex() {
