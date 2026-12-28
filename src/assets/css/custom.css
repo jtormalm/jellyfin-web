@@ -3393,14 +3393,17 @@ body.home-page-active .headerTabs.sectionTabs {
     .spotlight-carousel-dots {
         bottom: 0px;
     }
+    .spotlight-meta {
+        margin-bottom: 10px;
+    }
     .spotlight-plot {
         max-width: 90vw;
-        margin-bottom: 12px;
+        margin-bottom: 16px;
     }
     .spotlight-logo {
-        max-width: 100vw;
-        max-height: 150px;
-        margin-bottom: 2px;
+        max-width: 65vw;
+        max-height: 100px;
+        margin-bottom: 14px;
     }
 }
 
