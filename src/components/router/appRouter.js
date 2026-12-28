@@ -122,9 +122,11 @@ class AppRouter {
     }
 
     canGoBack(path = history.location.pathname) {
+        const isFavoritesTab = path === '/home' && history.location.search.includes('tab=1');
         if (
             !document.querySelector('.dialogContainer')
             && START_PAGE_PATHS.includes(path)
+            && !isFavoritesTab
         ) {
             return false;
         }
