@@ -18,7 +18,8 @@ import { ConnectionState } from './connectionState';
 import getServerAddress from './utils/getServerAddress';
 
 const DEFAULT_CONNECTION_TIMEOUT = 20000;
-const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending';
+const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending/items';
+const TRENDING_IDS_FALLBACK_URL = 'https://utils.jellyfin.nu/api/trending';
 
 function updateServerInfo(server, systemInfo) {
     server.Name = systemInfo.ServerName;
@@ -589,7 +590,21 @@ export default class ConnectionManager {
                         )
                     };
 
-                    const systemInfoPromise = ajax({
+                    let normalizedPrimaryUrl = primaryUrl;
+                    while (normalizedPrimaryUrl.endsWith('/')) {
+                        normalizedPrimaryUrl = normalizedPrimaryUrl.slice(0, -1);
+                    }
+                    const earlyHomePrefetch = (window.__homePrefetch
+                        && window.__homePrefetch.userId === server.UserId
+                        && window.__homePrefetch.baseUrl === normalizedPrimaryUrl) ?
+                        (() => {
+                            const p = window.__homePrefetch;
+                            window.__homePrefetch = undefined;
+                            return p;
+                        })() :
+                        null;
+
+                    const fetchSystemInfo = () => ajax({
                         type: 'GET',
                         url: `${primaryUrl}/System/Info`,
                         dataType: 'json',
@@ -597,7 +612,11 @@ export default class ConnectionManager {
                         headers: authHeaders
                     });
 
-                    const userPromise = ajax({
+                    const systemInfoPromise = earlyHomePrefetch?.systemInfoPromise ?
+                        earlyHomePrefetch.systemInfoPromise.then((info) => (info?.Version ? info : fetchSystemInfo())) :
+                        fetchSystemInfo();
+
+                    const userPromise = earlyHomePrefetch?.userPromise || ajax({
                         type: 'GET',
                         url: `${primaryUrl}/Users/${encodeURIComponent(server.UserId)}`,
                         dataType: 'json',
@@ -605,7 +624,7 @@ export default class ConnectionManager {
                         headers: authHeaders
                     }).catch(() => null);
 
-                    const displayPrefsPromise = ajax({
+                    const displayPrefsPromise = earlyHomePrefetch?.displayPrefsPromise || ajax({
                         type: 'GET',
                         url: `${primaryUrl}/DisplayPreferences/usersettings?userId=${encodeURIComponent(server.UserId)}&client=emby`,
                         dataType: 'json',
@@ -621,7 +640,8 @@ export default class ConnectionManager {
 
                     if (isHomeRoute) {
                         const encodedUserId = encodeURIComponent(server.UserId);
-                        userViewsPromise = ajax({
+
+                        userViewsPromise = earlyHomePrefetch?.userViewsPromise || ajax({
                             type: 'GET',
                             url: `${primaryUrl}/UserViews?userId=${encodedUserId}`,
                             dataType: 'json',
@@ -630,43 +650,65 @@ export default class ConnectionManager {
                         }).catch(() => null);
 
                         const cwLimit = getContinueWatchingLimit(true);
-                        continueWatchingPromise = ajax({
-                            type: 'GET',
-                            url: `${primaryUrl}/ContinueWatching?limit=${cwLimit}&fields=${encodeURIComponent(CONTINUE_WATCHING_FIELDS_CSV)}&imageTypeLimit=1&enableImageTypes=${encodeURIComponent(HOME_IMAGE_TYPES_CSV)}&enableTotalRecordCount=false`,
-                            dataType: 'json',
-                            timeout: DEFAULT_CONNECTION_TIMEOUT,
-                            headers: authHeaders
-                        }).then((data) => {
-                            if (Array.isArray(data)) return { Items: data, TotalRecordCount: data.length };
-                            if (data && Array.isArray(data.Items)) return data;
-                            return null;
-                        }).catch(() => null);
-
-                        const earlyTrendingPromise = window.__trendingIdsPromise
-                            ? (() => {
-                                const p = window.__trendingIdsPromise;
-                                window.__trendingIdsPromise = undefined;
-                                return p;
-                            })()
-                            : ajax({
+                        const rawCwPromise = (earlyHomePrefetch?.continueWatchingPromise && earlyHomePrefetch.cwLimit >= cwLimit) ?
+                            earlyHomePrefetch.continueWatchingPromise :
+                            ajax({
                                 type: 'GET',
-                                url: TRENDING_API_URL,
-                                dataType: 'json',
-                                timeout: DEFAULT_CONNECTION_TIMEOUT
-                            }).catch(() => null);
-
-                        trendingItemsPromise = earlyTrendingPromise.then((data) => {
-                            const allIds = data?.itemIds || [];
-                            if (!allIds.length) return [];
-                            return ajax({
-                                type: 'GET',
-                                url: `${primaryUrl}/Users/${encodedUserId}/Items?Ids=${encodeURIComponent(allIds.join(','))}&Fields=${encodeURIComponent(SHARED_TRENDING_FIELDS)}&ImageTypeLimit=1&EnableImageTypes=${encodeURIComponent(HOME_IMAGE_TYPES_CSV)}&EnableTotalRecordCount=false`,
+                                url: `${primaryUrl}/ContinueWatching?limit=${cwLimit}&fields=${encodeURIComponent(CONTINUE_WATCHING_FIELDS_CSV)}&imageTypeLimit=1&enableImageTypes=${encodeURIComponent(HOME_IMAGE_TYPES_CSV)}&enableTotalRecordCount=false`,
                                 dataType: 'json',
                                 timeout: DEFAULT_CONNECTION_TIMEOUT,
                                 headers: authHeaders
-                            }).then((res) => {
-                                const byId = new Map((res?.Items || []).map((item) => [item.Id, item]));
-                                return allIds.map((id) => byId.get(id)).filter(Boolean);
+                            });
+                        continueWatchingPromise = rawCwPromise.then((data) => {
+                            if (Array.isArray(data)) {
+                                const items = data.slice(0, cwLimit);
+                                return { Items: items, TotalRecordCount: items.length };
+                            }
+                            if (data && Array.isArray(data.Items)) {
+                                const items = data.Items.slice(0, cwLimit);
+                                return { ...data, Items: items, TotalRecordCount: items.length };
+                            }
+                            return null;
+                        }).catch(() => null);
+
+                        const earlyTrendingPromise = (window.__trendingItemsPromise && window.__trendingItemsUserId === server.UserId) ?
+                            (() => {
+                                const p = window.__trendingItemsPromise;
+                                window.__trendingItemsPromise = undefined;
+                                window.__trendingItemsUserId = undefined;
+                                return p;
+                            })() :
+                            ajax({
+                                type: 'GET',
+                                url: `${TRENDING_API_URL}?userId=${encodedUserId}`,
+                                dataType: 'json',
+                                timeout: DEFAULT_CONNECTION_TIMEOUT,
+                                headers: server.AccessToken ? { 'X-Jellyfin-Token': server.AccessToken } : undefined
+                            }).catch(() => null);
+
+                        trendingItemsPromise = earlyTrendingPromise.then((data) => {
+                            if (data && Array.isArray(data.items)) {
+                                return data.items;
+                            }
+                            return ajax({
+                                type: 'GET',
+                                url: TRENDING_IDS_FALLBACK_URL,
+                                dataType: 'json',
+                                timeout: DEFAULT_CONNECTION_TIMEOUT
+                            }).then((fallbackData) => {
+                                const allIds = fallbackData?.itemIds;
+                                if (!Array.isArray(allIds)) return null;
+                                if (!allIds.length) return [];
+                                return ajax({
+                                    type: 'GET',
+                                    url: `${primaryUrl}/Users/${encodedUserId}/Items?Ids=${encodeURIComponent(allIds.join(','))}&Fields=${encodeURIComponent(SHARED_TRENDING_FIELDS)}&ImageTypeLimit=1&EnableImageTypes=${encodeURIComponent(HOME_IMAGE_TYPES_CSV)}&EnableTotalRecordCount=false`,
+                                    dataType: 'json',
+                                    timeout: DEFAULT_CONNECTION_TIMEOUT,
+                                    headers: authHeaders
+                                }).then((res) => {
+                                    const byId = new Map((res?.Items || []).map((item) => [item.Id, item]));
+                                    return allIds.map((id) => byId.get(id)).filter(Boolean);
+                                });
                             });
                         }).catch(() => null);
                     }

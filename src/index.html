@@ -252,11 +252,98 @@
         })();
 
         (function () {
+            if (typeof XMLHttpRequest !== 'function' || typeof Promise !== 'function') return;
+
             var h = window.location.hash;
-            if ((!h || h === '#/' || h.indexOf('#/home') === 0) && typeof fetch === 'function') {
-                window.__trendingIdsPromise = fetch('https://utils.jellyfin.nu/api/trending')
-                    .then(function (r) { return r.ok ? r.json() : null; })
-                    .catch(function () { return null; });
+            var isHome = !h || h === '#/' || h.indexOf('#/home') === 0;
+            var uid = '';
+            var token = '';
+            var baseUrl = '';
+            try {
+                var creds = JSON.parse(localStorage.getItem('jellyfin_credentials') || 'null');
+                var srv = creds && creds.Servers && creds.Servers[0];
+                if (srv && srv.UserId && srv.AccessToken) {
+                    uid = srv.UserId;
+                    token = srv.AccessToken;
+                    baseUrl = (srv.ManualAddress || srv.LocalAddress || srv.RemoteAddress || '').replace(/\/+$/, '');
+                }
+            } catch (e) { /* ignore storage errors */ }
+
+            if (!uid || !token) return;
+
+            function xhrJson(url, headers) {
+                return new Promise(function (resolve) {
+                    try {
+                        var xhr = new XMLHttpRequest();
+                        xhr.open('GET', url, true);
+                        xhr.timeout = 20000;
+                        if (headers) {
+                            for (var k in headers) {
+                                if (Object.prototype.hasOwnProperty.call(headers, k)) {
+                                    xhr.setRequestHeader(k, headers[k]);
+                                }
+                            }
+                        }
+                        xhr.onload = function () {
+                            if (xhr.status >= 200 && xhr.status < 300) {
+                                try {
+                                    resolve(JSON.parse(xhr.responseText));
+                                } catch (e) {
+                                    resolve(null);
+                                }
+                            } else {
+                                resolve(null);
+                            }
+                        };
+                        xhr.onerror = function () { resolve(null); };
+                        xhr.ontimeout = function () { resolve(null); };
+                        xhr.send();
+                    } catch (e) {
+                        resolve(null);
+                    }
+                });
+            }
+
+            var encUid = encodeURIComponent(uid);
+
+            if (isHome) {
+                var trendingUrl = 'https://utils.jellyfin.nu/api/trending/items?userId=' + encUid;
+                window.__trendingItemsUserId = uid;
+                window.__trendingItemsPromise = xhrJson(trendingUrl, {
+                    'X-Jellyfin-Token': token
+                });
+            }
+
+            if (baseUrl) {
+                var jfHeaders = {
+                    'Authorization': 'MediaBrowser Token="' + token + '"',
+                    'Accept': 'application/json'
+                };
+
+                var prefetch = {
+                    userId: uid,
+                    baseUrl: baseUrl,
+                    systemInfoPromise: xhrJson(baseUrl + '/System/Info', jfHeaders),
+                    userPromise: xhrJson(baseUrl + '/Users/' + encUid, jfHeaders),
+                    displayPrefsPromise: xhrJson(baseUrl + '/DisplayPreferences/usersettings?userId=' + encUid + '&client=emby', jfHeaders)
+                };
+
+                if (isHome) {
+                    var cwFields = 'PrimaryImageAspectRatio,DateCreated,Path,MediaSourceCount,MediaSources,Chapters,Overview,Taglines,OriginalTitle,RemoteTrailers,Genres,Studios,Tags,AirTime';
+                    var imgTypes = 'Primary,Backdrop,Thumb,Logo';
+                    var cwLimit = 16;
+                    prefetch.cwLimit = cwLimit;
+                    prefetch.userViewsPromise = xhrJson(baseUrl + '/UserViews?userId=' + encUid, jfHeaders);
+                    prefetch.continueWatchingPromise = xhrJson(
+                        baseUrl + '/ContinueWatching?limit=' + cwLimit +
+                        '&fields=' + encodeURIComponent(cwFields) +
+                        '&imageTypeLimit=1&enableImageTypes=' + encodeURIComponent(imgTypes) +
+                        '&enableTotalRecordCount=false',
+                        jfHeaders
+                    );
+                }
+
+                window.__homePrefetch = prefetch;
             }
         })();
 
