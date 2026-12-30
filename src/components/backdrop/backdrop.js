@@ -162,13 +162,15 @@ function setBackdropImage(url) {
 function getItemImageUrls(item, imageOptions) {
     imageOptions = imageOptions || {};
 
+    const targetWidth = browser.mobile ? 1280 : 1920;
+    const maxWidth = Math.round(targetWidth / (window.devicePixelRatio || 1));
     const apiClient = ServerConnections.getApiClient(item.ServerId);
     if (item.BackdropImageTags && item.BackdropImageTags.length > 0) {
         return item.BackdropImageTags.map((imgTag, index) => {
-            return apiClient.getScaledImageUrl(item.BackdropItemId || item.Id, Object.assign({ quality: 50 }, imageOptions, {
+            return apiClient.getScaledImageUrl(item.BackdropItemId || item.Id, Object.assign({ quality: 65 }, imageOptions, {
                 type: 'Backdrop',
                 tag: imgTag,
-                maxWidth: dom.getScreenWidth(),
+                maxWidth: maxWidth,
                 index: index
             }));
         });
@@ -176,10 +178,10 @@ function getItemImageUrls(item, imageOptions) {
 
     if (item.ParentBackdropItemId && item.ParentBackdropImageTags?.length) {
         return item.ParentBackdropImageTags.map((imgTag, index) => {
-            return apiClient.getScaledImageUrl(item.ParentBackdropItemId, Object.assign({ quality: 50 }, imageOptions, {
+            return apiClient.getScaledImageUrl(item.ParentBackdropItemId, Object.assign({ quality: 65 }, imageOptions, {
                 type: 'Backdrop',
                 tag: imgTag,
-                maxWidth: dom.getScreenWidth(),
+                maxWidth: maxWidth,
                 index: index
             }));
         });

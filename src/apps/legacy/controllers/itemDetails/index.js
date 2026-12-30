@@ -520,7 +520,25 @@ function setTrailerButtonVisibility(page, item) {
     }
 }
 
+function preloadPlayerBackdrop(item) {
+    if (!item || !playbackManager.canPlay(item)) return;
+    const apiClient = ServerConnections.getApiClient(item.ServerId) || ServerConnections.currentApiClient();
+    if (!apiClient) return;
+    const dpr = window.devicePixelRatio || 1;
+    const targetWidth = browser.mobile ? 1280 : 1920;
+    const url = getItemBackdropImageUrl(apiClient, item, { maxWidth: Math.round(targetWidth / dpr), quality: 65 }, false);
+    if (url && preloadPlayerBackdrop._lastUrl !== url) {
+        preloadPlayerBackdrop._lastUrl = url;
+        const img = new Image();
+        img.src = url;
+    }
+}
+
 function renderBackdrop(page, item) {
+    if (layoutManager.tv) {
+        preloadPlayerBackdrop(item);
+    }
+
     if (!layoutManager.mobile && dom.getWindowSize().innerWidth >= 1000) {
         const isBannerEnabled = !layoutManager.tv && userSettings.detailsBanner();
         // If backdrops are disabled, but the header banner is enabled, add a class to the page to disable the transparency
@@ -546,7 +564,9 @@ function renderHeaderBackdrop(page, item, apiClient) {
     let hasbackdrop = false;
     const itemBackdropElement = page.querySelector('#itemBackdrop');
 
-    const imgUrl = getItemBackdropImageUrl(apiClient, item, { maxWidth: dom.getScreenWidth() }, false);
+    const dpr = window.devicePixelRatio || 1;
+    const targetWidth = browser.mobile ? 1280 : 1920;
+    const imgUrl = getItemBackdropImageUrl(apiClient, item, { maxWidth: Math.round(targetWidth / dpr), quality: 65 }, false);
 
     if (imgUrl) {
         imageLoader.lazyImage(itemBackdropElement, imgUrl);
@@ -749,7 +769,7 @@ function showRecordingFields(instance, page, item, user) {
     }
 }
 
-function renderLinks(page, item) {
+function renderLinks(page, item, isPreview = false) {
     const externalLinksElem = page.querySelector('.itemExternalLinks');
 
     const links = [];
@@ -779,11 +799,14 @@ function renderLinks(page, item) {
         html.push(links.join(', '));
     }
 
-    externalLinksElem.innerHTML = html.join(', ');
-
     if (html.length) {
+        externalLinksElem.innerHTML = html.join(', ');
+        externalLinksElem.classList.remove('hide');
+    } else if (isPreview && item.ExternalUrls === undefined) {
+        externalLinksElem.innerHTML = '<span class="itemExternalLinksSkeleton"></span><span class="itemExternalLinksSkeleton"></span>';
         externalLinksElem.classList.remove('hide');
     } else {
+        externalLinksElem.innerHTML = '';
         externalLinksElem.classList.add('hide');
     }
 }
@@ -1481,6 +1504,57 @@ function renderTags(page, item) {
     }
 }
 
+/** The number of episodes to add at once on slow devices. The first ones more than fill the screen. */
+const FIRST_EPISODES = 8;
+const EPISODES_PER_STEP = 15;
+
+/** The pages that are hidden or being closed. */
+const inactivePages = new WeakSet();
+
+/** Shows the first episodes right away on slow devices, and adds the others in small steps. */
+function renderEpisodeList(page, container, episodes) {
+    const getHtml = items => listView.getListViewHtml({
+        items,
+        showIndexNumber: false,
+        enableOverview: true,
+        enablePlayedButton: !layoutManager.mobile,
+        infoButton: !layoutManager.mobile,
+        imageSize: 'large',
+        enableSideMediaInfo: false,
+        highlight: false,
+        action: !layoutManager.desktop ? 'link' : 'none',
+        imagePlayButton: true,
+        includeParentInfoInTitle: false
+    });
+
+    const firstCount = isLowPerf() ? FIRST_EPISODES : episodes.length;
+    container.innerHTML = getHtml(episodes.slice(0, firstCount));
+    imageLoader.lazyChildren(container);
+
+    const steps = [];
+    for (let i = firstCount; i < episodes.length; i += EPISODES_PER_STEP) {
+        steps.push(() => {
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = getHtml(episodes.slice(i, i + EPISODES_PER_STEP));
+            const added = Array.from(wrapper.children);
+            const fragment = document.createDocumentFragment();
+            added.forEach(element => {
+                fragment.appendChild(element);
+            });
+            container.appendChild(fragment);
+            added.forEach(element => {
+                imageLoader.lazyChildren(element);
+            });
+        });
+    }
+
+    const lastElement = container.lastElementChild;
+    if (steps.length) {
+        // Stop when the page is closed or the list is replaced
+        runInSteps(steps, () => document.body.contains(lastElement), () => inactivePages.has(page));
+    }
+}
+
 function renderChildren(page, item) {
     const childrenCollapsible = page.querySelector(LIST_VIEW_TYPES.includes(item.Type) ? '#listChildrenCollapsible' : '#childrenCollapsible');
     const childrenItemsContainer = childrenCollapsible.querySelector('.itemsContainer');
@@ -1580,20 +1654,6 @@ function renderChildren(page, item) {
                     allowBottomPadding: !scrollX,
                     includeParentInfoInTitle: false
                 });
-            } else if (item.Type === 'Season') {
-                html = listView.getListViewHtml({
-                    items: result.Items,
-                    showIndexNumber: false,
-                    enableOverview: true,
-                    enablePlayedButton: !layoutManager.mobile,
-                    infoButton: !layoutManager.mobile,
-                    imageSize: 'large',
-                    enableSideMediaInfo: false,
-                    highlight: false,
-                    action: !layoutManager.desktop ? 'link' : 'none',
-                    imagePlayButton: true,
-                    includeParentInfoInTitle: false
-                });
             }
         }
 
@@ -1620,8 +1680,12 @@ function renderChildren(page, item) {
         if (layoutManager.mobile) {
             childrenItemsContainer.classList.remove('padded-right');
         }
-        childrenItemsContainer.innerHTML = html;
-        imageLoader.lazyChildren(childrenItemsContainer);
+        if (item.Type === 'Season') {
+            renderEpisodeList(page, childrenItemsContainer, result.Items);
+        } else {
+            childrenItemsContainer.innerHTML = html;
+            imageLoader.lazyChildren(childrenItemsContainer);
+        }
         if (item.Type == 'BoxSet') {
             const collectionItemTypes = [{
                 name: globalize.translate('Movies'),
@@ -2081,7 +2145,7 @@ export default function (view, params) {
         renderTagline(page, item);
         renderOverview(page, item);
         if (!layoutManager.tv && appHost.supports(AppFeature.ExternalLinks)) {
-            renderLinks(page, item);
+            renderLinks(page, item, true);
         }
         renderTags(page, item);
         renderSeriesAirTime(page, item);
@@ -2359,6 +2423,7 @@ export default function (view, params) {
         view.addEventListener('viewshow', function (e) {
             const page = this;
             self._isActive = true;
+            inactivePages.delete(view);
 
             libraryMenu.setTransparentMenu(!layoutManager.mobile);
 
@@ -2385,6 +2450,7 @@ export default function (view, params) {
         });
         view.addEventListener('viewbeforehide', function () {
             self._isActive = false;
+            inactivePages.add(view);
             itemShortcuts.off(view.querySelector('.nameContainer'));
             self._unsubscribeUserData?.();
             self._unsubscribeUserData = null;

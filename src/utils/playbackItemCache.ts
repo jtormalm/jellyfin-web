@@ -4,6 +4,22 @@ let cachedUserId: string | null = null;
 const itemsById = new Map<string, BaseItemDto>();
 const posterItemsById = new Map<string, BaseItemDto>();
 
+/** Items without the fields for the details page. Caching them would make that page open half empty. */
+const partialItems = new WeakSet<BaseItemDto>();
+
+export function markAsPartial(items: BaseItemDto[]): void {
+    for (const item of items) {
+        partialItems.add(item);
+    }
+}
+
+function ensureMediaStreams(item: BaseItemDto): void {
+    if (!item.MediaStreams && item.MediaSources?.length) {
+        const main = item.MediaSources.find(source => source.Id === item.Id) ?? item.MediaSources[0];
+        item.MediaStreams = main.MediaStreams;
+    }
+}
+
 export function cachePlaybackItems(
     userId: string | null | undefined,
     items: BaseItemDto[] | null | undefined
@@ -15,7 +31,8 @@ export function cachePlaybackItems(
         cachedUserId = userId;
     }
     for (const item of items) {
-        if (!item?.Id) continue;
+        if (!item?.Id || partialItems.has(item)) continue;
+        ensureMediaStreams(item);
         const existingPoster = posterItemsById.get(item.Id);
         const mergedPoster: BaseItemDto = existingPoster ?
             {

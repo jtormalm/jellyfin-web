@@ -10,6 +10,7 @@ import merge from 'lodash-es/merge';
 import Screenfull from 'screenfull';
 
 import Events from '../../utils/events.ts';
+import browser from '../../scripts/browser';
 import datetime from '../../scripts/datetime';
 import appSettings from '../../scripts/settings/appSettings';
 import itemHelper from '../itemHelper';
@@ -2922,7 +2923,8 @@ export class PlaybackManager {
 
         function getPosterBackdropUrl(apiClient, item) {
             const dpr = window.devicePixelRatio || 1;
-            return getItemBackdropImageUrl(apiClient, item, { maxWidth: Math.round(1280 / dpr), quality: 65 }, false);
+            const targetWidth = browser.mobile ? 1280 : 1920;
+            return getItemBackdropImageUrl(apiClient, item, { maxWidth: Math.round(targetWidth / dpr), quality: 65 }, false);
         }
 
         function createStreamInfo(apiClient, type, item, mediaSource, startPosition, player) {

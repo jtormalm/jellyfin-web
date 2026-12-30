@@ -3,21 +3,15 @@ import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type'
 
 export const HOME_PREVIEW_FIELDS: ItemFields[] = [
     ItemFields.MediaSources,
-    ItemFields.MediaStreams,
-    ItemFields.Trickplay,
     ItemFields.Chapters,
     ItemFields.Overview,
     ItemFields.Taglines,
     ItemFields.OriginalTitle,
-    ItemFields.LocalTrailerCount,
     ItemFields.RemoteTrailers,
     ItemFields.Genres,
     ItemFields.Studios,
     ItemFields.Tags,
-    ItemFields.AirTime,
-    // The server needs ProviderIds loaded to build ExternalUrls
-    ItemFields.ProviderIds,
-    ItemFields.ExternalUrls
+    ItemFields.AirTime
 ];
 
 export const HOME_PREVIEW_FIELDS_CSV = HOME_PREVIEW_FIELDS.join(',');

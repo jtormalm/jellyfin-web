@@ -138,10 +138,33 @@ export default function (view) {
         }
 
         // Update trickplay data
+        const mediaSourceId = currentPlayer.streamInfo.mediaSource.Id;
+        updateTrickplayResolution(item, mediaSourceId);
+
+        if (item.Trickplay === undefined && item.Id && item.MediaType === 'Video' && item.Type !== 'TvChannel' && item.Type !== 'Program') {
+            const apiClient = ServerConnections.getApiClient(item.ServerId);
+            const userId = apiClient?.getCurrentUserId();
+            if (apiClient && userId) {
+                apiClient.getItems(userId, {
+                    Ids: item.Id,
+                    Fields: 'Trickplay'
+                }).then((result) => {
+                    const fetched = result?.Items?.[0];
+                    if (currentItem?.Id === item.Id && currentPlayer?.streamInfo?.mediaSource?.Id === mediaSourceId) {
+                        currentItem.Trickplay = fetched?.Trickplay || null;
+                        updateTrickplayResolution(currentItem, mediaSourceId);
+                    }
+                }).catch(() => {
+                    // Show no previews if trickplay fails to load
+                });
+            }
+        }
+    }
+
+    function updateTrickplayResolution(item, mediaSourceId) {
         trickplayResolution = null;
 
-        const mediaSourceId = currentPlayer.streamInfo.mediaSource.Id;
-        const trickplayResolutions = item.Trickplay?.[mediaSourceId];
+        const trickplayResolutions = item?.Trickplay?.[mediaSourceId];
         if (trickplayResolutions) {
             // Prefer highest resolution <= 20% of total screen resolution width
             let bestWidth;
