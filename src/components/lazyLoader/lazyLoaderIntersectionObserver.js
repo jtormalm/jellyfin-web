@@ -1,5 +1,6 @@
-
 import { isLowPerf } from 'utils/lowPerf';
+
+import { SimpleObserver } from './simpleObserver';
 
 export class LazyLoader {
     constructor(options) {
@@ -9,8 +10,10 @@ export class LazyLoader {
     createObserver() {
         const callback = this.options.callback;
 
-        if (isLowPerf() && typeof IntersectionObserver !== 'undefined' && IntersectionObserver.prototype) {
-            IntersectionObserver.prototype.USE_MUTATION_OBSERVER = false;
+        // Only the polyfill has this function
+        if (isLowPerf() && IntersectionObserver.prototype._checkForIntersections) {
+            this.observer = new SimpleObserver(callback);
+            return;
         }
 
         const newObserver = new IntersectionObserver(

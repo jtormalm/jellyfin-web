@@ -1,7 +1,7 @@
 import { buildCustomColorScheme } from 'themes/utils';
 
 /** The "Purple Haze" color scheme. */
-const theme = buildCustomColorScheme({
+const getTheme = () => buildCustomColorScheme({
     palette: {
         background: {
             default: '#230c33',
@@ -43,4 +43,4 @@ const theme = buildCustomColorScheme({
     }
 });
 
-export default theme;
+export default getTheme;

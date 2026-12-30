@@ -1,7 +1,7 @@
 import { buildCustomColorScheme } from 'themes/utils';
 
 /** The "Blue Radiance" color scheme. */
-const theme = buildCustomColorScheme({
+const getTheme = () => buildCustomColorScheme({
     palette: {
         background: {
             default: '#033361',
@@ -29,4 +29,4 @@ const theme = buildCustomColorScheme({
     }
 });
 
-export default theme;
+export default getTheme;

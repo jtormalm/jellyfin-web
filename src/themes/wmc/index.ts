@@ -1,7 +1,7 @@
 import { buildCustomColorScheme } from 'themes/utils';
 
 /** The Windows Media Center inspired color scheme. */
-const theme = buildCustomColorScheme({
+const getTheme = () => buildCustomColorScheme({
     palette: {
         background: {
             default: '#0f3562',
@@ -29,4 +29,4 @@ const theme = buildCustomColorScheme({
     }
 });
 
-export default theme;
+export default getTheme;

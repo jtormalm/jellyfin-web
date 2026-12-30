@@ -192,7 +192,7 @@ const config = {
         rules: [
             {
                 enforce: 'pre',
-                test: /[\\/]core-js[\\/](internals[\\/]to-(string|property-key)|modules[\\/]es\.symbol\.constructor)\.js$/,
+                test: /[\\/]core-js[\\/](internals[\\/](to-(string|property-key)|create-property|regexp-exec)|modules[\\/]es\.(symbol\.constructor|regexp\.(constructor|test)|string\.replace))\.js$/,
                 use: [ path.resolve(__dirname, 'webpack.coreJsFastPathLoader.js') ]
             },
             {
@@ -267,6 +267,8 @@ const config = {
                     path.resolve(__dirname, 'node_modules/usehooks-ts'),
                     path.resolve(__dirname, 'src')
                 ],
+                // Babel would add core-js imports to it, but it has to save the native functions before core-js loads
+                exclude: [ path.resolve(__dirname, 'src/lib/legacy/nativeBuiltins.js') ],
                 use: [{
                     loader: 'babel-loader',
                     options: {

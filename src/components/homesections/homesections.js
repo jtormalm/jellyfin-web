@@ -4,7 +4,9 @@ import { getUserViewsQuery } from 'hooks/api/useUserViews';
 import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import Dashboard from 'utils/dashboard';
+import { isLowPerf } from 'utils/lowPerf';
 import { queryClient } from 'utils/query/queryClient';
+import { afterPaint, runInSteps } from 'utils/scheduling';
 
 import { loadRecordings } from './sections/activeRecordings';
 import { loadLibraryButtons } from './sections/libraryButtons';
@@ -24,6 +26,9 @@ import './homesections.scss';
 
 const MAX_SECTIONS = 10;
 const MAX_SECTIONS_TV = MAX_SECTIONS + 1; // TV layout can have an extra section to ensure a library section is always visible
+
+/** The number of sections to load right away on slow devices. The others start below the screen. */
+const FIRST_SECTIONS_LOW_PERF = 1;
 
 export function getDefaultSection(index) {
     if (index < 0 || index > DEFAULT_SECTIONS.length) return '';
@@ -49,6 +54,37 @@ function getAllSectionsToShow() {
     return sections;
 }
 
+/**
+ * Loads the sections that start below the screen once Home is visible, one at a time. On old TVs they would otherwise
+ * keep the splash screen up for much longer.
+ */
+function loadSectionsBelowScreen(elem, loaders) {
+    const firstSection = elem.firstElementChild;
+    const isCurrent = () => elem.contains(firstSection);
+    const steps = loaders.map((load, index) => () => {
+        const section = elem.querySelector('.section' + (FIRST_SECTIONS_LOW_PERF + index));
+        load()
+            // Timeout for polyfilled CustomElements (webOS 1.2)
+            .then(() => new Promise((resolve) => setTimeout(resolve, 0)))
+            .then(() => resume(section, { refresh: true }))
+            .catch(err => {
+                console.error('[homesections] failed to load section', err);
+            });
+    });
+
+    // The splash screen doesn't have to wait for them
+    window.__appSplash?.markReady('trending');
+
+    const start = () => {
+        void afterPaint().then(() => runInSteps(steps, isCurrent));
+    };
+    if (window.__appSplash?.whenHidden) {
+        window.__appSplash.whenHidden(start);
+    } else {
+        start();
+    }
+}
+
 export function loadSections(elem, apiClient, user, userSettings) {
     const api = ServerConnections.getApi(apiClient.serverId());
     const userId = user.Id || apiClient.getCurrentUserId();
@@ -68,10 +104,14 @@ export function loadSections(elem, apiClient, user, userSettings) {
                 elem.innerHTML = html;
                 elem.classList.add('homeSectionsContainer');
 
-                const promises = getAllSectionsToShow()
-                    .map((section, index) => (
+                const loaders = getAllSectionsToShow()
+                    .map((section, index) => () => (
                         loadSection(elem, apiClient, user, userSettings, userViews, section, index)
                     ));
+                if (isLowPerf()) {
+                    loadSectionsBelowScreen(elem, loaders.splice(FIRST_SECTIONS_LOW_PERF));
+                }
+                const promises = loaders.map(load => load());
 
                 return Promise.all(promises)
                     // Timeout for polyfilled CustomElements (webOS 1.2)

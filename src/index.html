@@ -120,7 +120,7 @@
             pointer-events: none;
         }
 
-        body:has(#appSplash:not(.appSplash-hidden)) .docspinner {
+        #appSplash:not(.appSplash-hidden) ~ .docspinner {
             display: none !important;
         }
     </style>
@@ -171,6 +171,12 @@
             var homeTimer = null;
             var minShowTimer = null;
             var fadeTimer = null;
+            var hiddenCallbacks = [];
+            function runHiddenCallbacks() {
+                var callbacks = hiddenCallbacks;
+                hiddenCallbacks = [];
+                callbacks.forEach(function (callback) { setTimeout(callback, 0); });
+            }
             function clearTimers() {
                 if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
                 if (homeTimer) { clearTimeout(homeTimer); homeTimer = null; }
@@ -181,9 +187,15 @@
                 if (dismissed) return;
                 dismissed = true;
                 clearTimers();
+                runHiddenCallbacks();
                 var el = document.getElementById('appSplash');
                 if (!el) return;
                 el.classList.add('appSplash-hidden');
+                // Fading the whole screen is slow on old TVs, right when Home has to be drawn for the first time
+                if (document.documentElement.classList.contains('low-perf')) {
+                    el.style.display = 'none';
+                    return;
+                }
                 fadeTimer = setTimeout(function () {
                     fadeTimer = null;
                     if (dismissed && el) el.style.display = 'none';
@@ -230,7 +242,12 @@
                         hideAfterMinTime();
                     }
                 },
-                dismiss: hide
+                dismiss: hide,
+                /** Runs the callback once the splash screen is gone. */
+                whenHidden: function (callback) {
+                    hiddenCallbacks.push(callback);
+                    if (dismissed) runHiddenCallbacks();
+                }
             };
         })();
 

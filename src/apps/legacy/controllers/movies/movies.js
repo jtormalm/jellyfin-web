@@ -7,6 +7,7 @@ import cardBuilder from 'components/cardbuilder/cardBuilder';
 import globalize from 'lib/globalize';
 import Events from 'utils/events';
 import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
+import { getLibraryItems } from 'utils/libraryItems';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { getFilterStatus, setFilterStatus } from 'components/filterdialog/filterIndicator';
 
@@ -25,11 +26,15 @@ export default function (view, params, tabContent, options) {
         itemsContainer.innerHTML = '';
     };
 
-    function fetchData() {
+    const fetchData = () => {
         isLoading = true;
         loading.show();
-        return ApiClient.getItems(ApiClient.getCurrentUserId(), query);
-    }
+        // The list view shows some of the fields that load later
+        if (this.getCurrentViewStyle() == 'List') {
+            return ApiClient.getItems(ApiClient.getCurrentUserId(), query);
+        }
+        return getLibraryItems(ApiClient, query, () => document.body.contains(tabContent));
+    };
 
     function playAll() {
         ApiClient.getItem(ApiClient.getCurrentUserId(), params.topParentId).then(function (item) {

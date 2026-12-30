@@ -1,7 +1,7 @@
 import { buildCustomColorScheme } from 'themes/utils';
 
 /** The Apple TV inspired color scheme. */
-const theme = buildCustomColorScheme({
+const getTheme = () => buildCustomColorScheme({
     palette: {
         mode: 'light',
         background: {
@@ -40,4 +40,4 @@ const theme = buildCustomColorScheme({
     }
 });
 
-export default theme;
+export default getTheme;

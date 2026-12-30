@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@mui/material/styles';
-import React from 'react';
+import React, { memo } from 'react';
 import {
     RouterProvider,
     createHashRouter,
@@ -16,7 +16,7 @@ import Backdrop from 'components/Backdrop';
 import layoutManager from 'components/layoutManager';
 import BangRedirect from 'components/router/BangRedirect';
 import { createRouterHistory } from 'components/router/routerHistory';
-import appTheme from 'themes';
+import { useAppTheme } from 'themes';
 import { ThemeStorageManager } from 'themes/themeStorageManager';
 
 const router = createHashRouter([
@@ -42,20 +42,24 @@ export default function RootAppRouter() {
 
 /**
  * Reads the location here instead of in RootAppLayout, so the theme isn't rebuilt on every navigation.
+ * It has no props, so memo() keeps theme changes from rendering it again.
  */
-function RootAppHeader() {
+const RootAppHeader = memo(() => {
     const location = useLocation();
     const isNewLayoutPath = Object.values(DASHBOARD_APP_PATHS)
         .some(path => location.pathname.startsWith(`/${path}`));
 
     return <AppHeader isHidden={layoutManager.modern || isNewLayoutPath} />;
-}
+});
+RootAppHeader.displayName = 'RootAppHeader';
 
 /**
  * Layout component that renders legacy components required on all pages.
  * NOTE: The app will crash if these get removed from the DOM.
  */
 function RootAppLayout() {
+    const appTheme = useAppTheme();
+
     return (
         <ThemeProvider
             theme={appTheme}

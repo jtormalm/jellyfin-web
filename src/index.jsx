@@ -26,6 +26,7 @@ import taskButton from './scripts/taskbutton';
 import { pageClassOn, serverAddress } from './utils/dashboard';
 import Events from './utils/events';
 import { updateApiClientSdk } from 'utils/jellyfin-apiclient/compat';
+import { waitForInputPause } from 'utils/scheduling';
 import { initializeServerConnections } from './scripts/serverNotifications';
 
 import RootApp from './RootApp';
@@ -49,7 +50,7 @@ import './styles/dashboard.scss';
 import './styles/detailtable.scss';
 import './styles/librarybrowser.scss';
 import './assets/css/custom.css';
-import { preloadItemDetailsView, preloadVideoPlayerView } from './components/viewManager/ViewManagerPage';
+import { preloadItemDetailsView, preloadVideoPlayerView, warmUpItemDetailsView } from './components/viewManager/ViewManagerPage';
 
 async function init() {
     // Log current version to console to help out with issue triage and debugging
@@ -140,7 +141,30 @@ build: ${__JF_BUILD_VERSION__}`);
     autoFocuser.enable();
 }
 
+/** On slow devices, load the other pages one by one once Home is visible and no keys are being pressed. */
+async function preloadAfterHome() {
+    await new Promise(resolve => {
+        if (window.__appSplash?.whenHidden) {
+            window.__appSplash.whenHidden(resolve);
+        } else {
+            resolve();
+        }
+    });
+    await waitForInputPause(1500);
+    await warmUpItemDetailsView().catch(err => console.warn('[preload] item details view failed:', err));
+    await waitForInputPause(3000);
+    await preloadVideoPlayerView().catch(err => console.warn('[preload] video player view failed:', err));
+    await waitForInputPause(1500);
+    await import(/* webpackChunkName: "search" */ './apps/legacy/routes/search')
+        .catch(err => console.warn('[preload] search view failed:', err));
+}
+
 function schedulePlayerPreload() {
+    if (isLowPerf()) {
+        void preloadAfterHome();
+        return;
+    }
+
     const runIdle = (fn, timeout) => {
         if (typeof window.requestIdleCallback === 'function') {
             window.requestIdleCallback(fn, { timeout });
@@ -154,12 +178,10 @@ function schedulePlayerPreload() {
             preloadVideoPlayerView().catch(err => console.warn('[preload] video player view failed:', err)),
             preloadItemDetailsView().catch(err => console.warn('[preload] item details view failed:', err))
         ]).finally(() => {
-            if (!isLowPerf()) {
-                runIdle(() => {
-                    import('hls.js/dist/hls.js')
-                        .catch(err => console.warn('[preload] hls.js failed:', err));
-                }, 3000);
-            }
+            runIdle(() => {
+                import('hls.js/dist/hls.js')
+                    .catch(err => console.warn('[preload] hls.js failed:', err));
+            }, 3000);
         });
     }, 1500);
 }

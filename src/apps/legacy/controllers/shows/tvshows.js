@@ -7,6 +7,7 @@ import AlphaPicker from 'components/alphaPicker/alphaPicker';
 import * as userSettings from 'scripts/settings/userSettings';
 import globalize from 'lib/globalize';
 import { HOME_IMAGE_TYPES_CSV, HOME_PREVIEW_FIELDS_CSV } from 'utils/homeFields';
+import { getLibraryItems } from 'utils/libraryItems';
 import Events from 'utils/events';
 import { setFilterStatus } from 'components/filterdialog/filterIndicator';
 
@@ -73,7 +74,11 @@ export default function (view, params, tabContent) {
         const query = getQuery();
         setFilterStatus(page, query);
 
-        ApiClient.getItems(ApiClient.getCurrentUserId(), query).then((result) => {
+        // The list view shows some of the fields that load later
+        const request = this.getCurrentViewStyle() == 'List' ?
+            ApiClient.getItems(ApiClient.getCurrentUserId(), query) :
+            getLibraryItems(ApiClient, query, () => document.body.contains(tabContent));
+        request.then((result) => {
             function onNextPageClick() {
                 if (isLoading) {
                     return;

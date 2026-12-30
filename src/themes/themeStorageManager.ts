@@ -3,6 +3,11 @@ import { StorageManager } from '@mui/material/styles';
 import Events, { type Event } from 'utils/events';
 import { EventType } from 'constants/eventType';
 
+let currentTheme: string | undefined;
+Events.on(document, EventType.THEME_CHANGE, (_e: Event, value: string) => {
+    currentTheme = value;
+});
+
 /**
  * A custom MUI StorageManager.
  *
@@ -16,6 +21,8 @@ export const ThemeStorageManager: StorageManager = () => ({
     subscribe: handler => {
         const wrappedHandler = (_e: Event, value: string) => handler(value);
         Events.on(document, EventType.THEME_CHANGE, wrappedHandler);
+        // MUI subscribes again when a color scheme is added, which is after the change to it
+        if (currentTheme) handler(currentTheme);
         return () => Events.off(document, EventType.THEME_CHANGE, wrappedHandler);
     }
 });

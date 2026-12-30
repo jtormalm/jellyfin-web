@@ -2,6 +2,7 @@ import { Action } from 'history';
 import { FunctionComponent, useEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
+import layoutManager from 'components/layoutManager';
 import globalize from 'lib/globalize';
 import type { RestoreViewFailResponse } from 'types/viewManager';
 
@@ -60,17 +61,41 @@ const importController = (
     }
 };
 
-export const preloadVideoPlayerView = () => importController(
-    AppType.Legacy,
-    'playback/video/index',
-    'playback/video/index.html'
-);
+export const preloadVideoPlayerView = () => Promise.all([
+    importController(
+        AppType.Legacy,
+        'playback/video/index',
+        'playback/video/index.html'
+    ),
+    layoutManager.modern ? import('../../apps/modern/routes/video') : null
+]);
 
 export const preloadItemDetailsView = () => importController(
     AppType.Legacy,
     'itemDetails/index',
     'itemDetails/index.html'
 );
+
+/**
+ * Lays out an invisible, empty details page once. The first layout of its elements and fonts takes much longer than the
+ * following ones on old TVs, so do it while nobody is waiting.
+ */
+export const warmUpItemDetailsView = async () => {
+    const [ , viewHtml ] = await preloadItemDetailsView();
+    const container = document.createElement('div');
+    container.className = 'layoutWarmUp';
+    container.setAttribute('aria-hidden', 'true');
+    container.innerHTML = viewHtml;
+    container.querySelectorAll('.hide').forEach(element => {
+        element.classList.remove('hide');
+    });
+
+    document.body.appendChild(container);
+    // Reading the size makes the browser do the layout now
+    const height = container.offsetHeight;
+    document.body.removeChild(container);
+    return height;
+};
 
 const loadView = async (
     appType: AppType,

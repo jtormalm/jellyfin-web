@@ -122,6 +122,40 @@ const toLocaleTimeStringSupportsLocales = function () {
     return false;
 }();
 
+/** The options that decide if the browser has to add its default fields, see Date.prototype.toLocale*String. */
+const DATE_FIELDS = [ 'weekday', 'year', 'month', 'day' ];
+const TIME_FIELDS = [ 'hour', 'minute', 'second' ];
+const DEFAULT_DATE = { year: 'numeric', month: 'numeric', day: 'numeric' };
+const DEFAULT_TIME = { hour: 'numeric', minute: 'numeric', second: 'numeric' };
+
+const formatters = new Map();
+
+/**
+ * Formats a date or number like its own toLocale*String function does. Those create a new formatter every time, which
+ * takes about 0.4 ms in old browsers and is needed for every card and episode, so keep the formatters.
+ */
+function format(value, locale, options, requiredFields, defaults) {
+    const isNumber = typeof value === 'number';
+    const key = `${isNumber}|${locale}|${requiredFields}|${JSON.stringify(options)}`;
+    let formatter = formatters.get(key);
+    if (!formatter) {
+        if (isNumber) {
+            formatter = new Intl.NumberFormat(locale, options);
+        } else {
+            const hasFields = requiredFields.some(field => options[field] !== undefined);
+            formatter = new Intl.DateTimeFormat(locale, hasFields ? options : { ...options, ...defaults });
+        }
+        formatters.set(key, formatter);
+    }
+    return formatter.format(value);
+}
+
+/** Style options can't be combined with default fields, and invalid dates only work in the original functions. */
+function canUseFormatter(value, options) {
+    return typeof value === 'number'
+        || (value instanceof Date && !isNaN(value) && !options.dateStyle && !options.timeStyle);
+}
+
 function getOptionList(options) {
     const list = [];
 
@@ -146,7 +180,9 @@ export function toLocaleString(date, options) {
         const currentLocale = globalize.getCurrentDateTimeLocale();
 
         if (currentLocale) {
-            return date.toLocaleString(currentLocale, options);
+            return canUseFormatter(date, options) ?
+                format(date, currentLocale, options, [ ...DATE_FIELDS, ...TIME_FIELDS ], { ...DEFAULT_DATE, ...DEFAULT_TIME }) :
+                date.toLocaleString(currentLocale, options);
         }
     }
 
@@ -164,7 +200,9 @@ export function toLocaleDateString(date, options) {
         const currentLocale = globalize.getCurrentDateTimeLocale();
 
         if (currentLocale) {
-            return date.toLocaleDateString(currentLocale, options);
+            return canUseFormatter(date, options) ?
+                format(date, currentLocale, options, DATE_FIELDS, DEFAULT_DATE) :
+                date.toLocaleDateString(currentLocale, options);
         }
     }
 
@@ -196,7 +234,9 @@ export function toLocaleTimeString(date, options) {
         const currentLocale = globalize.getCurrentDateTimeLocale();
 
         if (currentLocale) {
-            return date.toLocaleTimeString(currentLocale, options);
+            return canUseFormatter(date, options) ?
+                format(date, currentLocale, options, TIME_FIELDS, DEFAULT_TIME) :
+                date.toLocaleTimeString(currentLocale, options);
         }
     }
 

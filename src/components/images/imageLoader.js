@@ -4,20 +4,27 @@ import * as userSettings from '../../scripts/settings/userSettings';
 import { isLowPerf } from '../../utils/lowPerf';
 import './style.scss';
 
-const worker = new Worker();
 const targetDic = {};
-worker.addEventListener(
-    'message',
-    ({ data: { pixels, hsh, width, height } }) => {
-        const elems = targetDic[hsh];
-        if (elems?.length) {
-            for (const elem of elems) {
-                drawBlurhash(elem, pixels, width, height);
-            }
-            delete targetDic[hsh];
-        }
+let worker;
+
+/** Starting a worker takes time, and low-perf devices never use it. */
+function getWorker() {
+    if (!worker) {
+        worker = new Worker();
+        worker.addEventListener('message', onBlurhashDecoded);
     }
-);
+    return worker;
+}
+
+function onBlurhashDecoded({ data: { pixels, hsh, width, height } }) {
+    const elems = targetDic[hsh];
+    if (elems?.length) {
+        for (const elem of elems) {
+            drawBlurhash(elem, pixels, width, height);
+        }
+        delete targetDic[hsh];
+    }
+}
 
 export function lazyImage(elem, source = elem.getAttribute('data-src')) {
     if (!source) {
@@ -58,7 +65,7 @@ function itemBlurhashing(target, hash) {
         targetDic[hash] = (targetDic[hash] || []).filter(item => item !== target);
         targetDic[hash].push(target);
 
-        worker.postMessage({
+        getWorker().postMessage({
             hash,
             width,
             height

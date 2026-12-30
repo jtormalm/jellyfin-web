@@ -8,7 +8,7 @@ import { ApiProvider } from 'hooks/useApi';
 import { UserSettingsProvider } from 'hooks/useUserSettings';
 import { useUserTheme } from 'hooks/useUserTheme';
 import { WebConfigProvider } from 'hooks/useWebConfig';
-import appTheme from 'themes';
+import { useAppTheme } from 'themes';
 import { queryClient } from 'utils/query/queryClient';
 
 /**
@@ -55,6 +55,8 @@ const CustomThemeProvider: FC<PropsWithChildren> = ({ children }) => {
 
 /** Component that provides a root context that matches the application root. */
 const RootContext: FC<PropsWithChildren> = ({ children }) => {
+    const appTheme = useAppTheme();
+
     return (
         <QueryClientProvider client={queryClient}>
             <ApiProvider>
