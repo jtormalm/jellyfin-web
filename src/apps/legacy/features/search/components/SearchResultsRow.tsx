@@ -1,8 +1,9 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client';
-import React, { type FC, useEffect, useRef } from 'react';
+import React, { type FC, memo, useEffect, useRef } from 'react';
 
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import type { CardOptions } from 'types/cardOptions';
+import { isLowPerf } from 'utils/lowPerf';
 import 'elements/emby-scroller/emby-scroller';
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 
@@ -24,12 +25,18 @@ interface SearchResultsRowProps {
 
 const SearchResultsRow: FC<SearchResultsRowProps> = ({ title, items = [], cardOptions = {} }) => {
     const element = useRef<HTMLDivElement>(null);
+    const isNew = useRef(true);
 
     useEffect(() => {
         cardBuilder.buildCards(items, {
             itemsContainer: element.current?.querySelector('.itemsContainer'),
             ...cardOptions
         });
+
+        // A new scroller measures itself, doing it here makes the browser lay out the page an extra time per row
+        const isFirst = isNew.current;
+        isNew.current = false;
+        if (isFirst && isLowPerf()) return;
 
         const scrollerEl = element.current?.querySelector('[is="emby-scroller"]') as (HTMLDivElement & { scroller?: { reload: () => void } }) | null;
         scrollerEl?.scroller?.reload();
@@ -44,4 +51,4 @@ const SearchResultsRow: FC<SearchResultsRowProps> = ({ title, items = [], cardOp
     );
 };
 
-export default SearchResultsRow;
+export default memo(SearchResultsRow);

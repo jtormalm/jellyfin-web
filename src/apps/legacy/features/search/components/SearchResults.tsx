@@ -1,4 +1,4 @@
-import React, { type FC } from 'react';
+import React, { type FC, memo, useEffect, useMemo, useState } from 'react';
 import { useSearchItems } from '../api/useSearchItems';
 import globalize from 'lib/globalize';
 import Loading from 'components/loading/LoadingComponent';
@@ -7,6 +7,58 @@ import { CardShape } from 'components/cardbuilder/utils/shape';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { Section } from '../types';
 import { Link } from 'react-router-dom';
+import { isLowPerf } from 'utils/lowPerf';
+import { runInSteps } from 'utils/scheduling';
+
+/** The number of rows to show right away on slow devices. The others start below the screen. */
+const FIRST_ROWS_LOW_PERF = 2;
+
+interface SearchResultsRowsProps {
+    sections: Section[];
+    children?: React.ReactNode;
+}
+
+/** The rows, followed by the children once all rows are there. */
+const SearchResultsRows: FC<SearchResultsRowsProps> = ({ sections, children }) => {
+    const [ visibleRows, setVisibleRows ] = useState(isLowPerf() ? FIRST_ROWS_LOW_PERF : Infinity);
+    const isComplete = visibleRows >= sections.length;
+
+    useEffect(() => {
+        if (isComplete) return;
+
+        // One row per step, starting over from the current row when the sections change
+        let isCurrent = true;
+        runInSteps([ () => setVisibleRows(visibleRows + 1) ], () => isCurrent);
+        return () => {
+            isCurrent = false;
+        };
+    }, [ isComplete, visibleRows ]);
+
+    // The options have to stay the same object, or every render builds all cards again
+    const rows = useMemo(() => sections.map(section => (
+        <SearchResultsRow
+            key={section.title}
+            title={globalize.translate(section.title)}
+            items={section.items}
+            cardOptions={{
+                shape: CardShape.AutoOverflow,
+                scalable: true,
+                showTitle: true,
+                overlayText: false,
+                centerText: true,
+                allowBottomPadding: false,
+                ...section.cardOptions
+            }}
+        />
+    )), [ sections ]);
+
+    return (
+        <div className={'searchResults padded-top padded-bottom-page'}>
+            {rows.slice(0, visibleRows)}
+            {isComplete && children}
+        </div>
+    );
+};
 
 interface SearchResultsProps {
     parentId?: string;
@@ -69,31 +121,11 @@ const SearchResults: FC<SearchResultsProps> = ({
         );
     }
 
-    const renderSection = (section: Section, index: number) => {
-        return (
-            <SearchResultsRow
-                key={`${section.title}-${index}`}
-                title={globalize.translate(section.title)}
-                items={section.items}
-                cardOptions={{
-                    shape: CardShape.AutoOverflow,
-                    scalable: true,
-                    showTitle: true,
-                    overlayText: false,
-                    centerText: true,
-                    allowBottomPadding: false,
-                    ...section.cardOptions
-                }}
-            />
-        );
-    };
-
     return (
-        <div className={'searchResults padded-top padded-bottom-page'}>
-            {data.map((section, index) => renderSection(section, index))}
+        <SearchResultsRows key={trimmedQuery} sections={data}>
             {renderRequestBanner()}
-        </div>
+        </SearchResultsRows>
     );
 };
 
-export default SearchResults;
+export default memo(SearchResults);

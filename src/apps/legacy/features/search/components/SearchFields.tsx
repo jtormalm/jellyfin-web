@@ -1,4 +1,4 @@
-import React, { type ChangeEvent, type FC, useCallback, useRef } from 'react';
+import React, { type ChangeEvent, type FC, useCallback, useEffect, useRef } from 'react';
 import AlphaPicker from 'components/alphaPicker/AlphaPickerComponent';
 import Input from 'elements/emby-input/Input';
 import globalize from 'lib/globalize';
@@ -33,6 +33,44 @@ const SearchFields: FC<SearchFieldsProps> = ({
     const onChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
         onSearch(e.target.value);
     }, [ onSearch ]);
+
+    useEffect(() => {
+        if (!layoutManager.tv) return;
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key !== 'ArrowDown' && e.key !== 'Down' && e.keyCode !== 40) return;
+
+            const active = document.activeElement as HTMLElement | null;
+            if (!active) return;
+
+            const page = inputRef.current?.closest('.page');
+            if (!page) return;
+
+            const alphaPicker = page.querySelector('.alphaPicker');
+            const isFromInput = active === inputRef.current && !alphaPicker;
+            let isFromBottomOfAlphaPicker = false;
+            if (alphaPicker && alphaPicker.contains(active)) {
+                const activeRect = active.getBoundingClientRect();
+                const buttons = alphaPicker.querySelectorAll<HTMLElement>('button');
+                isFromBottomOfAlphaPicker = !Array.from(buttons).some(
+                    btn => btn.getBoundingClientRect().top > activeRect.bottom - 2
+                );
+            }
+            if (!isFromInput && !isFromBottomOfAlphaPicker) return;
+
+            const firstResult = page.querySelector<HTMLElement>('.searchResults .card[tabindex], .searchResults .card');
+            if (firstResult && firstResult.offsetParent !== null) {
+                e.preventDefault();
+                e.stopPropagation();
+                firstResult.focus();
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown, true);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown, true);
+        };
+    }, []);
 
     return (
         <div className='padded-left padded-right searchFields'>

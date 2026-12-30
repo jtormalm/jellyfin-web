@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import React, { FunctionComponent, memo } from 'react';
 
 import Loading from 'components/loading/LoadingComponent';
 import { appRouter } from 'components/router/appRouter';
@@ -45,4 +45,5 @@ const SearchSuggestions: FunctionComponent<SearchSuggestionsProps> = ({ parentId
     );
 };
 
-export default SearchSuggestions;
+// Without memo it renders again for every letter that is typed
+export default memo(SearchSuggestions);
