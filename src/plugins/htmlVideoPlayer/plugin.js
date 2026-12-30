@@ -1829,8 +1829,8 @@ export class HtmlVideoPlayer {
             let html = '';
             const cssClass = 'htmlvideoplayer';
 
-            // Can't autoplay in these browsers so we need to use the full controls, at least until playback starts
-            if (!appHost.supports(AppFeature.HtmlVideoAutoplay)) {
+            // Can't autoplay in legacy iOS (<10, where play() doesn't return a Promise) so show native controls up front
+            if (!appHost.supports(AppFeature.HtmlVideoAutoplay) && browser.iOS && (browser.iosVersion || 10) < 10) {
                 html += '<video class="' + cssClass + '" preload="metadata" autoplay="autoplay" controls="controls" webkit-playsinline playsinline>';
             } else if (browser.web0s) {
                 // in webOS, setting preload auto allows resuming videos

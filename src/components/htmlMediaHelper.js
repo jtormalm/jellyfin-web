@@ -203,7 +203,8 @@ export function playWithPromise(elem, onErrorFn) {
                 // safari uses aborterror
                 if (errorName === 'notallowederror'
                         || errorName === 'aborterror') {
-                    // swallow this error because the user can still click the play button on the video element
+                    // swallow this error and show native controls so the user can click play
+                    elem.setAttribute('controls', 'controls');
                     return Promise.resolve();
                 }
                 return Promise.reject(e);
