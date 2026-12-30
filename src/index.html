@@ -157,100 +157,7 @@
             </defs>
         </svg>
     </div>
-    <!--SPLASH_END-->
-    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/material-icons-round.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/google-sans-latin-normal.woff2" crossorigin>
     <script>
-        window.__appSplash = (function () {
-            var parts = {};
-            var dismissed = false;
-            var homeTimerStarted = false;
-            var shownAt = Date.now();
-            var MIN_SHOW_MS = 300;
-            var safetyTimer = null;
-            var homeTimer = null;
-            var minShowTimer = null;
-            var fadeTimer = null;
-            var hiddenCallbacks = [];
-            function runHiddenCallbacks() {
-                var callbacks = hiddenCallbacks;
-                hiddenCallbacks = [];
-                callbacks.forEach(function (callback) { setTimeout(callback, 0); });
-            }
-            function clearTimers() {
-                if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
-                if (homeTimer) { clearTimeout(homeTimer); homeTimer = null; }
-                if (minShowTimer) { clearTimeout(minShowTimer); minShowTimer = null; }
-                if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
-            }
-            function hide() {
-                if (dismissed) return;
-                dismissed = true;
-                clearTimers();
-                runHiddenCallbacks();
-                var el = document.getElementById('appSplash');
-                if (!el) return;
-                el.classList.add('appSplash-hidden');
-                // Fading the whole screen is slow on old TVs, right when Home has to be drawn for the first time
-                if (document.documentElement.classList.contains('low-perf')) {
-                    el.style.display = 'none';
-                    return;
-                }
-                fadeTimer = setTimeout(function () {
-                    fadeTimer = null;
-                    if (dismissed && el) el.style.display = 'none';
-                }, 400);
-            }
-            function show() {
-                clearTimers();
-                parts = {};
-                dismissed = false;
-                homeTimerStarted = false;
-                shownAt = Date.now();
-                var el = document.getElementById('appSplash');
-                if (el) {
-                    el.style.display = '';
-                    el.classList.remove('appSplash-hidden');
-                }
-                safetyTimer = setTimeout(hide, 20000);
-            }
-            function hideAfterMinTime() {
-                if (dismissed) return;
-                var remaining = MIN_SHOW_MS - (Date.now() - shownAt);
-                if (remaining > 0) {
-                    if (minShowTimer) clearTimeout(minShowTimer);
-                    minShowTimer = setTimeout(function () {
-                        minShowTimer = null;
-                        requestAnimationFrame(hide);
-                    }, remaining);
-                } else {
-                    requestAnimationFrame(hide);
-                }
-            }
-            safetyTimer = setTimeout(hide, 20000);
-            return {
-                show: show,
-                startHomeTimer: function () {
-                    if (dismissed || homeTimerStarted) return;
-                    homeTimerStarted = true;
-                    homeTimer = setTimeout(hide, 8000);
-                },
-                markReady: function (part) {
-                    if (dismissed) return;
-                    parts[part] = true;
-                    if (parts.spotlight && parts.continueWatching && parts.trending) {
-                        hideAfterMinTime();
-                    }
-                },
-                dismiss: hide,
-                /** Runs the callback once the splash screen is gone. */
-                whenHidden: function (callback) {
-                    hiddenCallbacks.push(callback);
-                    if (dismissed) runHiddenCallbacks();
-                }
-            };
-        })();
-
         (function () {
             if (typeof XMLHttpRequest !== 'function' || typeof Promise !== 'function') return;
 
@@ -345,6 +252,100 @@
 
                 window.__homePrefetch = prefetch;
             }
+        })();
+    </script>
+    <!--SPLASH_END-->
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/material-icons-round.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/google-sans-latin-normal.woff2" crossorigin>
+    <script>
+        window.__appSplash = (function () {
+            var parts = {};
+            var dismissed = false;
+            var homeTimerStarted = false;
+            var shownAt = Date.now();
+            var MIN_SHOW_MS = 300;
+            var safetyTimer = null;
+            var homeTimer = null;
+            var minShowTimer = null;
+            var fadeTimer = null;
+            var hiddenCallbacks = [];
+            function runHiddenCallbacks() {
+                var callbacks = hiddenCallbacks;
+                hiddenCallbacks = [];
+                callbacks.forEach(function (callback) { setTimeout(callback, 0); });
+            }
+            function clearTimers() {
+                if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+                if (homeTimer) { clearTimeout(homeTimer); homeTimer = null; }
+                if (minShowTimer) { clearTimeout(minShowTimer); minShowTimer = null; }
+                if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+            }
+            function hide() {
+                if (dismissed) return;
+                dismissed = true;
+                clearTimers();
+                runHiddenCallbacks();
+                var el = document.getElementById('appSplash');
+                if (!el) return;
+                el.classList.add('appSplash-hidden');
+                // Fading the whole screen is slow on old TVs, right when Home has to be drawn for the first time
+                if (document.documentElement.classList.contains('low-perf')) {
+                    el.style.display = 'none';
+                    return;
+                }
+                fadeTimer = setTimeout(function () {
+                    fadeTimer = null;
+                    if (dismissed && el) el.style.display = 'none';
+                }, 400);
+            }
+            function show() {
+                clearTimers();
+                parts = {};
+                dismissed = false;
+                homeTimerStarted = false;
+                shownAt = Date.now();
+                var el = document.getElementById('appSplash');
+                if (el) {
+                    el.style.display = '';
+                    el.classList.remove('appSplash-hidden');
+                }
+                safetyTimer = setTimeout(hide, 20000);
+            }
+            function hideAfterMinTime() {
+                if (dismissed) return;
+                var remaining = MIN_SHOW_MS - (Date.now() - shownAt);
+                if (remaining > 0) {
+                    if (minShowTimer) clearTimeout(minShowTimer);
+                    minShowTimer = setTimeout(function () {
+                        minShowTimer = null;
+                        requestAnimationFrame(hide);
+                    }, remaining);
+                } else {
+                    requestAnimationFrame(hide);
+                }
+            }
+            safetyTimer = setTimeout(hide, 20000);
+            return {
+                show: show,
+                startHomeTimer: function () {
+                    if (dismissed || homeTimerStarted) return;
+                    homeTimerStarted = true;
+                    homeTimer = setTimeout(hide, 8000);
+                },
+                markReady: function (part) {
+                    if (dismissed) return;
+                    parts[part] = true;
+                    if (parts.spotlight && parts.continueWatching && parts.trending) {
+                        hideAfterMinTime();
+                    }
+                },
+                dismiss: hide,
+                /** Runs the callback once the splash screen is gone. */
+                whenHidden: function (callback) {
+                    hiddenCallbacks.push(callback);
+                    if (dismissed) runHiddenCallbacks();
+                }
+            };
         })();
 
         // OpenWatchParty/ClientScript: Disable external plugin injection; native UI is bundled
