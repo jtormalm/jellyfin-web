@@ -63,6 +63,19 @@ function showBackdrop(type, parentId) {
     }
 }
 
+let cachedSplashFormat;
+function getSplashFormat() {
+    if (!cachedSplashFormat) {
+        try {
+            const canvas = document.createElement('canvas');
+            cachedSplashFormat = canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0 ? 'webp' : 'jpg';
+        } catch {
+            cachedSplashFormat = 'jpg';
+        }
+    }
+    return cachedSplashFormat;
+}
+
 async function showSplashScreen() {
     const api = ServerConnections.getApi();
     if (!api) {
@@ -73,7 +86,12 @@ async function showSplashScreen() {
     const brandingOptions = await queryClient.fetchQuery(getBrandingOptionsQuery(api));
     if (brandingOptions.SplashscreenEnabled) {
         setBackdropImages([
-            api.getUri(SPLASHSCREEN_URL, { t: Date.now() })
+            api.getUri(SPLASHSCREEN_URL, {
+                t: Date.now(),
+                format: getSplashFormat(),
+                quality: 80,
+                maxWidth: 1920
+            })
         ]);
     } else {
         clearBackdrop();
