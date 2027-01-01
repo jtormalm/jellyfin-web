@@ -101,7 +101,7 @@
     width: -webkit-fit-content;
     width: fit-content;
     max-width: 92vw;
-    padding: 36px 44px;
+    padding: 1.8em 2.2em;
     margin-bottom: 0;
     display: flex;
     align-items: stretch;
@@ -109,8 +109,8 @@
 }
 
 .loginCard.isTvSplit .manualLoginForm {
-    width: 24em;
-    flex: 0 0 24em;
+    width: 22em;
+    flex: 0 0 22em;
     max-width: none !important;
     display: flex;
     flex-direction: column;
@@ -133,9 +133,9 @@
 
 .loginCard.isTvSplit .quickConnectPanel {
     flex: 0 0 auto;
-    min-width: 280px;
-    margin-left: 48px;
-    padding: 0 0 0 48px;
+    min-width: 14.5em;
+    margin-left: 2.2em;
+    padding: 0 0 0 2.2em;
     border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
 
@@ -145,22 +145,20 @@
 
 .loginCard.isTvSplit .quickConnectQrBox {
     box-sizing: border-box;
-    width: 280px;
-    height: 280px;
-    min-width: 280px;
-    min-height: 280px;
-    width: min(300px, 42vh);
-    height: min(300px, 42vh);
-    padding: 12px;
-    margin-bottom: 16px;
+    width: 14.5em;
+    height: 14.5em;
+    min-width: 14.5em;
+    min-height: 14.5em;
+    padding: 0.6em;
+    margin-bottom: 0.8em;
 }
 
 .loginCard.isTvSplit .quickConnectHint {
-    font-size: 1.05em;
+    font-size: 1em;
 }
 
 .loginCard.isTvSplit .quickConnectUrl {
-    font-size: 1.45em;
+    font-size: 1.35em;
 }
 
 .loginDisclaimerContainer {
