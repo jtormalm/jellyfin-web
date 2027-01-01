@@ -339,6 +339,11 @@ const config = {
                 test: /\.(sa|sc|c)ss$/i,
                 oneOf: [
                     {
+                        // Imported as plain text, see CustomCss.tsx
+                        include: [ path.resolve(__dirname, 'src/assets/css/abyss.css') ],
+                        type: 'asset/source'
+                    },
+                    {
                         // Themes always need to use the MiniCssExtractPlugin since they are loaded directly
                         include: [
                             path.resolve(__dirname, 'src/themes/')
