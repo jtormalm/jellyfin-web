@@ -53,11 +53,6 @@ function authenticateUserByName(page, apiClient, url, username, password) {
     });
 }
 
-function formatQuickConnectCode(code) {
-    const clean = String(code || '').replace(/\s+/g, '');
-    return clean.length === 6 ? `${clean.slice(0, 3)} ${clean.slice(3)}` : clean;
-}
-
 const QUICK_CONNECT_PUBLIC_HOST = 'jellyfin.nu';
 
 function getQuickConnectShortUrl(code) {
@@ -244,7 +239,6 @@ export default function (view, params) {
 
         const panel = view.querySelector('.quickConnectPanel');
         const qrBox = view.querySelector('.quickConnectQrBox');
-        const codeEl = view.querySelector('.quickConnectCode');
         const urlEl = view.querySelector('.quickConnectUrl');
 
         view.querySelector('.loginCard').classList.remove('hide');
@@ -258,7 +252,6 @@ export default function (view, params) {
             setActiveTab(view, 'quickconnect');
         }
 
-        codeEl.textContent = '--- ---';
         urlEl.textContent = `${QUICK_CONNECT_PUBLIC_HOST}/...`;
         qrBox.innerHTML = '';
 
@@ -277,7 +270,6 @@ export default function (view, params) {
             }
 
             const shortUrl = getQuickConnectShortUrl(json.Code);
-            codeEl.textContent = formatQuickConnectCode(json.Code);
             urlEl.textContent = shortUrl.display;
             try {
                 qrBox.innerHTML = renderQrCodeSvg(shortUrl.full);
@@ -417,9 +409,9 @@ export default function (view, params) {
         apiClient.getJSON(apiClient.getUrl('Branding/Configuration')).then(function (options) {
             const loginDisclaimer = view.querySelector('.loginDisclaimer');
             const disclaimerContainer = view.querySelector('.loginDisclaimerContainer');
+            // eslint-disable-next-line sonarjs/disabled-auto-escaping
             const disclaimerHtml = domPurify.sanitize(markdownIt({ html: true }).render(options.LoginDisclaimer || ''));
 
-            // eslint-disable-next-line sonarjs/disabled-auto-escaping
             loginDisclaimer.innerHTML = disclaimerHtml;
             if (disclaimerContainer) {
                 disclaimerContainer.classList.toggle('hide', !disclaimerHtml.trim());

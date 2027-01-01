@@ -1,15 +1,23 @@
 /**
- * Minimal, zero-dependency QR Code SVG generator (Byte mode, ECC Level L, Versions 1–6).
- * Supports UTF-8 / ASCII URLs up to 134 bytes (e.g. "https://jellyfin.nu/482917").
+ * Minimal, zero-dependency QR Code SVG generator (Byte mode, ECC Level H = 30%, Versions 1–6)
+ * with centered Jellyfin icon badge. Supports URLs up to 58 bytes (e.g. "https://jellyfin.nu/482917").
  */
 
-// Version 1–6 capacity (bytes) and ECC codewords per block for Level L (1 block for V1–V5, 2 blocks for V6)
-const VERSION_INFO: Array<{ size: number; dataBytes: number; eccBytes: number; align: number[] }> = [
-    { size: 21, dataBytes: 19, eccBytes: 7, align: [] }, // V1
-    { size: 25, dataBytes: 34, eccBytes: 10, align: [ 6, 18 ] }, // V2
-    { size: 29, dataBytes: 55, eccBytes: 15, align: [ 6, 22 ] }, // V3
-    { size: 33, dataBytes: 80, eccBytes: 20, align: [ 6, 26 ] }, // V4
-    { size: 37, dataBytes: 108, eccBytes: 26, align: [ 6, 30 ] } // V5
+interface VersionSpec {
+    size: number;
+    blocks: number[];
+    eccPerBlock: number;
+    align: number[];
+}
+
+// ISO/IEC 18004 ECC Level H (30% recovery) block layouts for Versions 1–6
+const VERSION_INFO: VersionSpec[] = [
+    { size: 21, blocks: [ 9 ], eccPerBlock: 17, align: [] }, // V1 (9 bytes)
+    { size: 25, blocks: [ 16 ], eccPerBlock: 28, align: [ 6, 18 ] }, // V2 (16 bytes)
+    { size: 29, blocks: [ 13, 13 ], eccPerBlock: 22, align: [ 6, 22 ] }, // V3 (26 bytes)
+    { size: 33, blocks: [ 9, 9, 9, 9 ], eccPerBlock: 16, align: [ 6, 26 ] }, // V4 (36 bytes)
+    { size: 37, blocks: [ 11, 11, 12, 12 ], eccPerBlock: 22, align: [ 6, 30 ] }, // V5 (46 bytes)
+    { size: 41, blocks: [ 15, 15, 15, 15 ], eccPerBlock: 28, align: [ 6, 34 ] } // V6 (60 bytes)
 ];
 
 // GF(256) with primitive polynomial 0x11d
@@ -60,7 +68,7 @@ function rsComputeEcc(data: Uint8Array, eccLen: number): Uint8Array {
     return rem;
 }
 
-function encodeData(text: string): { versionIdx: number; codewords: Uint8Array } {
+function toUtf8Bytes(text: string): number[] {
     const bytes: number[] = [];
     for (let i = 0; i < text.length; i++) {
         const c = text.charCodeAt(i);
@@ -72,13 +80,52 @@ function encodeData(text: string): { versionIdx: number; codewords: Uint8Array }
             bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
         }
     }
+    return bytes;
+}
 
-    const versionIdx = VERSION_INFO.findIndex(v => bytes.length + 2 <= v.dataBytes);
+function interleaveBlocks(data: Uint8Array, spec: VersionSpec): Uint8Array {
+    const dataBlocks: Uint8Array[] = [];
+    const eccBlocks: Uint8Array[] = [];
+    let offset = 0;
+    let maxDataLen = 0;
+
+    for (const len of spec.blocks) {
+        const slice = data.subarray(offset, offset + len);
+        dataBlocks.push(slice);
+        eccBlocks.push(rsComputeEcc(slice, spec.eccPerBlock));
+        offset += len;
+        if (len > maxDataLen) maxDataLen = len;
+    }
+
+    const totalLen = offset + spec.blocks.length * spec.eccPerBlock;
+    const out = new Uint8Array(totalLen);
+    let pos = 0;
+
+    for (let i = 0; i < maxDataLen; i++) {
+        for (const blk of dataBlocks) {
+            if (i < blk.length) out[pos++] = blk[i];
+        }
+    }
+    for (let i = 0; i < spec.eccPerBlock; i++) {
+        for (const ecc of eccBlocks) {
+            out[pos++] = ecc[i];
+        }
+    }
+    return out;
+}
+
+function encodeData(text: string): { versionIdx: number; codewords: Uint8Array } {
+    const bytes = toUtf8Bytes(text);
+    const versionIdx = VERSION_INFO.findIndex(v => {
+        const capacity = v.blocks.reduce((sum, n) => sum + n, 0);
+        return bytes.length + 2 <= capacity;
+    });
     if (versionIdx < 0) {
         throw new Error('QR payload too long');
     }
 
-    const { dataBytes, eccBytes } = VERSION_INFO[versionIdx];
+    const spec = VERSION_INFO[versionIdx];
+    const dataBytes = spec.blocks.reduce((sum, n) => sum + n, 0);
     const bits: number[] = [];
     const pushBits = (val: number, len: number) => {
         for (let i = len - 1; i >= 0; i--) {
@@ -90,8 +137,7 @@ function encodeData(text: string): { versionIdx: number; codewords: Uint8Array }
     pushBits(0b0100, 4);
     pushBits(bytes.length, 8);
     for (const b of bytes) pushBits(b, 8);
-    const maxBits = dataBytes * 8;
-    const termLen = Math.min(4, maxBits - bits.length);
+    const termLen = Math.min(4, dataBytes * 8 - bits.length);
     pushBits(0, termLen);
     while (bits.length % 8 !== 0) bits.push(0);
 
@@ -109,11 +155,7 @@ function encodeData(text: string): { versionIdx: number; codewords: Uint8Array }
         padIdx ^= 1;
     }
 
-    const ecc = rsComputeEcc(data, eccBytes);
-    const codewords = new Uint8Array(dataBytes + eccBytes);
-    codewords.set(data, 0);
-    codewords.set(ecc, dataBytes);
-    return { versionIdx, codewords };
+    return { versionIdx, codewords: interleaveBlocks(data, spec) };
 }
 
 type MatrixSetter = (r: number, c: number, dark: boolean) => void;
@@ -169,8 +211,8 @@ function placeDataBits(modules: Uint8Array, isFunc: Uint8Array, size: number, co
 }
 
 function writeFormatInfo(setFunc: MatrixSetter, size: number) {
-    // ECC Level L (01) + Mask 0 (000) -> 0x77c4 (15 bits, MSB first)
-    const formatBits = 0x77c4;
+    // ECC Level H (10) + Mask 0 (000) -> 0x1689 (15 bits, MSB first)
+    const formatBits = 0x1689;
     for (let i = 0; i < 15; i++) {
         const dark = ((formatBits >> i) & 1) === 1;
         let rowA = size - 15 + i;
@@ -222,21 +264,34 @@ function createMatrix(versionIdx: number, codewords: Uint8Array): { size: number
     return { size, modules };
 }
 
+function renderCenterLogoSvg(size: number): string {
+    const badgeSize = Math.round(size * 0.25);
+    const badgePos = (size - badgeSize) / 2;
+    const iconSize = badgeSize * 0.72;
+    const iconPos = (size - iconSize) / 2;
+    const scale = iconSize / 72;
+
+    return `<rect x="${badgePos}" y="${badgePos}" width="${badgeSize}" height="${badgeSize}" rx="${(badgeSize * 0.22).toFixed(2)}" fill="#ffffff"/>`
+        + `<g transform="translate(${iconPos.toFixed(2)},${iconPos.toFixed(2)}) scale(${scale.toFixed(4)})">`
+        + '<path d="M24.2116 49.1581C22.6599 46.0424 32.8378 27.5879 35.9999 27.5879C39.1666 27.5895 49.3228 46.0764 47.7882 49.1581C46.2536 52.2398 25.7632 52.2738 24.2116 49.1581Z" fill="#000000"/>'
+        + '<path fill-rule="evenodd" clip-rule="evenodd" d="M0.481861 64.9951C-4.19479 55.6047 26.4765 0 36 0C45.5328 0 76.153 55.713 71.5274 64.9951C66.9018 74.2773 5.15852 74.3856 0.481861 64.9951ZM12.7358 56.847C15.8005 62.9995 56.2536 62.9314 59.2843 56.847C62.3149 50.761 42.2515 14.2605 36.0093 14.2605C29.767 14.2605 9.67118 50.6944 12.7358 56.847Z" fill="#000000"/>'
+        + '</g>';
+}
+
 export function renderQrCodeSvg(text: string): string {
     const { versionIdx, codewords } = encodeData(text);
     const { size, modules } = createMatrix(versionIdx, codewords);
-    const quiet = 2;
-    const viewSize = size + quiet * 2;
     let d = '';
     for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
             if (modules[r * size + c]) {
-                d += `M${c + quiet},${r + quiet}h1v1h-1z`;
+                d += `M${c},${r}h1v1h-1z`;
             }
         }
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewSize} ${viewSize}" shape-rendering="crispEdges" role="img" aria-label="QR code">`
-        + `<rect width="${viewSize}" height="${viewSize}" fill="#ffffff"/>`
-        + `<path d="${d}" fill="#000000"/>`
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="QR code">`
+        + `<rect width="${size}" height="${size}" fill="#ffffff"/>`
+        + `<path d="${d}" fill="#000000" shape-rendering="crispEdges"/>`
+        + renderCenterLogoSvg(size)
         + '</svg>';
 }

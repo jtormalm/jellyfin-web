@@ -1994,6 +1994,10 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     color: rgb(var(--abyss-accent)) !important;
 }
 
+.layout-tv #loginPage .btnForgotPassword {
+    display: none !important;
+}
+
 .manualLoginForm,
 .loginCard {
     background-color: rgba(42, 42, 42, 0.85);
