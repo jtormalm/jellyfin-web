@@ -44,8 +44,30 @@
     margin: 0 !important;
 }
 
+.loginCard .manualLoginForm .inputContainer {
+    margin-bottom: 1.2em;
+}
+
+.loginCard .manualLoginForm .checkboxContainer {
+    margin-bottom: 0.4em;
+}
+
+.loginCard .manualLoginForm .button-submit {
+    position: static;
+    margin-top: 0.8em !important;
+    margin-bottom: 0 !important;
+}
+
 .loginCard.hasTabs .loginFormHeader {
     display: none;
+}
+
+.loginLogo {
+    display: block;
+    height: 2.5em;
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto 1.2em;
 }
 
 .quickConnectPanel {
@@ -118,12 +140,16 @@
 }
 
 .loginCard.isTvSplit .manualLoginForm .inputContainer {
-    margin-bottom: 1.4em;
+    margin-bottom: 1.2em;
+}
+
+.loginCard.isTvSplit .manualLoginForm .checkboxContainer {
+    margin-bottom: 0.4em;
 }
 
 .loginCard.isTvSplit .manualLoginForm .button-submit {
     position: static;
-    margin-top: 2em !important;
+    margin-top: 0.8em !important;
     margin-bottom: 0 !important;
 }
 
@@ -137,6 +163,9 @@
     margin-left: 2.2em;
     padding: 0 0 0 2.2em;
     border-left: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .loginCard.isTvSplit .quickConnectRow {
@@ -182,7 +211,7 @@
 }
 
 #loginPage .loginCard.isTvSplit .manualLoginForm .raised.button-submit.emby-button.show-focus:focus {
-    margin-top: 2em !important;
+    margin-top: 0.8em !important;
     margin-bottom: 0 !important;
 }
 
