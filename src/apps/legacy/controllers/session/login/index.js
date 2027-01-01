@@ -58,12 +58,12 @@ function formatQuickConnectCode(code) {
     return clean.length === 6 ? `${clean.slice(0, 3)} ${clean.slice(3)}` : clean;
 }
 
+const QUICK_CONNECT_PUBLIC_HOST = 'jellyfin.nu';
+
 function getQuickConnectShortUrl(code) {
-    const host = window.location.host || 'jellyfin.nu';
-    const origin = window.location.origin || `https://${host}`;
     return {
-        full: `${origin}/${code}`,
-        display: `${host}/${code}`
+        full: `https://${QUICK_CONNECT_PUBLIC_HOST}/${code}`,
+        display: `${QUICK_CONNECT_PUBLIC_HOST}/${code}`
     };
 }
 
@@ -259,7 +259,7 @@ export default function (view, params) {
         }
 
         codeEl.textContent = '--- ---';
-        urlEl.textContent = `${window.location.host || 'jellyfin.nu'}/...`;
+        urlEl.textContent = `${QUICK_CONNECT_PUBLIC_HOST}/...`;
         qrBox.innerHTML = '';
 
         const initPromise = prefetchQuickConnect(apiClient);
