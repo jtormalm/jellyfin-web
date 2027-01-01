@@ -214,7 +214,7 @@
             var encUid = encodeURIComponent(uid);
 
             if (isHome) {
-                var trendingUrl = 'https://utils.jellyfin.nu/api/trending/items?userId=' + encUid;
+                var trendingUrl = (baseUrl || '') + '/api/trending/items?userId=' + encUid;
                 window.__trendingItemsUserId = uid;
                 window.__trendingItemsPromise = xhrJson(trendingUrl, {
                     'X-Jellyfin-Token': token

@@ -38,6 +38,12 @@ module.exports = merge(common, {
         static: false,
         compress: true,
         hot: true,
+        proxy: [
+            {
+                context: ['/api/trending'],
+                target: 'http://localhost:4545'
+            }
+        ],
         watchFiles: {
             paths: ['src/**/*'],
             options: {

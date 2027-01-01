@@ -18,8 +18,8 @@ import { ConnectionState } from './connectionState';
 import getServerAddress from './utils/getServerAddress';
 
 const DEFAULT_CONNECTION_TIMEOUT = 20000;
-const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending/items';
-const TRENDING_IDS_FALLBACK_URL = 'https://utils.jellyfin.nu/api/trending';
+const TRENDING_API_URL = '/api/trending/items';
+const TRENDING_IDS_FALLBACK_URL = '/api/trending';
 
 function updateServerInfo(server, systemInfo) {
     server.Name = systemInfo.ServerName;

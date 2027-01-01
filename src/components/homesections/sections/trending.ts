@@ -10,8 +10,8 @@ import { isLowPerf } from 'utils/lowPerf';
 
 import type { SectionContainerElement, SectionOptions } from './section';
 
-export const TRENDING_API_URL = 'https://utils.jellyfin.nu/api/trending/items';
-const TRENDING_IDS_FALLBACK_URL = 'https://utils.jellyfin.nu/api/trending';
+export const TRENDING_API_URL = '/api/trending/items';
+const TRENDING_IDS_FALLBACK_URL = '/api/trending';
 const TRENDING_LIMIT = 16;
 export { SHARED_TRENDING_FIELDS };
 
