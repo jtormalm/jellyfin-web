@@ -26,7 +26,6 @@ const getMaxBandwidth = () => {
     if (connection) {
         let max = connection.downlinkMax;
         if (max && max > 0 && max < Number.POSITIVE_INFINITY) {
-            max /= 8;
             max *= 1000000;
             max *= 0.7;
             return max;

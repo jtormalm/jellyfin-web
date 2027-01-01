@@ -85,7 +85,7 @@ class AppSettings {
             // return a huge number so that it always direct plays
             return 150000000;
         } else {
-            return parseInt(this.get(key) || '0', 10) || 1500000;
+            return parseInt(this.get(key) || '0', 10) || 20000000;
         }
     }
 
