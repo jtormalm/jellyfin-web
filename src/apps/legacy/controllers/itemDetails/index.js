@@ -2160,7 +2160,23 @@ export default function (view, params) {
         autoFocus(page);
     }
 
+let videoChunksPreloaded = false;
+function preloadVideoChunks() {
+    if (videoChunksPreloaded || isLowPerf()) return;
+    videoChunksPreloaded = true;
+    const load = () => {
+        void import('apps/legacy/controllers/playback/video/index');
+        void import('hls.js/dist/hls.js');
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(load, { timeout: 3000 });
+    } else {
+        setTimeout(load, 1500);
+    }
+}
+
     function reload(instance, page, pageParams) {
+        preloadVideoChunks();
         const apiClient = getApiClient();
         const reloadId = (instance._reloadSeq = (instance._reloadSeq || 0) + 1);
         instance._userChangedTrack = false;

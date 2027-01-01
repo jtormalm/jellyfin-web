@@ -571,6 +571,7 @@ export class HtmlVideoPlayer {
                     manifestLoadingTimeOut: 20000,
                     maxBufferLength: maxBufferLength,
                     maxMaxBufferLength: maxBufferLength,
+                    startFragPrefetch: true,
                     videoPreference: { preferHDR: true },
                     xhrSetup(xhr) {
                         xhr.withCredentials = includeCorsCredentials;
@@ -1836,8 +1837,8 @@ export class HtmlVideoPlayer {
                 // in webOS, setting preload auto allows resuming videos
                 html += '<video class="' + cssClass + '" preload="auto" autoplay="autoplay" webkit-playsinline playsinline>';
             } else {
-                // Chrome 35 won't play with preload none
-                html += '<video class="' + cssClass + '" preload="metadata" autoplay="autoplay" webkit-playsinline playsinline>';
+                // Preload auto starts buffering first frames immediately on direct play
+                html += '<video class="' + cssClass + '" preload="auto" autoplay="autoplay" webkit-playsinline playsinline>';
             }
 
             html += '</video>';

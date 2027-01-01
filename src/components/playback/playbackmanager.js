@@ -2673,27 +2673,20 @@ export class PlaybackManager {
             const api = ServerConnections.getApi(item.ServerId);
             const apiClient = ServerConnections.getApiClient(item.ServerId);
 
-            // FIXME: This is gnarly, but don't want to change too much here in a bugfix
-            return Promise.resolve()
-                .then(() => {
-                    if (!isServerItem(item) || itemHelper.isLocalItem(item)) {
-                        return Promise.reject(new Error('skip bitrate detection'));
-                    }
+            if (isServerItem(item) && !itemHelper.isLocalItem(item) && (mediaType === 'Video' || mediaType === 'Audio')) {
+                void getCachedEndpointInfo(apiClient)
+                    .then((endpointInfo) => {
+                        if (appSettings.enableAutomaticBitrateDetection(endpointInfo.IsInNetwork, mediaType)) {
+                            return bitrateTest.detectBitrate(api)
+                                .then((bitrate) => {
+                                    appSettings.maxStreamingBitrate(endpointInfo.IsInNetwork, mediaType, bitrate);
+                                });
+                        }
+                    })
+                    .catch(() => { /* ignore background bitrate detection errors */ });
+            }
 
-                    return getCachedEndpointInfo(apiClient)
-                        .then((endpointInfo) => {
-                            if ((mediaType === 'Video' || mediaType === 'Audio') && appSettings.enableAutomaticBitrateDetection(endpointInfo.IsInNetwork, mediaType)) {
-                                return bitrateTest.detectBitrate(api)
-                                    .then((bitrate) => {
-                                        appSettings.maxStreamingBitrate(endpointInfo.IsInNetwork, mediaType, bitrate);
-                                        return bitrate;
-                                    });
-                            }
-
-                            return Promise.reject(new Error('skip bitrate detection'));
-                        });
-                })
-                .catch(() => getSavedMaxStreamingBitrate(apiClient, mediaType));
+            return getSavedMaxStreamingBitrate(apiClient, mediaType);
         }
 
         function playAfterBitrateDetect(maxBitrate, item, playOptions, onPlaybackStartedFn, prevSource) {
