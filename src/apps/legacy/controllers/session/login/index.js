@@ -388,7 +388,7 @@ export default function (view, params) {
 
         hasPublicUsers = false;
         view.querySelector('#txtManualName').value = '';
-        if (layoutManager.tv) {
+        if (layoutManager.tv || layoutManager.desktop) {
             showTvSplitLogin(apiClient, getTargetUrl());
         } else {
             showManualForm(view, false, false);
