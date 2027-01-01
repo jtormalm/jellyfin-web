@@ -368,7 +368,6 @@ export default function (view, params) {
     });
 
     view.addEventListener('viewshow', function () {
-        loading.show();
         libraryMenu.setTransparentMenu(true);
 
         if (!appHost.supports(AppFeature.MultiServer)) {
@@ -377,7 +376,6 @@ export default function (view, params) {
 
         const apiClient = getApiClient();
         if (!apiClient) {
-            loading.hide();
             view.querySelector('#txtManualName').value = '';
             showManualForm(view, false, false);
             return;
@@ -385,38 +383,16 @@ export default function (view, params) {
 
         view.querySelector('.loginTabs').classList.add('hide');
         view.querySelector('.loginCard').classList.remove('hasTabs');
+        view.querySelector('.loginCard').classList.remove('isTvSplit');
         view.querySelector('.btnQuick').classList.add('hide');
 
-        const quickConnectPromise = layoutManager.tv ?
-            apiClient.getQuickConnect('Enabled')
-                .then(enabled => {
-                    const isEnabled = enabled === true;
-                    if (isEnabled) {
-                        prefetchQuickConnect(apiClient);
-                    }
-                    return isEnabled;
-                })
-                .catch(() => {
-                    console.debug('Failed to get QuickConnect status');
-                    return false;
-                }) :
-            Promise.resolve(false);
-
-        Promise.all([ apiClient.getPublicUsers().catch(() => []), quickConnectPromise ]).then(function ([ users, qcEnabled ]) {
-            hasPublicUsers = users.length > 0;
-            view.querySelector('.loginCard').classList.remove('isTvSplit');
-            if (users.length) {
-                showVisualForm();
-                loadUserList(view, apiClient, users);
-            } else if (layoutManager.tv && qcEnabled) {
-                showTvSplitLogin(apiClient, getTargetUrl());
-            } else {
-                view.querySelector('#txtManualName').value = '';
-                showManualForm(view, false, false);
-            }
-        }).finally(function () {
-            loading.hide();
-        });
+        hasPublicUsers = false;
+        view.querySelector('#txtManualName').value = '';
+        if (layoutManager.tv) {
+            showTvSplitLogin(apiClient, getTargetUrl());
+        } else {
+            showManualForm(view, false, false);
+        }
         apiClient.getJSON(apiClient.getUrl('Branding/Configuration')).then(function (options) {
             const loginDisclaimer = view.querySelector('.loginDisclaimer');
             const disclaimerContainer = view.querySelector('.loginDisclaimerContainer');

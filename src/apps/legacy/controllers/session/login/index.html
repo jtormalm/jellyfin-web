@@ -1,6 +1,6 @@
 <div id="loginPage" data-role="page" class="page standalonePage backdropPage" data-backbutton="false" data-backdroptype="splashscreen">
     <div class="padded-left padded-right padded-bottom-page margin-auto-y">
-        <div class="loginCard margin-auto-x hide">
+        <div class="loginCard margin-auto-x">
             <div class="loginTabs hide" role="tablist">
                 <button is="emby-button" type="button" class="loginTabBtn loginTabPassword active" role="tab" aria-selected="true">
                     <span>${ButtonSignIn}</span>
@@ -10,7 +10,7 @@
                 </button>
             </div>
 
-            <form class="manualLoginForm hide">
+            <form class="manualLoginForm">
                 <div class="padded-left padded-right flex align-items-center justify-content-center loginFormHeader">
                     <h1 class="sectionTitle">${HeaderPleaseSignIn}</h1>
                 </div>
@@ -51,13 +51,13 @@
             </div>
         </div>
 
-        <div class="visualLoginForm" style="text-align: center;">
+        <div class="visualLoginForm hide" style="text-align: center;">
             <h1 style="margin-top:1em;">${HeaderPleaseSignIn}</h1>
             <div id="divUsers" class="itemsContainer vertical-wrap centered"></div>
         </div>
 
         <div class="readOnlyContent" style="margin: .5em auto 1em;">
-            <button is="emby-button" type="button" class="raised cancel block btnManual">
+            <button is="emby-button" type="button" class="raised cancel block btnManual hide">
                 <span>${ButtonManualLogin}</span>
             </button>
 
