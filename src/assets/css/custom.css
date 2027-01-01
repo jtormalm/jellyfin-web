@@ -3281,6 +3281,7 @@ body.home-page-active .headerTabs.sectionTabs {
 }
 
 .spotlight-dot {
+    position: relative;
     border: none;
     background: rgba(255, 255, 255, 0.9);
     border-radius: 50%;
@@ -3295,6 +3296,15 @@ body.home-page-active .headerTabs.sectionTabs {
                 opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
                 transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     flex-shrink: 0;
+}
+
+.spotlight-dot::after {
+    content: '';
+    position: absolute;
+    top: -12px;
+    right: -5px;
+    bottom: -12px;
+    left: -5px;
 }
 
 .spotlight-dot.dot-active {
