@@ -60,15 +60,14 @@
 }
 
 .quickConnectQrBox {
+    box-sizing: border-box;
     width: 172px;
     height: 172px;
     padding: 4px;
     background: #fff;
     border-radius: var(--abyss-radius, 12px);
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
 }
 
 .quickConnectQrBox svg {
@@ -99,6 +98,7 @@
 }
 
 .loginCard.isTvSplit {
+    width: -webkit-fit-content;
     width: fit-content;
     max-width: 92vw;
     padding: 36px 44px;
@@ -133,6 +133,7 @@
 
 .loginCard.isTvSplit .quickConnectPanel {
     flex: 0 0 auto;
+    min-width: 280px;
     margin-left: 48px;
     padding: 0 0 0 48px;
     border-left: 1px solid rgba(255, 255, 255, 0.14);
@@ -146,9 +147,11 @@
     box-sizing: border-box;
     width: 280px;
     height: 280px;
+    min-width: 280px;
+    min-height: 280px;
     width: min(300px, 42vh);
     height: min(300px, 42vh);
-    padding: 0.75rem;
+    padding: 12px;
     margin-bottom: 16px;
 }
 

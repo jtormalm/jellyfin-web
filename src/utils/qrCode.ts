@@ -289,7 +289,7 @@ export function renderQrCodeSvg(text: string): string {
             }
         }
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="QR code">`
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 ${size} ${size}" role="img" aria-label="QR code">`
         + `<rect width="${size}" height="${size}" fill="#ffffff"/>`
         + `<path d="${d}" fill="#000000" shape-rendering="crispEdges"/>`
         + renderCenterLogoSvg(size)
