@@ -1,3 +1,164 @@
+.loginCard {
+    max-width: 22em;
+    padding: 16px 12px 14px;
+}
+
+.loginTabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+}
+
+.loginTabBtn {
+    flex: 1 1 0;
+    margin: 0 !important;
+    padding: 0.65em 1em !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.62) !important;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.loginTabBtn:hover,
+.loginTabBtn:focus {
+    color: #fff !important;
+}
+
+.loginTabBtn.active {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #fff !important;
+}
+
+.loginCard .manualLoginForm {
+    max-width: none;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.loginCard.hasTabs .loginFormHeader {
+    display: none;
+}
+
+.quickConnectPanel {
+    padding: 2px 8px 4px;
+}
+
+.quickConnectRow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.quickConnectQrBox {
+    width: 172px;
+    height: 172px;
+    padding: 9px;
+    background: #fff;
+    border-radius: var(--abyss-radius, 12px);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.quickConnectQrBox svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.quickConnectInfo {
+    text-align: center;
+    min-width: 0;
+}
+
+.quickConnectHint {
+    margin: 0 0 0.7em;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.9em;
+    line-height: 1.45;
+}
+
+.quickConnectUrl {
+    display: inline-block;
+    margin-top: 0.15em;
+    color: #fff;
+    font-size: 1.25em;
+    font-weight: 700;
+    word-break: break-all;
+}
+
+.quickConnectCodeLabel {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.9em;
+    margin-bottom: 0.15em;
+}
+
+.quickConnectCode {
+    font-size: 1.25em;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.loginCard.isTvSplit {
+    width: fit-content;
+    max-width: 92vw;
+    padding: 28px 36px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 40px;
+}
+
+.loginCard.isTvSplit .manualLoginForm {
+    width: 23em;
+    flex: 0 0 23em;
+    max-width: none !important;
+    display: flex;
+    flex-direction: column;
+}
+
+.loginCard.isTvSplit .manualLoginForm .button-submit {
+    position: static;
+    margin-top: auto !important;
+}
+
+.loginCard.isTvSplit .quickConnectPanel {
+    flex: 0 0 auto;
+    padding: 4px 0 4px 40px;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.loginCard.isTvSplit .quickConnectQrBox {
+    width: 220px;
+    height: 220px;
+    padding: 11px;
+}
+
+.loginCard.isTvSplit .quickConnectHint,
+.loginCard.isTvSplit .quickConnectCodeLabel {
+    font-size: 1em;
+}
+
+.loginCard.isTvSplit .quickConnectUrl,
+.loginCard.isTvSplit .quickConnectCode {
+    font-size: 1.35em;
+}
+
 .loginDisclaimerContainer {
     display: flex;
     margin-top: 2em;

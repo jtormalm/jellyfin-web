@@ -1953,6 +1953,16 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
 
 #loginPage {
     background-size: cover !important;
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+#loginPage:not(.hide) {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
 }
 
 #loginPage .readOnlyContent,
@@ -1965,11 +1975,18 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
 }
 
 #loginPage .padded-left.padded-right.padded-bottom-page {
-    margin-top: 8em;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+#loginPage .readOnlyContent {
+    margin: 0 auto !important;
 }
 
 #loginPage .raised.cancel.block.btnForgotPassword.emby-button {
-    margin-top: 0.8em;
+    margin-top: 0.4em;
     background: rgba(var(--abyss-accent), 0.0) !important;
 }
 
@@ -1977,7 +1994,8 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
     color: rgb(var(--abyss-accent)) !important;
 }
 
-.manualLoginForm {
+.manualLoginForm,
+.loginCard {
     background-color: rgba(42, 42, 42, 0.85);
     border-radius: 24px;
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
@@ -2567,6 +2585,7 @@ html.layout-tv .headerUserButton.show-focus:focus {
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 
     .manualLoginForm,
+    .loginCard,
     .dialog,
     .iconOsd,
     .mainDrawer,
@@ -3454,6 +3473,7 @@ body.home-page-active .headerTabs.sectionTabs {
 .low-perf .MuiMenu-paper,
 .low-perf .MuiDialog-paper,
 .low-perf .manualLoginForm,
+.low-perf .loginCard,
 .low-perf .dialog,
 .low-perf .iconOsd,
 .low-perf .mainDrawer,

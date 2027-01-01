@@ -16,9 +16,8 @@ import 'components/cardbuilder/card.scss';
 import 'elements/emby-checkbox/emby-checkbox';
 import Dashboard from 'utils/dashboard';
 import toast from 'components/toast/toast';
-import dialogHelper from 'components/dialogHelper/dialogHelper';
-import baseAlert from 'components/alert';
 import { getDefaultBackgroundClass } from 'components/cardbuilder/utils/builder';
+import { renderQrCodeSvg } from 'utils/qrCode';
 
 import './login.scss';
 
@@ -54,68 +53,18 @@ function authenticateUserByName(page, apiClient, url, username, password) {
     });
 }
 
-function authenticateQuickConnect(apiClient, targetUrl) {
-    const url = apiClient.getUrl('/QuickConnect/Initiate');
-    apiClient.ajax({ type: 'POST', url }, true).then(res => res.json()).then(function (json) {
-        if (!json.Secret || !json.Code) {
-            console.error('Malformed quick connect response', json);
-            return false;
-        }
+function formatQuickConnectCode(code) {
+    const clean = String(code || '').replace(/\s+/g, '');
+    return clean.length === 6 ? `${clean.slice(0, 3)} ${clean.slice(3)}` : clean;
+}
 
-        baseAlert({
-            dialogOptions: {
-                id: 'quickConnectAlert'
-            },
-            title: globalize.translate('QuickConnect'),
-            text: globalize.translate('QuickConnectAuthorizeCode', json.Code)
-        });
-
-        const connectUrl = apiClient.getUrl('/QuickConnect/Connect?Secret=' + json.Secret);
-
-        const interval = setInterval(function() {
-            apiClient.getJSON(connectUrl).then(async function(data) {
-                if (!data.Authenticated) {
-                    return;
-                }
-
-                clearInterval(interval);
-
-                // Close the QuickConnect dialog
-                const dlg = document.getElementById('quickConnectAlert');
-                if (dlg) {
-                    dialogHelper.close(dlg);
-                }
-
-                const result = await apiClient.quickConnect(data.Secret);
-                onLoginSuccessful(result.User.Id, result.AccessToken, apiClient, targetUrl);
-            }, function (e) {
-                clearInterval(interval);
-
-                // Close the QuickConnect dialog
-                const dlg = document.getElementById('quickConnectAlert');
-                if (dlg) {
-                    dialogHelper.close(dlg);
-                }
-
-                Dashboard.alert({
-                    message: globalize.translate('QuickConnectDeactivated'),
-                    title: globalize.translate('HeaderError')
-                });
-
-                console.error('Unable to login with quick connect', e);
-            });
-        }, 5000, connectUrl);
-
-        return true;
-    }, function(e) {
-        Dashboard.alert({
-            message: globalize.translate('QuickConnectNotActive'),
-            title: globalize.translate('HeaderError')
-        });
-
-        console.error('Quick connect error: ', e);
-        return false;
-    });
+function getQuickConnectShortUrl(code) {
+    const host = window.location.host || 'jellyfin.nu';
+    const origin = window.location.origin || `https://${host}`;
+    return {
+        full: `${origin}/${code}`,
+        display: `${host}/${code}`
+    };
 }
 
 function isHomeTarget(url) {
@@ -133,11 +82,27 @@ function onLoginSuccessful(id, accessToken, apiClient, url) {
     Dashboard.navigate(url || 'home');
 }
 
+function setActiveTab(context, mode) {
+    const card = context.querySelector('.loginCard');
+    const pwTab = context.querySelector('.loginTabPassword');
+    const qcTab = context.querySelector('.loginTabQuickConnect');
+    const isQc = mode === 'quickconnect';
+
+    card.classList.toggle('isQuickConnect', isQc);
+    pwTab.classList.toggle('active', !isQc);
+    pwTab.setAttribute('aria-selected', String(!isQc));
+    qcTab.classList.toggle('active', isQc);
+    qcTab.setAttribute('aria-selected', String(isQc));
+}
+
 function showManualForm(context, showCancel, focusPassword) {
     context.querySelector('.chkRememberLogin').checked = appSettings.enableAutoLogin();
+    context.querySelector('.loginCard').classList.remove('hide');
+    context.querySelector('.quickConnectPanel').classList.add('hide');
     context.querySelector('.manualLoginForm').classList.remove('hide');
     context.querySelector('.visualLoginForm').classList.add('hide');
     context.querySelector('.btnManual').classList.add('hide');
+    setActiveTab(context, 'password');
 
     if (focusPassword) {
         context.querySelector('#txtManualPassword').focus();
@@ -224,13 +189,124 @@ export default function (view, params) {
         return '/home';
     }
 
+    const QUICK_CONNECT_MAX_AGE_MS = 4 * 60 * 1000;
+    let quickConnectInterval = null;
+    let quickConnectActive = false;
+    let quickConnectInitPromise = null;
+    let quickConnectInitiatedAt = 0;
+    let hasPublicUsers = false;
+
+    function stopQuickConnect() {
+        quickConnectActive = false;
+        if (quickConnectInterval) {
+            clearInterval(quickConnectInterval);
+            quickConnectInterval = null;
+        }
+    }
+
+    function prefetchQuickConnect(apiClient, force = false) {
+        const isFresh = quickConnectInitPromise && (Date.now() - quickConnectInitiatedAt < QUICK_CONNECT_MAX_AGE_MS);
+        if (!force && isFresh) return quickConnectInitPromise;
+        quickConnectInitiatedAt = Date.now();
+        const initUrl = apiClient.getUrl('/QuickConnect/Initiate');
+        quickConnectInitPromise = apiClient.ajax({ type: 'POST', url: initUrl }, true)
+            .then(res => res.json())
+            .then(json => (json?.Secret && json?.Code ? json : null))
+            .catch(() => null);
+        return quickConnectInitPromise;
+    }
+
     function showVisualForm() {
+        stopQuickConnect();
+        view.querySelector('.loginCard').classList.add('hide');
+        view.querySelector('.quickConnectPanel').classList.add('hide');
         view.querySelector('.visualLoginForm').classList.remove('hide');
         view.querySelector('.manualLoginForm').classList.add('hide');
         view.querySelector('.btnManual').classList.remove('hide');
 
         import('components/autoFocuser').then(({ default: autoFocuser }) => {
             autoFocuser.autoFocus(view);
+        });
+    }
+
+    function showTvSplitLogin(apiClient, targetUrl) {
+        const card = view.querySelector('.loginCard');
+        card.classList.add('isTvSplit');
+        view.querySelector('.loginTabs').classList.add('hide');
+        card.classList.remove('hasTabs');
+        showManualForm(view, false, false);
+        startQuickConnect(apiClient, targetUrl, true);
+    }
+
+    function startQuickConnect(apiClient, targetUrl, keepManualVisible = false) {
+        stopQuickConnect();
+        quickConnectActive = true;
+
+        const panel = view.querySelector('.quickConnectPanel');
+        const qrBox = view.querySelector('.quickConnectQrBox');
+        const codeEl = view.querySelector('.quickConnectCode');
+        const urlEl = view.querySelector('.quickConnectUrl');
+
+        view.querySelector('.loginCard').classList.remove('hide');
+        if (!keepManualVisible) {
+            view.querySelector('.manualLoginForm').classList.add('hide');
+        }
+        view.querySelector('.visualLoginForm').classList.add('hide');
+        view.querySelector('.btnManual').classList.add('hide');
+        panel.classList.remove('hide');
+        if (!keepManualVisible) {
+            setActiveTab(view, 'quickconnect');
+        }
+
+        codeEl.textContent = '--- ---';
+        urlEl.textContent = `${window.location.host || 'jellyfin.nu'}/...`;
+        qrBox.innerHTML = '';
+
+        const initPromise = prefetchQuickConnect(apiClient);
+        initPromise.then(function (json) {
+            if (!quickConnectActive) return;
+            if (!json?.Secret || !json?.Code) {
+                quickConnectInitPromise = null;
+                stopQuickConnect();
+                showManualForm(view, hasPublicUsers, false);
+                Dashboard.alert({
+                    message: globalize.translate('QuickConnectNotActive'),
+                    title: globalize.translate('HeaderError')
+                });
+                return;
+            }
+
+            const shortUrl = getQuickConnectShortUrl(json.Code);
+            codeEl.textContent = formatQuickConnectCode(json.Code);
+            urlEl.textContent = shortUrl.display;
+            try {
+                qrBox.innerHTML = renderQrCodeSvg(shortUrl.full);
+            } catch (err) {
+                console.error('[QuickConnect] QR render failed', err);
+            }
+
+            const connectUrl = apiClient.getUrl('/QuickConnect/Connect?Secret=' + encodeURIComponent(json.Secret));
+            quickConnectInterval = setInterval(function () {
+                if (!quickConnectActive) {
+                    stopQuickConnect();
+                    return;
+                }
+                apiClient.getJSON(connectUrl).then(async function (data) {
+                    if (!quickConnectActive || !data.Authenticated) {
+                        return;
+                    }
+                    stopQuickConnect();
+                    quickConnectInitPromise = null;
+                    const result = await apiClient.quickConnect(data.Secret);
+                    onLoginSuccessful(result.User.Id, result.AccessToken, apiClient, targetUrl);
+                }, function (e) {
+                    if (!quickConnectActive) return;
+                    console.debug('[QuickConnect] poll failed (likely expired), refreshing code', e);
+                    quickConnectInitPromise = null;
+                    prefetchQuickConnect(apiClient, true);
+                    startQuickConnect(apiClient, targetUrl, keepManualVisible);
+                });
+            }, 3000);
         });
     }
 
@@ -266,11 +342,21 @@ export default function (view, params) {
         Dashboard.navigate('forgotpassword');
     });
     view.querySelector('.btnCancel').addEventListener('click', showVisualForm);
+    view.querySelector('.loginTabPassword').addEventListener('click', function () {
+        stopQuickConnect();
+        showManualForm(view, hasPublicUsers, false);
+    });
+    view.querySelector('.loginTabQuickConnect').addEventListener('click', function () {
+        if (!quickConnectActive) {
+            startQuickConnect(getApiClient(), getTargetUrl());
+        }
+    });
     view.querySelector('.btnQuick').addEventListener('click', function () {
-        authenticateQuickConnect(getApiClient(), getTargetUrl());
+        startQuickConnect(getApiClient(), getTargetUrl());
         return false;
     });
     view.querySelector('.btnManual').addEventListener('click', function () {
+        stopQuickConnect();
         view.querySelector('#txtManualName').value = '';
         showManualForm(view, true);
     });
@@ -294,32 +380,50 @@ export default function (view, params) {
             return;
         }
 
-        apiClient.getQuickConnect('Enabled')
-            .then(enabled => {
-                if (enabled === true) {
-                    view.querySelector('.btnQuick').classList.remove('hide');
-                }
-            })
-            .catch(() => {
-                console.debug('Failed to get QuickConnect status');
-            });
+        view.querySelector('.loginTabs').classList.add('hide');
+        view.querySelector('.loginCard').classList.remove('hasTabs');
+        view.querySelector('.btnQuick').classList.add('hide');
 
-        apiClient.getPublicUsers().then(function (users) {
+        const quickConnectPromise = layoutManager.tv ?
+            apiClient.getQuickConnect('Enabled')
+                .then(enabled => {
+                    const isEnabled = enabled === true;
+                    if (isEnabled) {
+                        prefetchQuickConnect(apiClient);
+                    }
+                    return isEnabled;
+                })
+                .catch(() => {
+                    console.debug('Failed to get QuickConnect status');
+                    return false;
+                }) :
+            Promise.resolve(false);
+
+        Promise.all([ apiClient.getPublicUsers().catch(() => []), quickConnectPromise ]).then(function ([ users, qcEnabled ]) {
+            hasPublicUsers = users.length > 0;
+            view.querySelector('.loginCard').classList.remove('isTvSplit');
             if (users.length) {
                 showVisualForm();
                 loadUserList(view, apiClient, users);
+            } else if (layoutManager.tv && qcEnabled) {
+                showTvSplitLogin(apiClient, getTargetUrl());
             } else {
                 view.querySelector('#txtManualName').value = '';
                 showManualForm(view, false, false);
             }
-        }).catch().then(function () {
+        }).finally(function () {
             loading.hide();
         });
         apiClient.getJSON(apiClient.getUrl('Branding/Configuration')).then(function (options) {
             const loginDisclaimer = view.querySelector('.loginDisclaimer');
+            const disclaimerContainer = view.querySelector('.loginDisclaimerContainer');
+            const disclaimerHtml = domPurify.sanitize(markdownIt({ html: true }).render(options.LoginDisclaimer || ''));
 
             // eslint-disable-next-line sonarjs/disabled-auto-escaping
-            loginDisclaimer.innerHTML = domPurify.sanitize(markdownIt({ html: true }).render(options.LoginDisclaimer || ''));
+            loginDisclaimer.innerHTML = disclaimerHtml;
+            if (disclaimerContainer) {
+                disclaimerContainer.classList.toggle('hide', !disclaimerHtml.trim());
+            }
 
             for (const elem of loginDisclaimer.querySelectorAll('a')) {
                 elem.rel = 'noopener noreferrer';
@@ -335,6 +439,8 @@ export default function (view, params) {
         });
     });
     view.addEventListener('viewhide', function () {
+        stopQuickConnect();
+        quickConnectInitPromise = null;
         libraryMenu.setTransparentMenu(false);
     });
 }
