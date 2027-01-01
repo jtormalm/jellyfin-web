@@ -241,7 +241,8 @@ select:focus,
 .emby-select:focus,
 .emby-select-withcolor:focus,
 .checkboxOutline:focus {
-    border-color: rgba(var(--abyss-accent), 0.4) !important;
+    border-color: rgba(245, 245, 247, 0.5) !important;
+    border-color: rgba(var(--abyss-accent), 0.5) !important;
 }
 
 input[type="checkbox"]:checked,
@@ -1408,6 +1409,7 @@ div[data-role="controlgroup"] a[data-role="button"] {
 .emby-textarea:focus,
 .emby-select-withcolor:focus {
     border: 1px solid rgba(40, 40, 40, 0.8);
+    border-width: 1px !important;
 }
 
 .checkboxOutline {
@@ -1428,7 +1430,8 @@ input[type="checkbox"]:checked+.checkboxOutline {
 
 input[type="checkbox"]:focus~.checkboxOutline,
 input[type="checkbox"]:focus+.checkboxOutline {
-    outline: 2px solid rgba(var(--abyss-accent), 0.4) !important;
+    outline: 2px solid rgba(245, 245, 247, 0.6) !important;
+    outline: 2px solid rgba(var(--abyss-accent), 0.6) !important;
     outline-offset: 2px;
 }
 
@@ -2299,8 +2302,6 @@ div[data-role="controlgroup"] a[data-role="button"]:last-child {
 .raised.button-submit.emby-button.show-focus:focus {
     transform: scale(1.02) !important;
     transition: transform 0.3s !important;
-    margin-top: .4em !important;
-    margin-bottom: .4em !important;
 }
 
 .headerUserButton.show-focus:focus,

@@ -101,6 +101,8 @@ function showManualForm(context, showCancel, focusPassword) {
 
     if (focusPassword) {
         context.querySelector('#txtManualPassword').focus();
+    } else if (layoutManager.tv) {
+        context.querySelector('.manualLoginForm .button-submit')?.focus();
     } else {
         context.querySelector('#txtManualName').focus();
     }

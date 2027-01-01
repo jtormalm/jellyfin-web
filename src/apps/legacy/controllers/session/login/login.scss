@@ -161,6 +161,41 @@
     font-size: 1.35em;
 }
 
+#loginPage .loginCard.isTvSplit ~ .readOnlyContent {
+    margin-top: 0.75em !important;
+}
+
+#loginPage .emby-button.show-focus:focus {
+    -webkit-transform: none !important;
+    transform: none !important;
+    transition: none !important;
+    background: #f5f5f7 !important;
+    color: #121212 !important;
+}
+
+#loginPage .raised.button-submit.emby-button.show-focus:focus {
+    background: #fff !important;
+    color: #111 !important;
+    outline: 3px solid rgba(255, 255, 255, 0.9) !important;
+    outline-offset: 3px;
+}
+
+#loginPage .loginCard.isTvSplit .manualLoginForm .raised.button-submit.emby-button.show-focus:focus {
+    margin-top: 2em !important;
+    margin-bottom: 0 !important;
+}
+
+#loginPage .emby-input,
+#loginPage .emby-input:focus {
+    border-width: 1px !important;
+}
+
+#loginPage .emby-input:focus {
+    border-color: rgba(245, 245, 247, 0.75) !important;
+    outline: 2px solid rgba(245, 245, 247, 0.45) !important;
+    outline-offset: 0;
+}
+
 .loginDisclaimerContainer {
     display: flex;
     margin-top: 2em;

@@ -75,7 +75,7 @@ When developing new features or UI changes:
 2. **Pre-build in Background:** While the user is testing on the dev server, start `npm run build:production` in the background so `dist/` is ready for a fast deploy once approved.
 3. **Deploy & Commit on Approval:** Only after the user approves the feature:
    - Keep the dev server running for fast iteration on follow-up changes (do not stop it unless asked).
-   - Sync `dist/` to `/etc/plexconfig/jellyfin/web/`.
+   - Sync `dist/` to `/srv/config/jellyfin/web/`.
    - Commit the changes to git on the active `custom-ui` branch.
 
 ---
@@ -96,5 +96,5 @@ npm run build:production
 After building `dist/`, sync the production build to the host's Jellyfin web directory. Do **not** restart the Jellyfin container; copying the files is enough (clients just need a hard refresh).
 
 ```bash
-rsync -av --delete /home/jakob/projects/jellyfin-web/dist/ /etc/plexconfig/jellyfin/web/
+rsync -av --delete /home/jakob/projects/jellyfin-web/dist/ /srv/config/jellyfin/web/
 ```
