@@ -3071,6 +3071,14 @@ body.home-page-active .headerTabs.sectionTabs {
     pointer-events: auto;
 }
 
+.spotlight-logo--medium {
+    max-height: 150px;
+}
+
+.spotlight-logo--tall {
+    max-height: 200px;
+}
+
 @keyframes spotlightLogoSlide {
     from {
         opacity: 0;

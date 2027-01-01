@@ -93,6 +93,7 @@ export class NativeSpotlight {
         this.backdropImg = container.querySelector('.spotlight-backdrop-img');
         this.content = container.querySelector('.spotlight-content');
         this.logo = container.querySelector('.spotlight-logo');
+        this.logo.addEventListener('load', () => this.updateLogoAspect());
         this.title = container.querySelector('.spotlight-title');
         this.episodeLabel = container.querySelector('.spotlight-episode-label');
         this.meta = container.querySelector('.spotlight-meta');
@@ -454,13 +455,30 @@ export class NativeSpotlight {
         }
     }
 
+    updateLogoAspect() {
+        const w = this.logo.naturalWidth;
+        const h = this.logo.naturalHeight;
+        this.logo.classList.remove('spotlight-logo--tall', 'spotlight-logo--medium');
+        if (!w || !h) return;
+        const ratio = w / h;
+        if (ratio < 2.7) {
+            this.logo.classList.add('spotlight-logo--tall');
+        } else if (ratio < 4.2) {
+            this.logo.classList.add('spotlight-logo--medium');
+        }
+    }
+
     updateContent(item, logo) {
         const isEpisode = item.Type === 'Episode';
         const title = isEpisode ? item.SeriesName || item.Name : item.Name;
 
         let episodePrefix = '';
         if (logo) {
+            this.logo.classList.remove('spotlight-logo--tall', 'spotlight-logo--medium');
             this.logo.src = logo;
+            if (this.logo.complete && this.logo.naturalHeight) {
+                this.updateLogoAspect();
+            }
             this.logo.style.display = 'block';
             this.title.style.display = 'none';
         } else {
