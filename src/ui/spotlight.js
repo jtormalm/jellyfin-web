@@ -260,18 +260,22 @@ export class NativeSpotlight {
         if (!apiClient || !userId) return [];
 
         const MIN_ITEMS = 5;
-        const MAX_ITEMS = 7;
+        const MAX_ITEMS = 8;
+
+        const shuffle = (arr) => {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        };
 
         const fetchTrending = async () => {
             try {
                 const allItems = await fetchSharedTrendingItems(apiClient);
-                const topItems = allItems.slice(0, 8);
-                for (let i = topItems.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [topItems[i], topItems[j]] = [topItems[j], topItems[i]];
-                }
-                return topItems
-                    .slice(0, MAX_ITEMS)
+                const topThree = shuffle(allItems.slice(0, 3));
+                const restFive = shuffle(allItems.slice(3)).slice(0, MAX_ITEMS - topThree.length);
+                return [...topThree, ...restFive]
                     .map(item => ({ ...item, _source: 'trending' }));
             } catch (err) {
                 if (err.name === 'AbortError') throw err;
