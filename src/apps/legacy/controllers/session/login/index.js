@@ -55,10 +55,19 @@ function authenticateUserByName(page, apiClient, url, username, password) {
 
 const QUICK_CONNECT_PUBLIC_HOST = 'jellyfin.nu';
 
+function formatQuickConnectCode(code) {
+    const clean = String(code || '').replace(/\s+/g, '');
+    if (/^\d{6}$/.test(clean)) {
+        return `${clean.slice(0, 3)}-${clean.slice(3)}`;
+    }
+    return clean;
+}
+
 function getQuickConnectShortUrl(code) {
+    const formatted = formatQuickConnectCode(code);
     return {
-        full: `https://${QUICK_CONNECT_PUBLIC_HOST}/${code}`,
-        display: `${QUICK_CONNECT_PUBLIC_HOST}/${code}`
+        full: `https://${QUICK_CONNECT_PUBLIC_HOST}/${formatted}`,
+        display: `${QUICK_CONNECT_PUBLIC_HOST}/${formatted}`
     };
 }
 
