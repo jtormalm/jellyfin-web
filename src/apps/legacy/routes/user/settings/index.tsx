@@ -9,7 +9,6 @@ import Page from 'components/Page';
 import { AppFeature } from 'constants/appFeature';
 import LinkButton from 'elements/emby-button/LinkButton';
 import { useApi } from 'hooks/useApi';
-import { useQuickConnectEnabled } from 'hooks/useQuickConnect';
 import { useUsers } from 'hooks/useUsers';
 import globalize from 'lib/globalize';
 import browser from 'scripts/browser';
@@ -20,9 +19,6 @@ import keyboardNavigation from 'scripts/keyboardNavigation';
 const UserSettingsPage: FC = () => {
     const { user: currentUser } = useApi();
     const [ searchParams ] = useSearchParams();
-    const {
-        data: isQuickConnectEnabled
-    } = useQuickConnectEnabled();
     const { data: users } = useUsers();
 
     const userId = useMemo(() => (
@@ -90,26 +86,24 @@ const UserSettingsPage: FC = () => {
                             </div>
                         </LinkButton>
 
-                        {isQuickConnectEnabled && (
-                            <LinkButton
-                                href={`#/quickconnect?userId=${userId}`}
-                                className='lnkQuickConnectPreferences listItem-border'
-                                style={{
-                                    display: 'block',
-                                    margin: 0,
-                                    padding: 0
-                                }}
-                            >
-                                <div className='listItem'>
-                                    <span className='material-icons listItemIcon listItemIcon-transparent phonelink_lock' aria-hidden='true' />
-                                    <div className='listItemBody'>
-                                        <div className='listItemBodyText'>
-                                            {globalize.translate('QuickConnect')}
-                                        </div>
+                        <LinkButton
+                            href={`#/quickconnect?userId=${userId}`}
+                            className='lnkQuickConnectPreferences listItem-border'
+                            style={{
+                                display: 'block',
+                                margin: 0,
+                                padding: 0
+                            }}
+                        >
+                            <div className='listItem'>
+                                <span className='material-icons listItemIcon listItemIcon-transparent phonelink_lock' aria-hidden='true' />
+                                <div className='listItemBody'>
+                                    <div className='listItemBodyText'>
+                                        {globalize.translate('QuickConnect')}
                                     </div>
                                 </div>
-                            </LinkButton>
-                        )}
+                            </div>
+                        </LinkButton>
 
                         <LinkButton
                             href={`#/mypreferencesdisplay?userId=${userId}`}
