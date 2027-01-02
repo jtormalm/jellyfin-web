@@ -46,16 +46,6 @@ export function getDefaultLanguage() {
         return culture;
     }
 
-    if (navigator.language) {
-        return navigator.language;
-    }
-    if (navigator.userLanguage) {
-        return navigator.userLanguage;
-    }
-    if (navigator.languages?.length) {
-        return navigator.languages[0];
-    }
-
     return FALLBACK_CULTURE;
 }
 

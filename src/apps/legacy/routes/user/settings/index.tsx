@@ -1,5 +1,5 @@
 import type { UserDto } from '@jellyfin/sdk/lib/generated-client/models/user-dto';
-import React, { useEffect, useMemo, useState, type FC } from 'react';
+import React, { useMemo, type FC } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { appHost } from 'components/apphost';
@@ -21,11 +21,9 @@ const UserSettingsPage: FC = () => {
     const { user: currentUser } = useApi();
     const [ searchParams ] = useSearchParams();
     const {
-        data: isQuickConnectEnabled,
-        isPending: isQuickConnectEnabledPending
+        data: isQuickConnectEnabled
     } = useQuickConnectEnabled();
     const { data: users } = useUsers();
-    const [ user, setUser ] = useState<UserDto>();
 
     const userId = useMemo(() => (
         searchParams.get('userId') || currentUser?.Id
@@ -34,14 +32,13 @@ const UserSettingsPage: FC = () => {
         userId && userId === currentUser?.Id
     ), [ currentUser, userId ]);
 
-    useEffect(() => {
-        if (userId) {
-            if (userId === currentUser?.Id) setUser(currentUser);
-            else setUser(users?.find(({ Id }) => userId === Id));
-        }
+    const user = useMemo<UserDto | undefined>(() => {
+        if (!userId) return undefined;
+        if (userId === currentUser?.Id) return currentUser;
+        return users?.find(({ Id }) => userId === Id);
     }, [ currentUser, userId, users ]);
 
-    if (!userId || !user || isQuickConnectEnabledPending) {
+    if (!userId || !user) {
         return (
             <Loading />
         );
