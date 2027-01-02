@@ -17,6 +17,7 @@ import Dashboard from 'utils/dashboard';
 import Events from 'utils/events';
 
 import 'elements/emby-scroller/emby-scroller';
+import { getEagerLegacyController } from 'utils/eagerRouteRegistry';
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-tabs/emby-tabs';
 import 'elements/emby-button/emby-button';
@@ -299,7 +300,9 @@ export default function (view, params) {
                 break;
         }
 
-        import(`../movies/${depends}`).then(({ default: ControllerFactory }) => {
+        const tabPromise = getEagerLegacyController(`movies/${depends}`)
+            || import(`../movies/${depends}`);
+        tabPromise.then(({ default: ControllerFactory }) => {
             let tabContent;
 
             if (index === suggestionsTabIndex) {

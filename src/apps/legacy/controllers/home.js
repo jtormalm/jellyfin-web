@@ -4,6 +4,7 @@ import 'elements/emby-tabs/emby-tabs';
 import 'elements/emby-button/emby-button';
 import 'elements/emby-scroller/emby-scroller';
 import LibraryMenu from 'scripts/libraryMenu';
+import { getEagerLegacyController } from 'utils/eagerRouteRegistry';
 
 class HomeView extends TabbedView {
     setTitle() {
@@ -52,7 +53,9 @@ class HomeView extends TabbedView {
         }
 
         const instance = this;
-        return import(/* webpackChunkName: "[request]" */ `../controllers/${depends}`).then(({ default: ControllerFactory }) => {
+        const loadController = getEagerLegacyController(depends)
+            || import(/* webpackChunkName: "[request]" */ `../controllers/${depends}`);
+        return loadController.then(({ default: ControllerFactory }) => {
             let controller = instance.tabControllers[index];
 
             if (!controller) {

@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom';
 
 import { AppType } from 'constants/appType';
+import { getEagerAsyncRoute } from 'utils/eagerRouteRegistry';
 
 export interface AsyncRoute {
     /** The URL path for this route. */
@@ -30,14 +31,16 @@ export const toAsyncPageRoute = ({
     page,
     type = AppType.Legacy
 }: AsyncRoute): RouteObject => {
+    const key = page ?? path;
     return {
         path,
         lazy: async () => {
+            const eager = type === AppType.Legacy ? getEagerAsyncRoute(key) : null;
             const {
                 // If there is a default export, use it as the Component for compatibility
                 default: Component,
                 ...route
-            } = await importRoute(page ?? path, type);
+            } = await (eager || importRoute(key, type));
 
             return {
                 Component,

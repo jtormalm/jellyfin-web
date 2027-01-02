@@ -17,6 +17,7 @@ import Events from 'utils/events';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 
+import { getEagerLegacyController } from 'utils/eagerRouteRegistry';
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-button/emby-button';
 
@@ -272,7 +273,9 @@ export default function (view, params) {
                 break;
         }
 
-        import(`../shows/${depends}`).then(({ default: ControllerFactory }) => {
+        const tabPromise = getEagerLegacyController(`shows/${depends}`)
+            || import(`../shows/${depends}`);
+        tabPromise.then(({ default: ControllerFactory }) => {
             let tabContent;
 
             if (index === 1) {

@@ -8,6 +8,7 @@ import type { RestoreViewFailResponse } from 'types/viewManager';
 
 import viewManager from './viewManager';
 import { AppType } from 'constants/appType';
+import { getEagerLegacyController, getEagerLegacyView } from 'utils/eagerRouteRegistry';
 
 export interface ViewManagerPageProps {
     appType?: AppType
@@ -52,12 +53,17 @@ const importController = (
                 import(/* webpackChunkName: "[request]" */ `../../apps/wizard/controllers/${view}`)
                     .then(html => globalize.translateHtml(html))
             ]);
-        default:
+        default: {
+            const eagerController = getEagerLegacyController(controller);
+            const eagerView = getEagerLegacyView(view);
             return Promise.all([
-                import(/* webpackChunkName: "[request]" */ `../../apps/legacy/controllers/${controller}`),
-                import(/* webpackChunkName: "[request]" */ `../../apps/legacy/controllers/${view}`)
-                    .then(html => globalize.translateHtml(html))
+                eagerController
+                    || import(/* webpackChunkName: "[request]" */ `../../apps/legacy/controllers/${controller}`),
+                (eagerView
+                    || import(/* webpackChunkName: "[request]" */ `../../apps/legacy/controllers/${view}`))
+                    .then((html: string) => globalize.translateHtml(html))
             ]);
+        }
     }
 };
 

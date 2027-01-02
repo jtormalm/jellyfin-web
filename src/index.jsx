@@ -50,6 +50,7 @@ import './styles/dashboard.scss';
 import './styles/detailtable.scss';
 import './styles/librarybrowser.scss';
 import './assets/css/custom.css';
+import './utils/eagerLegacyRoutes';
 import { preloadItemDetailsView, preloadVideoPlayerView, warmUpItemDetailsView } from './components/viewManager/ViewManagerPage';
 
 async function init() {
